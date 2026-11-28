@@ -19,5 +19,5 @@ echo "Syncing $SCRIPT_DIR -> $HOST:$REMOTE_DIR..."
 ssh "$HOST" "mkdir -p $REMOTE_DIR"
 scp -r "$SCRIPT_DIR/." "$HOST:$REMOTE_DIR/"
 
-echo "Starting on $HOST..."
-ssh "$HOST" "cd $REMOTE_DIR && /usr/local/bin/docker-compose up -d"
+echo "Restarting on $HOST..."
+ssh "$HOST" "cd $REMOTE_DIR && /usr/local/bin/docker-compose up -d --force-recreate"

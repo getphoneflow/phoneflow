@@ -28,5 +28,5 @@ ssh "$HOST" '
   ufw --force enable
 '
 
-echo "Starting on $HOST..."
-ssh "$HOST" "cd $REMOTE_DIR && /usr/local/bin/docker-compose up -d"
+echo "Restarting on $HOST..."
+ssh "$HOST" "cd $REMOTE_DIR && /usr/local/bin/docker-compose up -d --force-recreate"

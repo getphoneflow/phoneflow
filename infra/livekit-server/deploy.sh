@@ -19,7 +19,7 @@ echo "Syncing $SCRIPT_DIR -> $HOST:$REMOTE_DIR..."
 ssh "$HOST" "mkdir -p $REMOTE_DIR"
 scp -r "$SCRIPT_DIR/." "$HOST:$REMOTE_DIR/"
 
-echo "Installing Docker, opening ports, and starting on $HOST..."
+echo "Installing Docker, opening ports, and restarting on $HOST..."
 ssh "$HOST" "cd $REMOTE_DIR && sh" <<'REMOTE'
 set -e
 
@@ -72,5 +72,5 @@ EOF
 
 systemctl daemon-reload
 systemctl enable livekit-docker
-systemctl start livekit-docker
+systemctl restart livekit-docker
 REMOTE

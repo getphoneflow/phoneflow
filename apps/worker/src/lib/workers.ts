@@ -18,11 +18,21 @@ export function createWorker(name: string, processor: Processor) {
   worker.on("error", (error) => {
     logger.warn({ err: error, queue: name }, "Worker error")
   })
+  worker.on("completed", (job) => {
+    logger.info({
+      queue: name,
+      job: job.name,
+      jobId: job.id,
+    })
+  })
   worker.on("failed", (job, error) => {
     logger.error(
       { err: error, queue: name, job: job?.name, jobId: job?.id },
       "Job failed"
     )
+  })
+  worker.on("stalled", (jobId) => {
+    logger.warn({ queue: name, jobId }, "Job stalled")
   })
   return worker
 }

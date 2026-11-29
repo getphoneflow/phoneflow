@@ -4,6 +4,7 @@ import { db } from "@workspace/db/client"
 import api from "@/api"
 import { env } from "@/lib/env"
 import { logger } from "@/lib/logger"
+import { connection } from "@/lib/redis"
 import { sdk } from "./instrumentation"
 
 const server = serve(
@@ -22,6 +23,8 @@ db.$client.on("error", (err) => {
 
 async function handleShutdown() {
   server.close()
+  await connection.quit()
+  await db.$client.end()
   await sdk.shutdown()
   process.exit(0)
 }

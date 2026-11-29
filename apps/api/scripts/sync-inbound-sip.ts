@@ -20,3 +20,5 @@ for (const phoneNumber of phoneNumbers) {
 }
 
 console.log(`Checked ${phoneNumbers.length} phone numbers`)
+
+await db.$client.end()

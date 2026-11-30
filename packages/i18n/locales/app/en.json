@@ -2145,6 +2145,15 @@
       "organization_switcher": {
         "organizations": "Organizations",
         "add_organization": "Add organization"
+      },
+      "search_command": {
+        "trigger": "Search and create",
+        "title": "Search",
+        "description": "Search agents and pages",
+        "placeholder": "Search agents and pages...",
+        "empty": "No results found.",
+        "pages": "Pages",
+        "agents": "Agents"
       }
     },
     "filters": {

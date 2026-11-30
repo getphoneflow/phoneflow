@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { PlusIcon, XIcon } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
 
-import type { AgentsListResponse } from "@workspace/shared/api/agents/types"
 import { callExtractionRequestSchema } from "@workspace/shared/api/call-extractions/schemas"
 import type {
   CallExtractionListResponse,
@@ -54,6 +53,7 @@ import {
 import { toast } from "@workspace/ui/components/sonner"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { agentsListQueryOptions } from "@/lib/agents"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
@@ -92,8 +92,7 @@ export function CallExtractionForm({
   const choices = schema.type === "string" ? (schema.choices ?? []) : []
 
   const agents = useQuery({
-    queryKey: ["agents", "list"],
-    queryFn: () => api.get<AgentsListResponse>("/agents"),
+    ...agentsListQueryOptions(),
     enabled: open,
   })
   const agentItems: AgentOption[] = (agents.data ?? []).map((agent) => ({

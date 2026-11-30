@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 
-import type { AgentsListResponse } from "@workspace/shared/api/agents/types"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -13,15 +12,8 @@ import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 import { AgentsDataTable } from "@/components/agents/agents-data-table"
 import { CreateAgentForm } from "@/components/agents/create-agent-form"
 import { ImportAgentForm } from "@/components/agents/import-agent-form"
-import { api } from "@/lib/api"
+import { agentsListQueryOptions } from "@/lib/agents"
 import { useTranslation } from "@/lib/i18n"
-
-function queryOptions() {
-  return {
-    queryKey: ["agents", "list"],
-    queryFn: () => api.get<AgentsListResponse>("/agents"),
-  }
-}
 
 export const Route = createFileRoute(
   "/(authorized)/(organization)/(sidebar)/agents/"
@@ -56,7 +48,7 @@ function Header() {
 
 function Page() {
   const { t } = useTranslation()
-  const { data: agents } = useSuspenseQuery(queryOptions())
+  const { data: agents } = useSuspenseQuery(agentsListQueryOptions())
 
   return (
     <>

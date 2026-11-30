@@ -21,7 +21,7 @@ import {
   SidebarTrigger,
 } from "@workspace/ui/components/sidebar"
 import { Skeleton } from "@workspace/ui/components/skeleton"
-import { env } from "@/lib/env"
+import { settingsNav } from "@/components/settings/settings-nav"
 import { useTranslation } from "@/lib/i18n"
 
 export const Route = createFileRoute(
@@ -29,45 +29,6 @@ export const Route = createFileRoute(
 )({
   component: Layout,
 })
-
-const settingsNavItems = [
-  {
-    title: "routes.settings.layout.nav.account",
-    to: "/settings/account",
-  },
-  {
-    title: "routes.settings.layout.nav.organization",
-    to: "/settings/organization",
-  },
-  ...(env.IS_CLOUD
-    ? [
-        {
-          title: "routes.settings.layout.nav.billing",
-          to: "/settings/billing",
-        },
-      ]
-    : []),
-  {
-    title: "routes.settings.layout.nav.members",
-    to: "/settings/members",
-  },
-  {
-    title: "routes.settings.layout.nav.roles",
-    to: "/settings/roles",
-  },
-  {
-    title: "routes.settings.layout.nav.api_keys",
-    to: "/settings/api-keys",
-  },
-  ...(env.IS_CLOUD
-    ? [
-        {
-          title: "routes.settings.layout.nav.sso",
-          to: "/settings/sso",
-        },
-      ]
-    : []),
-]
 
 function SettingsContentSkeleton() {
   return (
@@ -81,7 +42,7 @@ function SettingsContentSkeleton() {
 function SettingsPageHeader() {
   const { t } = useTranslation()
   const matchRoute = useMatchRoute()
-  const activeItem = settingsNavItems.find((item) =>
+  const activeItem = settingsNav.find((item) =>
     Boolean(matchRoute({ to: item.to }))
   )
 
@@ -117,7 +78,7 @@ function SettingsNav() {
 
   return (
     <SidebarMenu>
-      {settingsNavItems.map((item) => {
+      {settingsNav.map((item) => {
         const isActive = Boolean(matchRoute({ to: item.to }))
 
         return (
@@ -126,7 +87,8 @@ function SettingsNav() {
               isActive={isActive}
               render={<Link to={item.to} />}
             >
-              {t(item.title)}
+              {item.icon}
+              <span>{t(item.title)}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         )

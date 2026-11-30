@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
 
-import type { AgentsListResponse } from "@workspace/shared/api/agents/types"
 import type { BatchCallListResponse } from "@workspace/shared/api/batch-calls/types"
 import type {
   CallChannel,
@@ -29,6 +28,7 @@ import {
 } from "@/components/filters/filter-single-select"
 import { NumericFilter } from "@/components/filters/numeric-filter"
 import { useUserTimeZone } from "@/components/user-timezone-provider"
+import { agentsListQueryOptions } from "@/lib/agents"
 import { api } from "@/lib/api"
 import { env } from "@/lib/env"
 import { useTranslation } from "@/lib/i18n"
@@ -100,10 +100,7 @@ export function CallsFilters({ filters, onFiltersChange }: CallsFiltersProps) {
   const channelFilterOptions = translateOptions(channelFilterOptionKeys)
   const directionFilterOptions = translateOptions(directionFilterOptionKeys)
   const statusFilterOptions = translateOptions(statusFilterOptionKeys)
-  const { data: agents = [] } = useQuery({
-    queryKey: ["agents", "list"],
-    queryFn: () => api.get<AgentsListResponse>("/agents"),
-  })
+  const { data: agents = [] } = useQuery(agentsListQueryOptions())
   const { data: phoneNumbers = [] } = useQuery({
     queryKey: ["phone-numbers"],
     queryFn: () => api.get<PhoneNumberListResponse>("/phone-numbers"),

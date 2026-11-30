@@ -12,6 +12,7 @@ import { PhoneflowIcon } from "@/components/logos/phoneflow"
 import { NavMain } from "@/components/sidebar/nav-main"
 import { NavUser } from "@/components/sidebar/nav-user"
 import { OrganizationSwitcher } from "@/components/sidebar/organization-switcher"
+import { SearchCommand } from "@/components/sidebar/search-command"
 import { SidebarCredits } from "@/components/sidebar/sidebar-credits"
 import { env } from "@/lib/env"
 
@@ -28,6 +29,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </span>
         </SidebarMenuButton>
         <OrganizationSwitcher />
+        <SearchCommand />
       </SidebarHeader>
       <SidebarContent>
         <NavMain />

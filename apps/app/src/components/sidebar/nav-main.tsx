@@ -19,7 +19,7 @@ import {
 } from "@workspace/ui/components/sidebar"
 import { useTranslation } from "@/lib/i18n"
 
-const nav = {
+export const nav = {
   top: [
     {
       title: "components.sidebar.nav_main.sections.build",

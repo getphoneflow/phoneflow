@@ -1,36 +1,81 @@
 import { createMiddleware } from "hono/factory"
+import { resolver, uniqueSymbol } from "hono-openapi"
+import { z } from "zod"
 
 import { auth } from "@/lib/auth/config"
-import { t } from "@/lib/i18n"
 
 export function requireApiKey(permissions: Record<string, string[]>) {
-  return createMiddleware<{
+  const middleware = createMiddleware<{
     Variables: { organizationId: string }
   }>(async (c, next) => {
-    const locale = c.get("locale")
     const key = c.req.header("x-api-key")
-
     if (!key) {
-      return c.json({ error: t(locale, "auth.unauthorized") }, 401)
+      return c.json({ error: "Missing API key" }, 401)
     }
 
-    const result = await auth.api.verifyApiKey({
-      body: { key, permissions },
-    })
-
-    if (!result.valid || !result.key?.referenceId) {
-      const code = result.error?.code
-      if (code === "RATE_LIMITED") {
-        return c.json({ error: t(locale, "auth.rate_limited") }, 429)
-      }
-      if (code === "KEY_NOT_FOUND") {
-        return c.json({ error: t(locale, "auth.forbidden") }, 403)
-      }
-      return c.json({ error: t(locale, "auth.unauthorized") }, 401)
+    const result = await auth.api.verifyApiKey({ body: { key, permissions } })
+    if (result.valid && result.key?.referenceId) {
+      c.set("organizationId", result.key.referenceId)
+      return next()
     }
 
-    c.set("organizationId", result.key.referenceId)
+    switch (result.error?.code) {
+      case "KEY_NOT_FOUND":
+        return c.json({ error: "API key lacks the required permissions" }, 403)
+      case "RATE_LIMITED":
+        return c.json({ error: "Too many requests" }, 429)
+      case "KEY_EXPIRED":
+        return c.json({ error: "API key has expired" }, 401)
+      default:
+        return c.json({ error: "Invalid API key" }, 401)
+    }
+  })
 
-    await next()
+  return Object.assign(middleware, {
+    [uniqueSymbol]: {
+      spec: {
+        security: [{ apiKey: [] }],
+        responses: {
+          401: {
+            description: "Missing, invalid or expired API key",
+            content: {
+              "application/json": {
+                schema: resolver(
+                  z.object({
+                    error: z.enum([
+                      "Missing API key",
+                      "Invalid API key",
+                      "API key has expired",
+                    ]),
+                  })
+                ),
+              },
+            },
+          },
+          403: {
+            description: "API key without the required permissions",
+            content: {
+              "application/json": {
+                schema: resolver(
+                  z.object({
+                    error: z.literal("API key lacks the required permissions"),
+                  })
+                ),
+              },
+            },
+          },
+          429: {
+            description: "Rate limit of the API key exceeded",
+            content: {
+              "application/json": {
+                schema: resolver(
+                  z.object({ error: z.literal("Too many requests") })
+                ),
+              },
+            },
+          },
+        },
+      },
+    },
   })
 }

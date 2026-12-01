@@ -2,7 +2,6 @@
   "auth": {
     "unauthorized": "No autorizado",
     "forbidden": "Acceso denegado",
-    "rate_limited": "Demasiadas solicitudes",
     "no_active_organization": "No hay ninguna organización activa"
   },
   "validator": {

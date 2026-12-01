@@ -40,6 +40,7 @@
     "dotenv": "catalog:",
     "drizzle-orm": "catalog:",
     "hono": "^4.13.20",
+    "hono-openapi": "1.6.0",
     "i18next": "catalog:",
     "ioredis": "catalog:",
     "livekit-server-sdk": "catalog:",

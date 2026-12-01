@@ -125,7 +125,7 @@ describe("api keys", () => {
     expect(list.body.apiKeys).toEqual([])
     const revoked = await createApi({
       headers: { "x-api-key": created.body.key },
-    }).post("/api/calls/trigger")
+    }).post("/v1/calls")
     expect(revoked.status).toBe(401)
   })
 

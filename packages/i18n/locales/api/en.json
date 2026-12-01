@@ -2,7 +2,6 @@
   "auth": {
     "unauthorized": "Unauthorized",
     "forbidden": "Forbidden",
-    "rate_limited": "Too many requests",
     "no_active_organization": "No active organization"
   },
   "validator": {

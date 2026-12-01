@@ -18,6 +18,7 @@ import { phoneNumberRoutes } from "@/routes/phone-numbers"
 import { ssoRoutes } from "@/routes/sso"
 import { tokenRoutes } from "@/routes/token"
 import { userRoutes } from "@/routes/user"
+import { v1Routes } from "@/routes/v1"
 
 const api = new Hono()
 
@@ -44,6 +45,8 @@ api.use("*", async (c, next) => {
     durationMs: Math.round(duration),
   })
 })
+
+api.route("/", v1Routes)
 
 api.use(
   "*",
@@ -76,7 +79,6 @@ if (env.IS_CLOUD) {
 
 api.onError((error, c) => {
   if ("getResponse" in error) return error.getResponse()
-
   logger.error({ err: error }, "Unhandled request error")
   return c.json({ error: "Internal Server Error" }, 500)
 })

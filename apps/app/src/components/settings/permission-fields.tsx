@@ -17,6 +17,7 @@ const resourceLabels = {
   callExtraction:
     "components.settings.roles.role_dialog.resources.call_extraction",
   apiKey: "components.settings.roles.role_dialog.resources.api_key",
+  contact: "components.settings.roles.role_dialog.resources.contact",
 } satisfies Record<string, string>
 
 const actionLabels = {

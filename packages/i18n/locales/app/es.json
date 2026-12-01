@@ -1990,7 +1990,8 @@
             "billing": "Facturación",
             "knowledge_base": "Base de conocimiento",
             "call_extraction": "Extracción de llamadas",
-            "api_key": "Claves de API"
+            "api_key": "Claves de API",
+            "contact": "Contactos"
           },
           "actions": {
             "create": "crear",

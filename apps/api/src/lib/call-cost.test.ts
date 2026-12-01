@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { CALL_EXTRACTION_MODEL_USD_PER_MINUTE } from "@workspace/shared/call-extraction/constants"
+import { CALL_EXTRACTION_MODELS } from "@workspace/shared/call-extraction/constants"
 import {
   PLATFORM_USD_PER_MINUTE,
   TELEPHONY_USD_PER_MINUTE,
@@ -75,7 +75,7 @@ describe("computeCallExtractionCost", () => {
     expect(
       computeCallExtractionCost({ durationMs: 90_000, model: "openai/gpt-5.4" })
     ).toBeCloseTo(
-      1.5 * CALL_EXTRACTION_MODEL_USD_PER_MINUTE["openai/gpt-5.4"],
+      1.5 * CALL_EXTRACTION_MODELS["openai/gpt-5.4"].usdPerMinute,
       10
     )
   })

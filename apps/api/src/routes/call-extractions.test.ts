@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
-  CALL_EXTRACTION_MODEL_USD_PER_MINUTE,
+  CALL_EXTRACTION_MODELS,
   DEFAULT_CALL_EXTRACTION_MODEL,
 } from "@workspace/shared/call-extraction/constants"
 import { env } from "@/lib/env"
@@ -316,9 +316,9 @@ describe("call extractions", () => {
       {
         ...pending(first),
         status: "completed",
-        cost: CALL_EXTRACTION_MODEL_USD_PER_MINUTE[
+        cost: CALL_EXTRACTION_MODELS[
           DEFAULT_CALL_EXTRACTION_MODEL
-        ].toFixed(6),
+        ].usdPerMinute.toFixed(6),
       },
       { ...pending(second), status: "failed" },
       { ...pending(deleted), status: "failed" },
@@ -344,9 +344,9 @@ describe("call extractions", () => {
     })
     await setCreditBalance(org.id, 10)
 
-    const bestCost = 2 * CALL_EXTRACTION_MODEL_USD_PER_MINUTE["openai/gpt-5.4"]
+    const bestCost = 2 * CALL_EXTRACTION_MODELS["openai/gpt-5.4"].usdPerMinute
     const cheapCost =
-      2 * CALL_EXTRACTION_MODEL_USD_PER_MINUTE["openai/gpt-5.4-nano"]
+      2 * CALL_EXTRACTION_MODELS["openai/gpt-5.4-nano"].usdPerMinute
     const runCost = bestCost + cheapCost
 
     for (let i = 0; i < 2; i++) {
@@ -409,7 +409,7 @@ describe("call extractions", () => {
     }
 
     const price =
-      CALL_EXTRACTION_MODEL_USD_PER_MINUTE[DEFAULT_CALL_EXTRACTION_MODEL]
+      CALL_EXTRACTION_MODELS[DEFAULT_CALL_EXTRACTION_MODEL].usdPerMinute
     expect(Number((await getCall(call.id)).extractionCost)).toBeCloseTo(
       price,
       6

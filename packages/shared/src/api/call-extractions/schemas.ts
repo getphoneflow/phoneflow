@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 import {
-  CALL_EXTRACTION_MODELS,
+  CALL_EXTRACTION_MODEL_IDS,
   DEFAULT_CALL_EXTRACTION_MODEL,
 } from "@workspace/shared/call-extraction/constants"
 
@@ -72,7 +72,7 @@ export const callExtractionRequestSchema = z
       .min(1, "schemas.call_extraction.description.required")
       .max(4000, "schemas.call_extraction.description.max"),
     model: z
-      .enum(CALL_EXTRACTION_MODELS)
+      .enum(CALL_EXTRACTION_MODEL_IDS)
       .default(DEFAULT_CALL_EXTRACTION_MODEL),
     schema: callExtractionSchemaSchema,
     agentIds: z.array(z.uuid()).max(100),

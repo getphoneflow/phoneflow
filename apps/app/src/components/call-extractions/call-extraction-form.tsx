@@ -9,8 +9,7 @@ import type {
   CallExtractionResponse,
 } from "@workspace/shared/api/call-extractions/types"
 import {
-  CALL_EXTRACTION_MODEL_LABELS,
-  CALL_EXTRACTION_MODEL_USD_PER_MINUTE,
+  CALL_EXTRACTION_MODEL_IDS,
   CALL_EXTRACTION_MODELS,
   type CallExtractionModel,
   DEFAULT_CALL_EXTRACTION_MODEL,
@@ -411,7 +410,7 @@ export function CallExtractionForm({
                     onValueChange={(value) => {
                       if (
                         value &&
-                        CALL_EXTRACTION_MODELS.includes(
+                        CALL_EXTRACTION_MODEL_IDS.includes(
                           value as CallExtractionModel
                         )
                       ) {
@@ -423,13 +422,12 @@ export function CallExtractionForm({
                       <SelectValue className="gap-2">
                         {field.value ? (
                           <>
-                            {CALL_EXTRACTION_MODEL_LABELS[field.value]}
+                            {CALL_EXTRACTION_MODELS[field.value].name}
                             {env.IS_CLOUD ? (
                               <span className="text-muted-foreground tabular-nums">
                                 {formatUsdPerMinute(
-                                  CALL_EXTRACTION_MODEL_USD_PER_MINUTE[
-                                    field.value
-                                  ]
+                                  CALL_EXTRACTION_MODELS[field.value]
+                                    .usdPerMinute
                                 )}
                               </span>
                             ) : null}
@@ -438,13 +436,13 @@ export function CallExtractionForm({
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      {CALL_EXTRACTION_MODELS.map((model) => (
+                      {CALL_EXTRACTION_MODEL_IDS.map((model) => (
                         <SelectItem key={model} value={model}>
-                          {CALL_EXTRACTION_MODEL_LABELS[model]}
+                          {CALL_EXTRACTION_MODELS[model].name}
                           {env.IS_CLOUD ? (
                             <span className="text-muted-foreground tabular-nums">
                               {formatUsdPerMinute(
-                                CALL_EXTRACTION_MODEL_USD_PER_MINUTE[model]
+                                CALL_EXTRACTION_MODELS[model].usdPerMinute
                               )}
                             </span>
                           ) : null}

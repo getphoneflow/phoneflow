@@ -8,7 +8,7 @@ import type {
 } from "@workspace/shared/api/call-extractions/types"
 import type { CallDetailResponse } from "@workspace/shared/api/calls/types"
 import {
-  CALL_EXTRACTION_MODEL_LABELS,
+  CALL_EXTRACTION_MODELS,
   type CallExtractionModel,
 } from "@workspace/shared/call-extraction/constants"
 import { Badge } from "@workspace/ui/components/badge"
@@ -96,9 +96,8 @@ function ExtractionRun({
                       `components.calls.call_detail_sheet.extraction.types.${entry.schema.type}`
                     )}
                     {" · "}
-                    {CALL_EXTRACTION_MODEL_LABELS[
-                      entry.model as CallExtractionModel
-                    ] ?? entry.model}
+                    {CALL_EXTRACTION_MODELS[entry.model as CallExtractionModel]
+                      ?.name ?? entry.model}
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">

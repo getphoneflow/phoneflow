@@ -118,10 +118,15 @@ const callFields = {
       "Platform fee in USD, as a decimal string. Null until the call ends.",
     example: "0.034700",
   }),
+  extractionCost: z.string().nullable().meta({
+    description:
+      "Call extractions cost in USD, as a decimal string. Grows as extractions complete. Null until the call ends.",
+    example: "0.006900",
+  }),
   totalCost: z.string().nullable().meta({
     description:
       "Total cost in USD, as a decimal string. Null until the call ends.",
-    example: "0.086200",
+    example: "0.093100",
   }),
   variables: z
     .record(z.string(), z.string())
@@ -157,7 +162,7 @@ callRoutes.get(
     operationId: "listCalls",
     summary: "List calls",
     description:
-      "Returns all calls in the organization matching the filters sorted by start time, without transcripts and extraction results.",
+      "Returns all calls in the organization matching the filters sorted by start time, without transcripts and extraction runs.",
     tags: ["Calls"],
     responses: {
       200: {
@@ -253,7 +258,6 @@ callRoutes.get(
         livekitRoomName: false,
         recordingStartedAt: false,
         transcript: false,
-        extraction: false,
       },
       orderBy: { [query.sortBy]: query.sortDir },
       limit: query.pageSize,
@@ -427,7 +431,7 @@ callRoutes.get(
   describeRoute({
     operationId: "getCall",
     summary: "Get a call",
-    description: "Returns the call with its transcript and extraction results.",
+    description: "Returns the call with its transcript and extraction runs.",
     tags: ["Calls"],
     responses: {
       200: {
@@ -484,36 +488,50 @@ callRoutes.get(
                       description:
                         "Messages, tool calls and flow transitions in order. Null until the call ends.",
                     }),
-                  extraction: z
-                    .object({
-                      results: z.array(
-                        z.object({
-                          id: z
-                            .uuid()
-                            .meta({ description: "Call extraction ID" }),
-                          name: z.string().meta({ example: "Booked" }),
-                          status: z.enum(["pending", "completed", "failed"]),
-                          model: z
-                            .string()
-                            .meta({ example: "openai/gpt-5.4-mini" }),
-                          schema: z.record(z.string(), z.unknown()).meta({
-                            description: "Type of the extracted value",
-                            example: { type: "boolean" },
-                          }),
-                          value: z
-                            .union([z.boolean(), z.string(), z.number()])
-                            .nullable()
-                            .meta({
-                              description: "Null until completed",
-                              example: true,
+                  extractionRuns: z
+                    .array(
+                      z.object({
+                        id: z.uuid(),
+                        results: z.array(
+                          z.object({
+                            id: z
+                              .uuid()
+                              .meta({ description: "Call extraction ID" }),
+                            name: z.string().meta({ example: "Booked" }),
+                            model: z
+                              .string()
+                              .meta({ example: "openai/gpt-5.4-mini" }),
+                            schema: z.record(z.string(), z.unknown()).meta({
+                              description: "Type of the extracted value",
+                              example: { type: "boolean" },
                             }),
-                        })
-                      ),
-                    })
-                    .nullable()
+                            status: z.enum(["pending", "completed", "failed"]),
+                            value: z
+                              .union([z.boolean(), z.string(), z.number()])
+                              .nullable()
+                              .meta({
+                                description: "Null until completed",
+                                example: true,
+                              }),
+                            cost: z.string().nullable().meta({
+                              description:
+                                "Cost in USD of this extraction, as a decimal string. Null until completed.",
+                              example: "0.006000",
+                            }),
+                          })
+                        ),
+                        createdAt: z.iso.datetime().meta({
+                          description: "When the run started",
+                        }),
+                        completedAt: z.iso.datetime().nullable().meta({
+                          description:
+                            "When the run finished. Null while running.",
+                        }),
+                      })
+                    )
                     .meta({
                       description:
-                        "Values extracted from the transcript by the agent's call extractions. Null when none apply.",
+                        "Runs of the agent's call extractions over the transcript, latest first. A rerun adds a new run.",
                     }),
                 })
                 .meta({ id: "CallDetail" })
@@ -536,6 +554,12 @@ callRoutes.get(
         organizationId: false,
         livekitRoomName: false,
         recordingStartedAt: false,
+      },
+      with: {
+        extractionRuns: {
+          columns: { callId: false },
+          orderBy: { createdAt: "desc" },
+        },
       },
     })
 

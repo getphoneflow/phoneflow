@@ -11,7 +11,11 @@ import {
 
 import { agentsTable } from "@workspace/db/schema/agents"
 import { organization } from "@workspace/db/schema/auth"
-import type { CallExtractionSchema } from "@workspace/shared/api/call-extractions/types"
+import { callsTable } from "@workspace/db/schema/calls"
+import type {
+  CallExtractionRunResult,
+  CallExtractionSchema,
+} from "@workspace/shared/api/call-extractions/types"
 
 export const callExtractionsTable = pgTable(
   "call_extractions",
@@ -52,5 +56,29 @@ export const callExtractionAgentsTable = pgTable(
   (table) => [
     primaryKey({ columns: [table.callExtractionId, table.agentId] }),
     index("call_extraction_agents_agent_id_idx").on(table.agentId),
+  ]
+)
+
+export const callExtractionRunsTable = pgTable(
+  "call_extraction_runs",
+  {
+    id: uuid().primaryKey(),
+    callId: uuid("call_id")
+      .notNull()
+      .references(() => callsTable.id, { onDelete: "cascade" }),
+    results: json().$type<CallExtractionRunResult[]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
+      .defaultNow()
+      .notNull(),
+    completedAt: timestamp("completed_at", {
+      withTimezone: true,
+      mode: "date",
+    }),
+  },
+  (table) => [
+    index("call_extraction_runs_call_id_created_at_idx").on(
+      table.callId,
+      table.createdAt
+    ),
   ]
 )

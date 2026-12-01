@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 import {
-  CALL_EXTRACTION_MODELS,
+  CALL_EXTRACTION_MODEL_IDS,
   DEFAULT_CALL_EXTRACTION_MODEL,
 } from "@workspace/shared/call-extraction/constants"
 
@@ -72,7 +72,7 @@ export const callExtractionRequestSchema = z
       .min(1, "schemas.call_extraction.description.required")
       .max(4000, "schemas.call_extraction.description.max"),
     model: z
-      .enum(CALL_EXTRACTION_MODELS)
+      .enum(CALL_EXTRACTION_MODEL_IDS)
       .default(DEFAULT_CALL_EXTRACTION_MODEL),
     schema: callExtractionSchemaSchema,
     agentIds: z.array(z.uuid()).max(100),
@@ -83,26 +83,21 @@ export const callExtractionIdParamsSchema = z.object({
   id: z.uuid(),
 })
 
-export const callExtractionJobQuerySchema = z.object({
-  ids: z
-    .string()
-    .transform((value) => value.split(",").filter(Boolean))
-    .pipe(z.array(z.uuid()).min(1).max(100)),
-})
-
-export const callExtractionRunSchema = z
+export const completeCallExtractionRunRequestSchema = z
   .object({
     results: z.array(
       z
         .object({
           id: z.uuid(),
-          name: z.string(),
-          status: z.enum(["pending", "completed", "failed"]),
-          model: z.string(),
-          schema: callExtractionSchemaSchema,
-          value: z.unknown().nullable(),
+          status: z.enum(["completed", "failed"]),
+          value: z.union([z.boolean(), z.string(), z.number()]).nullable(),
         })
         .strict()
     ),
   })
   .strict()
+
+export const callExtractionRunParamsSchema = z.object({
+  callId: z.uuid(),
+  runId: z.uuid(),
+})

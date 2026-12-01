@@ -13,7 +13,6 @@ import { agentVersionsTable } from "@workspace/db/schema/agents"
 import { organization } from "@workspace/db/schema/auth"
 import { batchCallsTable } from "@workspace/db/schema/batch-calls"
 import { contactsTable } from "@workspace/db/schema/contacts"
-import type { CallExtractionRun } from "@workspace/shared/api/call-extractions/types"
 import type {
   CallTranscript,
   CallVariableValues,
@@ -62,11 +61,11 @@ export const callsTable = pgTable(
     ttsCost: numeric("tts_cost", { precision: 12, scale: 6 }),
     telephonyCost: numeric("telephony_cost", { precision: 12, scale: 6 }),
     platformCost: numeric("platform_cost", { precision: 12, scale: 6 }),
+    extractionCost: numeric("extraction_cost", { precision: 12, scale: 6 }),
     totalCost: numeric("total_cost", { precision: 12, scale: 6 }),
     livekitRoomName: text("livekit_room_name").notNull(),
     transcript: json().$type<CallTranscript | null>(),
     variables: json().$type<CallVariableValues | null>(),
-    extraction: json().$type<CallExtractionRun | null>(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .defaultNow()
       .notNull(),

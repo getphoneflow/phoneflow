@@ -1,7 +1,7 @@
 import type { z } from "zod"
 
 import type { AgentConfig } from "@workspace/shared/api/agent-config/types"
-import type { CallExtractionRun } from "@workspace/shared/api/call-extractions/types"
+import type { CallExtractionRunResponse } from "@workspace/shared/api/call-extractions/types"
 import type {
   callListQuerySchema,
   callListSortBySchema,
@@ -103,6 +103,7 @@ export type CallListItem = {
   ttsCost: string | null
   telephonyCost: string | null
   platformCost: string | null
+  extractionCost: string | null
   totalCost: string | null
   variables: CallVariableValues | null
   createdAt: Date
@@ -142,10 +143,11 @@ export type CallDetailResponse = {
   ttsCost: string | null
   telephonyCost: string | null
   platformCost: string | null
+  extractionCost: string | null
   totalCost: string | null
   transcript: CallTranscript | null
   variables: CallVariableValues | null
-  extraction: CallExtractionRun | null
+  extractionRuns: CallExtractionRunResponse[]
   createdAt: Date
   updatedAt: Date
   agent: { name: string } | null

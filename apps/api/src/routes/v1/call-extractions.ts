@@ -9,7 +9,7 @@ import {
   callExtractionsTable,
 } from "@workspace/db/schema/call-extractions"
 import {
-  CALL_EXTRACTION_MODELS,
+  CALL_EXTRACTION_MODEL_IDS,
   DEFAULT_CALL_EXTRACTION_MODEL,
 } from "@workspace/shared/call-extraction/constants"
 import { requireApiKey } from "@/lib/auth/api-key"
@@ -31,7 +31,7 @@ const descriptionSchema = z.string().trim().min(1).max(4000).meta({
   example: "Whether the caller booked a table during the call",
 })
 
-const modelSchema = z.enum(CALL_EXTRACTION_MODELS).meta({
+const modelSchema = z.enum(CALL_EXTRACTION_MODEL_IDS).meta({
   description: "Model that reads the transcript",
   example: DEFAULT_CALL_EXTRACTION_MODEL,
 })

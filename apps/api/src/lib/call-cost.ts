@@ -1,5 +1,9 @@
 import type { CallChannel } from "@workspace/shared/api/calls/types"
 import {
+  CALL_EXTRACTION_MODELS,
+  type CallExtractionModel,
+} from "@workspace/shared/call-extraction/constants"
+import {
   PLATFORM_USD_PER_MINUTE,
   TELEPHONY_USD_PER_MINUTE,
 } from "@workspace/shared/constants/rates"
@@ -34,4 +38,17 @@ export function computeCallCosts({
     platform,
     total: stt + llm + tts + platform + telephony,
   }
+}
+
+export function computeCallExtractionCost({
+  durationMs,
+  model,
+}: {
+  durationMs: number
+  model: string
+}) {
+  return (
+    (durationMs / 60_000) *
+    CALL_EXTRACTION_MODELS[model as CallExtractionModel].usdPerMinute
+  )
 }

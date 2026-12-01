@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest"
 
+import { CALL_EXTRACTION_MODELS } from "@workspace/shared/call-extraction/constants"
 import {
   PLATFORM_USD_PER_MINUTE,
   TELEPHONY_USD_PER_MINUTE,
 } from "@workspace/shared/constants/rates"
 import { getModels } from "@workspace/shared/models/helpers"
-import { computeCallCosts } from "@/lib/call-cost"
+import { computeCallCosts, computeCallExtractionCost } from "@/lib/call-cost"
 
 const [stt] = getModels("stt")
 const [llm] = getModels("llm")
@@ -65,6 +66,23 @@ describe("computeCallCosts", () => {
     expect(
       computeCallCosts({ durationMs: 0, channel: "phone_call", ...models })
         .total
+    ).toBe(0)
+  })
+})
+
+describe("computeCallExtractionCost", () => {
+  it("charges the model rate per minute of call", () => {
+    expect(
+      computeCallExtractionCost({ durationMs: 90_000, model: "openai/gpt-5.4" })
+    ).toBeCloseTo(
+      1.5 * CALL_EXTRACTION_MODELS["openai/gpt-5.4"].usdPerMinute,
+      10
+    )
+  })
+
+  it("costs nothing for a zero-length call", () => {
+    expect(
+      computeCallExtractionCost({ durationMs: 0, model: "openai/gpt-5.4" })
     ).toBe(0)
   })
 })

@@ -33,9 +33,7 @@ function CallDetailBody({ callId }: { callId: string }) {
     queryKey: ["calls", callId],
     queryFn: () => api.get<CallDetailResponse>(`/calls/${callId}`),
     refetchInterval: (query) =>
-      query.state.data?.extraction?.results.some(
-        (result) => result.status === "pending"
-      )
+      query.state.data?.extractionRuns.some((run) => run.completedAt === null)
         ? 2000
         : false,
   })

@@ -1,4 +1,5 @@
 import { db } from "@workspace/db/client"
+import { callExtractionRunsTable } from "@workspace/db/schema/call-extractions"
 import { callsTable } from "@workspace/db/schema/calls"
 import { createDefaultAgentConfig } from "@workspace/shared/agents/templates/defaults"
 
@@ -32,4 +33,22 @@ export async function getCall(callId: string) {
   const call = await db.query.callsTable.findFirst({ where: { id: callId } })
   if (!call) throw new Error(`Call ${callId} not found`)
   return call
+}
+
+export async function createExtractionRun(
+  callId: string,
+  overrides: Partial<typeof callExtractionRunsTable.$inferInsert> = {}
+) {
+  const [run] = await db
+    .insert(callExtractionRunsTable)
+    .values({ id: crypto.randomUUID(), callId, results: [], ...overrides })
+    .returning()
+  return run
+}
+
+export async function getExtractionRuns(callId: string) {
+  return db.query.callExtractionRunsTable.findMany({
+    where: { callId },
+    orderBy: { createdAt: "asc" },
+  })
 }

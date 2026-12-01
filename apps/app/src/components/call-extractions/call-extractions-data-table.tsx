@@ -26,7 +26,7 @@ import { useState } from "react"
 
 import type { CallExtractionListResponse } from "@workspace/shared/api/call-extractions/types"
 import {
-  CALL_EXTRACTION_MODEL_LABELS,
+  CALL_EXTRACTION_MODELS,
   type CallExtractionModel,
 } from "@workspace/shared/call-extraction/constants"
 import { Button } from "@workspace/ui/components/button"
@@ -104,9 +104,8 @@ function getColumns(t: TFunction) {
       enableSorting: false,
       header: () => t("components.call_extractions.table.columns.model"),
       cell: ({ row }) =>
-        CALL_EXTRACTION_MODEL_LABELS[
-          row.original.model as CallExtractionModel
-        ] ?? row.original.model,
+        CALL_EXTRACTION_MODELS[row.original.model as CallExtractionModel]
+          ?.name ?? row.original.model,
     }),
     columnHelper.accessor((row) => row.agents.length, {
       id: "agents",

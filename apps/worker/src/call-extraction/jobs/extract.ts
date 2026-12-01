@@ -2,7 +2,11 @@ import { createOpenAI } from "@ai-sdk/openai"
 import { generateText, Output } from "ai"
 import { z } from "zod"
 
-import type { CallExtractionJobResponse } from "@workspace/shared/api/call-extractions/types"
+import type {
+  CallExtractionRunJobResponse,
+  CompleteCallExtractionRunRequest,
+  CompleteCallExtractionRunResponse,
+} from "@workspace/shared/api/call-extractions/types"
 import type { ExtractCallPayload } from "@workspace/shared/jobs/call-extraction/types"
 import { extractionValueSchema } from "@/call-extraction/utils/schema"
 import { api } from "@/lib/api"
@@ -15,14 +19,12 @@ function openAiModelId(model: string) {
 }
 
 export async function extract(payload: ExtractCallPayload) {
-  const ids = payload.callExtractionIds.join(",")
-  const input = await api.get<CallExtractionJobResponse>(
-    `/calls/${payload.callId}/extraction?ids=${ids}`
-  )
+  const path = `/calls/${payload.callId}/extraction-runs/${payload.runId}`
+  const run = await api.get<CallExtractionRunJobResponse>(path)
   const openai = createOpenAI({ apiKey: env.OPENAI_API_KEY })
-  const results = []
+  const results: CompleteCallExtractionRunRequest["results"] = []
 
-  for (const extraction of input.extractions) {
+  for (const extraction of run.extractions) {
     try {
       const result = await generateText({
         model: openai(openAiModelId(extraction.model)),
@@ -33,33 +35,24 @@ export async function extract(payload: ExtractCallPayload) {
           name: "call_extraction",
           description: extraction.description,
         }),
-        prompt: JSON.stringify(input.transcript),
+        prompt: JSON.stringify(run.transcript),
       })
       results.push({
         id: extraction.id,
-        name: extraction.name,
-        status: "completed" as const,
-        model: extraction.model,
-        schema: extraction.schema,
+        status: "completed",
         value: result.output.value,
       })
     } catch (error) {
       logger.warn(
-        { err: error, callId: payload.callId, extractionId: extraction.id },
+        { err: error, runId: payload.runId, extractionId: extraction.id },
         "Call extraction failed"
       )
-      results.push({
-        id: extraction.id,
-        name: extraction.name,
-        status: "failed" as const,
-        model: extraction.model,
-        schema: extraction.schema,
-        value: null,
-      })
+      results.push({ id: extraction.id, status: "failed", value: null })
     }
   }
 
-  await api.patch(`/calls/${payload.callId}/extraction`, {
-    body: { results },
-  })
+  await api.patch<
+    CompleteCallExtractionRunResponse,
+    CompleteCallExtractionRunRequest
+  >(path, { body: { results } })
 }

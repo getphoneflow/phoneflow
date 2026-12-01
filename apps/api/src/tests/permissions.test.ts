@@ -44,7 +44,7 @@ const protectedEndpoints: Endpoint[] = [
   { method: "post", path: "/api/call-extractions" },
   { method: "patch", path: `/api/call-extractions/${someId}` },
   { method: "delete", path: `/api/call-extractions/${someId}` },
-  { method: "post", path: `/api/calls/${someId}/extraction/rerun` },
+  { method: "post", path: `/api/calls/${someId}/extraction-runs` },
   { method: "get", path: "/api/api-keys" },
   { method: "post", path: "/api/api-keys" },
   { method: "patch", path: `/api/api-keys/${someId}` },
@@ -73,8 +73,8 @@ const serviceEndpoints: Endpoint[] = [
   { method: "get", path: `/api/calls/export/${someId}` },
   { method: "get", path: `/api/contacts/export/${someId}` },
   { method: "post", path: `/api/batch-calls/${someId}/trigger` },
-  { method: "get", path: `/api/calls/${someId}/extraction?ids=${someId}` },
-  { method: "patch", path: `/api/calls/${someId}/extraction` },
+  { method: "get", path: `/api/calls/${someId}/extraction-runs/${someId}` },
+  { method: "patch", path: `/api/calls/${someId}/extraction-runs/${someId}` },
 ]
 
 const allOrganizationEndpoints = [

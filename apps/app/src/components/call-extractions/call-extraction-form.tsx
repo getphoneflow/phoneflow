@@ -10,10 +10,12 @@ import type {
 } from "@workspace/shared/api/call-extractions/types"
 import {
   CALL_EXTRACTION_MODEL_LABELS,
+  CALL_EXTRACTION_MODEL_USD_PER_MINUTE,
   CALL_EXTRACTION_MODELS,
   type CallExtractionModel,
   DEFAULT_CALL_EXTRACTION_MODEL,
 } from "@workspace/shared/call-extraction/constants"
+import { formatUsdPerMinute } from "@workspace/shared/models/helpers"
 import { Button } from "@workspace/ui/components/button"
 import {
   Combobox,
@@ -38,6 +40,7 @@ import {
 } from "@workspace/ui/components/dialog"
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -55,6 +58,7 @@ import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { agentsListQueryOptions } from "@/lib/agents"
 import { api } from "@/lib/api"
+import { env } from "@/lib/env"
 import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
 
@@ -416,20 +420,43 @@ export function CallExtractionForm({
                     }}
                   >
                     <SelectTrigger>
-                      <SelectValue>
-                        {field.value
-                          ? CALL_EXTRACTION_MODEL_LABELS[field.value]
-                          : null}
+                      <SelectValue className="gap-2">
+                        {field.value ? (
+                          <>
+                            {CALL_EXTRACTION_MODEL_LABELS[field.value]}
+                            {env.IS_CLOUD ? (
+                              <span className="text-muted-foreground tabular-nums">
+                                {formatUsdPerMinute(
+                                  CALL_EXTRACTION_MODEL_USD_PER_MINUTE[
+                                    field.value
+                                  ]
+                                )}
+                              </span>
+                            ) : null}
+                          </>
+                        ) : null}
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
                       {CALL_EXTRACTION_MODELS.map((model) => (
                         <SelectItem key={model} value={model}>
                           {CALL_EXTRACTION_MODEL_LABELS[model]}
+                          {env.IS_CLOUD ? (
+                            <span className="text-muted-foreground tabular-nums">
+                              {formatUsdPerMinute(
+                                CALL_EXTRACTION_MODEL_USD_PER_MINUTE[model]
+                              )}
+                            </span>
+                          ) : null}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
+                  {env.IS_CLOUD ? (
+                    <FieldDescription>
+                      {t("components.call_extractions.form.model.description")}
+                    </FieldDescription>
+                  ) : null}
                 </Field>
               )}
             />

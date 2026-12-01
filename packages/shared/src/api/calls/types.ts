@@ -103,6 +103,7 @@ export type CallListItem = {
   ttsCost: string | null
   telephonyCost: string | null
   platformCost: string | null
+  extractionCost: string | null
   totalCost: string | null
   variables: CallVariableValues | null
   createdAt: Date
@@ -142,6 +143,7 @@ export type CallDetailResponse = {
   ttsCost: string | null
   telephonyCost: string | null
   platformCost: string | null
+  extractionCost: string | null
   totalCost: string | null
   transcript: CallTranscript | null
   variables: CallVariableValues | null

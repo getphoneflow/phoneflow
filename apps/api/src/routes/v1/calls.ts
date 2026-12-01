@@ -118,10 +118,15 @@ const callFields = {
       "Platform fee in USD, as a decimal string. Null until the call ends.",
     example: "0.034700",
   }),
+  extractionCost: z.string().nullable().meta({
+    description:
+      "Call extractions cost in USD, as a decimal string. Grows as extractions complete. Null until the call ends.",
+    example: "0.006900",
+  }),
   totalCost: z.string().nullable().meta({
     description:
       "Total cost in USD, as a decimal string. Null until the call ends.",
-    example: "0.086200",
+    example: "0.093100",
   }),
   variables: z
     .record(z.string(), z.string())

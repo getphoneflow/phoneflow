@@ -62,6 +62,7 @@ export const callsTable = pgTable(
     ttsCost: numeric("tts_cost", { precision: 12, scale: 6 }),
     telephonyCost: numeric("telephony_cost", { precision: 12, scale: 6 }),
     platformCost: numeric("platform_cost", { precision: 12, scale: 6 }),
+    extractionCost: numeric("extraction_cost", { precision: 12, scale: 6 }),
     totalCost: numeric("total_cost", { precision: 12, scale: 6 }),
     livekitRoomName: text("livekit_room_name").notNull(),
     transcript: json().$type<CallTranscript | null>(),

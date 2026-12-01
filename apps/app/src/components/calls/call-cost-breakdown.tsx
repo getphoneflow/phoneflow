@@ -11,6 +11,7 @@ export const segmentColor = {
   tts: "#38bdf8",
   telephony: "#8b5cf6",
   platform: "#f97316",
+  extraction: "#ec4899",
 } as const
 
 const usdFormatter = new Intl.NumberFormat("en-US", {
@@ -30,6 +31,7 @@ type CallCostFields = Pick<
   | "ttsCost"
   | "telephonyCost"
   | "platformCost"
+  | "extractionCost"
   | "totalCost"
 >
 
@@ -68,6 +70,13 @@ const costItems = [
     modelKey: null,
     costKey: "platformCost",
     color: segmentColor.platform,
+  },
+  {
+    key: "extraction",
+    label: "components.calls.call_cost_breakdown.items.extraction",
+    modelKey: null,
+    costKey: "extractionCost",
+    color: segmentColor.extraction,
   },
 ] as const
 

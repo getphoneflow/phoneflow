@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { DEFAULT_CALL_EXTRACTION_MODEL } from "@workspace/shared/call-extraction/constants"
+import {
+  CALL_EXTRACTION_MODEL_USD_PER_MINUTE,
+  DEFAULT_CALL_EXTRACTION_MODEL,
+} from "@workspace/shared/call-extraction/constants"
 import { env } from "@/lib/env"
 import { callExtractionQueue } from "@/lib/queues"
 import { createApi } from "@/tests/api"
@@ -11,6 +14,7 @@ import {
   type TestUser,
 } from "@/tests/factories/auth"
 import { createCall, getCall } from "@/tests/factories/calls"
+import { getCreditBalance, setCreditBalance } from "@/tests/factories/credits"
 
 const serviceApi = createApi({
   headers: { Authorization: `Bearer ${env.API_TOKEN}` },
@@ -346,5 +350,70 @@ describe("call extractions", () => {
 
     expect(res.status).toBe(200)
     expect((await getCall(call.id)).extraction).toEqual(body)
+  })
+
+  it("bills completed extractions by call length and model on every run", async () => {
+    const agent = await createAgent(org.id)
+    const best = await createExtraction([agent.id], {
+      model: "openai/gpt-5.4",
+    })
+    const cheap = await createExtraction([agent.id], {
+      model: "openai/gpt-5.4-nano",
+    })
+    const failed = await createExtraction([agent.id])
+    const call = await createCall(org.id, agent.id, {
+      status: "completed",
+      endedAt: new Date(),
+      transcript,
+      durationMs: 120_000,
+      extractionCost: "0",
+      totalCost: "0.100000",
+    })
+    await setCreditBalance(org.id, 10)
+
+    const body = {
+      results: [best, cheap, failed].map((extraction) => ({
+        id: extraction.id,
+        name: extraction.name,
+        status:
+          extraction === failed ? ("failed" as const) : ("completed" as const),
+        model: extraction.model,
+        schema: extraction.schema,
+        value: extraction === failed ? null : "refunded",
+      })),
+    }
+    const expected =
+      2 *
+      (CALL_EXTRACTION_MODEL_USD_PER_MINUTE["openai/gpt-5.4"] +
+        CALL_EXTRACTION_MODEL_USD_PER_MINUTE["openai/gpt-5.4-nano"])
+
+    await serviceApi.patch(`/api/calls/${call.id}/extraction`, { body })
+
+    let saved = await getCall(call.id)
+    expect(Number(saved.extractionCost)).toBeCloseTo(expected, 6)
+    expect(Number(saved.totalCost)).toBeCloseTo(0.1 + expected, 6)
+    expect(await getCreditBalance(org.id)).toBeCloseTo(10 - expected, 6)
+
+    await serviceApi.patch(`/api/calls/${call.id}/extraction`, { body })
+
+    saved = await getCall(call.id)
+    expect(Number(saved.extractionCost)).toBeCloseTo(2 * expected, 6)
+    expect(await getCreditBalance(org.id)).toBeCloseTo(10 - 2 * expected, 6)
+  })
+
+  it("does not rerun extraction without credits", async () => {
+    const agent = await createAgent(org.id)
+    await createExtraction([agent.id])
+    const call = await createCall(org.id, agent.id, {
+      status: "completed",
+      endedAt: new Date(),
+      transcript,
+      durationMs: 1000,
+    })
+    await setCreditBalance(org.id, 0)
+
+    const rerun = await owner.api.post(`/api/calls/${call.id}/extraction/rerun`)
+    expect(rerun.status).toBe(402)
+    expect(callExtractionQueue.add).not.toHaveBeenCalled()
   })
 })

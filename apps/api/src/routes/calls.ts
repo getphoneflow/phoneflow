@@ -47,7 +47,7 @@ import { auth } from "@/lib/auth/config"
 import { requireOrganization } from "@/lib/auth/organization"
 import { requirePermission } from "@/lib/auth/permissions"
 import { requireAuthToken } from "@/lib/auth/token"
-import { computeCallCosts } from "@/lib/call-cost"
+import { computeCallCosts, computeExtractionCost } from "@/lib/call-cost"
 import { recordContactCall, resolvePhoneContactId } from "@/lib/contacts"
 import {
   deductOrganizationCredits,
@@ -453,6 +453,7 @@ callRoutes.post(
                 ttsCost: "0",
                 telephonyCost: "0",
                 platformCost: "0",
+                extractionCost: "0",
                 totalCost: "0",
               }
             : {}),
@@ -552,6 +553,7 @@ callRoutes.post(
                 ttsCost: costs.tts.toFixed(6),
                 telephonyCost: costs.telephony.toFixed(6),
                 platformCost: costs.platform.toFixed(6),
+                extractionCost: "0",
                 totalCost: costs.total.toFixed(6),
               }
             : {}),
@@ -654,17 +656,51 @@ callRoutes.patch(
     const extraction = c.req.valid("json")
 
     try {
-      const [updated] = await db
-        .update(callsTable)
-        .set({ extraction, updatedAt: new Date() })
-        .where(eq(callsTable.id, callId))
-        .returning({ id: callsTable.id })
+      const charge = await db.transaction(async (tx) => {
+        const [call] = await tx
+          .select({
+            organizationId: callsTable.organizationId,
+            durationMs: callsTable.durationMs,
+            extractionCost: callsTable.extractionCost,
+            totalCost: callsTable.totalCost,
+          })
+          .from(callsTable)
+          .where(eq(callsTable.id, callId))
+          .for("update")
 
-      if (!updated) {
+        if (!call) {
+          return null
+        }
+
+        const cost = env.IS_CLOUD
+          ? computeExtractionCost({
+              durationMs: call.durationMs ?? 0,
+              results: extraction.results,
+            })
+          : 0
+
+        await tx
+          .update(callsTable)
+          .set({
+            extraction,
+            ...(env.IS_CLOUD && {
+              extractionCost: (Number(call.extractionCost) + cost).toFixed(6),
+              totalCost: (Number(call.totalCost) + cost).toFixed(6),
+            }),
+            updatedAt: new Date(),
+          })
+          .where(eq(callsTable.id, callId))
+
+        return { organizationId: call.organizationId, cost }
+      })
+
+      if (!charge) {
         return c.json({ error: t(locale, "calls.not_found") }, 404)
       }
 
-      return c.json({ id: updated.id })
+      await deductOrganizationCredits(charge.organizationId, charge.cost)
+
+      return c.json({ id: callId })
     } catch (error) {
       logger.error({ err: error }, "Failed to save call extraction")
       return c.json({ error: t(locale, "calls.extraction_update_failed") }, 500)
@@ -688,6 +724,10 @@ callRoutes.post(
 
       if (!call) {
         return c.json({ error: t(locale, "calls.not_found") }, 404)
+      }
+
+      if (env.IS_CLOUD && !(await organizationHasCredits(organizationId))) {
+        return c.json({ error: t(locale, "calls.insufficient_credits") }, 402)
       }
 
       if (!call.transcript?.length) {

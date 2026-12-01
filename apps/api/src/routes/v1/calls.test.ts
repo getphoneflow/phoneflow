@@ -71,6 +71,7 @@ describe("public API calls", () => {
           ttsCost: null,
           telephonyCost: null,
           platformCost: null,
+          extractionCost: null,
           totalCost: "0.123456",
           variables: { name: "Ada" },
           createdAt: call.createdAt.toISOString(),

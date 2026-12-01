@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest"
 
+import { CALL_EXTRACTION_MODEL_USD_PER_MINUTE } from "@workspace/shared/call-extraction/constants"
 import {
   PLATFORM_USD_PER_MINUTE,
   TELEPHONY_USD_PER_MINUTE,
 } from "@workspace/shared/constants/rates"
 import { getModels } from "@workspace/shared/models/helpers"
-import { computeCallCosts } from "@/lib/call-cost"
+import { computeCallCosts, computeExtractionCost } from "@/lib/call-cost"
 
 const [stt] = getModels("stt")
 const [llm] = getModels("llm")
@@ -66,5 +67,41 @@ describe("computeCallCosts", () => {
       computeCallCosts({ durationMs: 0, channel: "phone_call", ...models })
         .total
     ).toBe(0)
+  })
+})
+
+describe("computeExtractionCost", () => {
+  function result(model: string, status: "completed" | "failed" = "completed") {
+    return {
+      id: crypto.randomUUID(),
+      name: "Summary",
+      status,
+      model,
+      schema: { type: "boolean" as const },
+      value: null,
+    }
+  }
+
+  it("charges each completed extraction per minute of call at its model rate", () => {
+    expect(
+      computeExtractionCost({
+        durationMs: 90_000,
+        results: [
+          result("openai/gpt-5.4"),
+          result("openai/gpt-5.4-mini"),
+          result("openai/gpt-5.4"),
+          result("openai/gpt-5.4", "failed"),
+        ],
+      })
+    ).toBeCloseTo(
+      1.5 *
+        (2 * CALL_EXTRACTION_MODEL_USD_PER_MINUTE["openai/gpt-5.4"] +
+          CALL_EXTRACTION_MODEL_USD_PER_MINUTE["openai/gpt-5.4-mini"]),
+      10
+    )
+  })
+
+  it("costs nothing without extractions", () => {
+    expect(computeExtractionCost({ durationMs: 60_000, results: [] })).toBe(0)
   })
 })

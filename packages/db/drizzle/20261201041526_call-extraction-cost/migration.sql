@@ -1,0 +1,1 @@
+ALTER TABLE "calls" ADD COLUMN "extraction_cost" numeric(12,6);

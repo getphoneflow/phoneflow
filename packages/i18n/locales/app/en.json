@@ -346,7 +346,8 @@
           "placeholder": "Optional"
         },
         "model": {
-          "label": "Model"
+          "label": "Model",
+          "description": "Billed per call minute each time the extraction runs"
         },
         "agents": {
           "label": "Agents",
@@ -1350,7 +1351,8 @@
           "llm": "LLM",
           "tts": "TTS",
           "telephony": "Telephony",
-          "platform": "Platform"
+          "platform": "Platform",
+          "extraction": "Extractions"
         },
         "empty": "No cost data available",
         "total": "Total"

@@ -290,6 +290,9 @@ importers:
       stripe:
         specifier: ^23.2.0
         version: 23.2.0(@types/node@26.6.6)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@types/node':
         specifier: 'catalog:'

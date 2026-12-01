@@ -28,7 +28,7 @@ import type { CallExtractionListResponse } from "@workspace/shared/api/call-extr
 import {
   CALL_EXTRACTION_MODELS,
   type CallExtractionModel,
-} from "@workspace/shared/call-extraction/constants"
+} from "@workspace/shared/call-extraction/models"
 import { Button } from "@workspace/ui/components/button"
 import {
   InputGroup,

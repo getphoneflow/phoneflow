@@ -11,7 +11,7 @@ import {
 import {
   CALL_EXTRACTION_MODEL_IDS,
   DEFAULT_CALL_EXTRACTION_MODEL,
-} from "@workspace/shared/call-extraction/constants"
+} from "@workspace/shared/call-extraction/models"
 import { requireApiKey } from "@/lib/auth/api-key"
 
 const callExtractionIdParamsSchema = z.object({

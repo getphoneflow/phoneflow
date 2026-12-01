@@ -3,7 +3,7 @@ import { z } from "zod"
 import {
   CALL_EXTRACTION_MODEL_IDS,
   DEFAULT_CALL_EXTRACTION_MODEL,
-} from "@workspace/shared/call-extraction/constants"
+} from "@workspace/shared/call-extraction/models"
 
 export const callExtractionSchemaSchema = z
   .discriminatedUnion("type", [

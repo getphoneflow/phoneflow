@@ -9,8 +9,17 @@ vi.mock("ai", () => ({
   generateText: vi.fn(),
   Output: { object: (spec: unknown) => spec },
 }))
+vi.mock("@ai-sdk/anthropic", () => ({
+  createAnthropic: () => (modelId: string) => `anthropic:${modelId}`,
+}))
+vi.mock("@ai-sdk/deepseek", () => ({
+  createDeepSeek: () => (modelId: string) => `deepseek:${modelId}`,
+}))
+vi.mock("@ai-sdk/google", () => ({
+  createGoogle: () => (modelId: string) => `google:${modelId}`,
+}))
 vi.mock("@ai-sdk/openai", () => ({
-  createOpenAI: () => (modelId: string) => modelId,
+  createOpenAI: () => (modelId: string) => `openai:${modelId}`,
 }))
 
 const summary = {
@@ -23,7 +32,7 @@ const summary = {
 const refund = {
   id: "22222222-2222-4222-8222-222222222222",
   description: "Did the caller ask for a refund?",
-  model: "openai/gpt-5.4",
+  model: "anthropic/claude-haiku-5-5",
   schema: { type: "boolean" as const },
 }
 
@@ -57,8 +66,12 @@ describe("extract", () => {
     expect(api.get).toHaveBeenCalledWith("/calls/call-1/extraction-runs/run-1")
     expect(generateText).toHaveBeenCalledWith(
       expect.objectContaining({
+        model: "openai:gpt-5.4-mini",
         prompt: JSON.stringify(input.transcript),
       })
+    )
+    expect(generateText).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "anthropic:claude-haiku-5-5" })
     )
     expect(api.patch).toHaveBeenCalledTimes(1)
     expect(api.patch).toHaveBeenCalledWith(

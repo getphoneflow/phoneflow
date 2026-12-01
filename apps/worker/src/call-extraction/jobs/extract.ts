@@ -1,3 +1,6 @@
+import { createAnthropic } from "@ai-sdk/anthropic"
+import { createDeepSeek } from "@ai-sdk/deepseek"
+import { createGoogle } from "@ai-sdk/google"
 import { createOpenAI } from "@ai-sdk/openai"
 import { generateText, Output } from "ai"
 import { z } from "zod"
@@ -8,26 +11,29 @@ import type {
   CompleteCallExtractionRunResponse,
 } from "@workspace/shared/api/call-extractions/types"
 import type { ExtractCallPayload } from "@workspace/shared/jobs/call-extraction/types"
+import { splitModelId } from "@workspace/shared/models/helpers"
 import { extractionValueSchema } from "@/call-extraction/utils/schema"
 import { api } from "@/lib/api"
 import { env } from "@/lib/env"
 import { logger } from "@/lib/logger"
 
-function openAiModelId(model: string) {
-  const slash = model.indexOf("/")
-  return model.slice(slash + 1)
+const providers = {
+  anthropic: createAnthropic({ apiKey: env.ANTHROPIC_API_KEY }),
+  deepseek: createDeepSeek({ apiKey: env.DEEPSEEK_API_KEY }),
+  google: createGoogle({ apiKey: env.GOOGLE_API_KEY }),
+  openai: createOpenAI({ apiKey: env.OPENAI_API_KEY }),
 }
 
 export async function extract(payload: ExtractCallPayload) {
   const path = `/calls/${payload.callId}/extraction-runs/${payload.runId}`
   const run = await api.get<CallExtractionRunJobResponse>(path)
-  const openai = createOpenAI({ apiKey: env.OPENAI_API_KEY })
   const results: CompleteCallExtractionRunRequest["results"] = []
 
   for (const extraction of run.extractions) {
     try {
+      const { providerId, modelKey } = splitModelId(extraction.model)
       const result = await generateText({
-        model: openai(openAiModelId(extraction.model)),
+        model: providers[providerId as keyof typeof providers](modelKey),
         output: Output.object({
           schema: z.object({
             value: extractionValueSchema(extraction.schema),

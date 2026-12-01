@@ -2,7 +2,7 @@ import type { CallChannel } from "@workspace/shared/api/calls/types"
 import {
   CALL_EXTRACTION_MODELS,
   type CallExtractionModel,
-} from "@workspace/shared/call-extraction/constants"
+} from "@workspace/shared/call-extraction/models"
 import {
   PLATFORM_USD_PER_MINUTE,
   TELEPHONY_USD_PER_MINUTE,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { CALL_EXTRACTION_MODELS } from "@workspace/shared/call-extraction/constants"
+import { CALL_EXTRACTION_MODELS } from "@workspace/shared/call-extraction/models"
 import {
   PLATFORM_USD_PER_MINUTE,
   TELEPHONY_USD_PER_MINUTE,

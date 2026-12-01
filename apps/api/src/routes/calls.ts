@@ -9,15 +9,17 @@ import {
 import { Hono } from "hono"
 
 import { db } from "@workspace/db/client"
+import { callExtractionRunsTable } from "@workspace/db/schema/call-extractions"
 import { callsTable } from "@workspace/db/schema/calls"
 import type { AgentConfig } from "@workspace/shared/api/agent-config/types"
 import {
-  callExtractionJobQuerySchema,
-  callExtractionRunSchema,
+  callExtractionRunParamsSchema,
+  completeCallExtractionRunRequestSchema,
 } from "@workspace/shared/api/call-extractions/schemas"
 import type {
-  CallExtractionJobResponse,
-  RerunCallExtractionResponse,
+  CallExtractionRunJobResponse,
+  CompleteCallExtractionRunResponse,
+  CreateCallExtractionRunResponse,
 } from "@workspace/shared/api/call-extractions/types"
 import {
   callListQuerySchema,
@@ -47,7 +49,7 @@ import { auth } from "@/lib/auth/config"
 import { requireOrganization } from "@/lib/auth/organization"
 import { requirePermission } from "@/lib/auth/permissions"
 import { requireAuthToken } from "@/lib/auth/token"
-import { computeCallCosts, computeExtractionCost } from "@/lib/call-cost"
+import { computeCallCosts, computeCallExtractionCost } from "@/lib/call-cost"
 import { recordContactCall, resolvePhoneContactId } from "@/lib/contacts"
 import {
   deductOrganizationCredits,
@@ -512,21 +514,9 @@ callRoutes.post(
         payload.transcript.length > 0
           ? await db.query.callExtractionsTable.findMany({
               where: { agents: { agentId: call.agentId } },
+              orderBy: { createdAt: "asc" },
             })
           : []
-      const extraction =
-        extractions.length > 0
-          ? {
-              results: extractions.map((item) => ({
-                id: item.id,
-                name: item.name,
-                status: "pending" as const,
-                model: item.model,
-                schema: item.schema,
-                value: null,
-              })),
-            }
-          : null
       const costs = env.IS_CLOUD
         ? computeCallCosts({
             durationMs,
@@ -559,7 +549,6 @@ callRoutes.post(
             : {}),
           transcript: payload.transcript,
           variables: payload.variables ?? null,
-          extraction,
           updatedAt: new Date(),
         })
         .where(
@@ -579,10 +568,27 @@ callRoutes.post(
         await deductOrganizationCredits(call.organizationId, costs.total)
       }
 
-      if (extraction) {
+      if (extractions.length > 0) {
+        const [run] = await db
+          .insert(callExtractionRunsTable)
+          .values({
+            id: crypto.randomUUID(),
+            callId: updated.id,
+            results: extractions.map((extraction) => ({
+              id: extraction.id,
+              name: extraction.name,
+              model: extraction.model,
+              schema: extraction.schema,
+              status: "pending",
+              value: null,
+              cost: null,
+            })),
+          })
+          .returning({ id: callExtractionRunsTable.id })
+
         await callExtractionQueue.add("extract", {
           callId: updated.id,
-          callExtractionIds: extractions.map((item) => item.id),
+          runId: run.id,
         } satisfies ExtractCallPayload)
       }
 
@@ -598,100 +604,145 @@ callRoutes.post(
 )
 
 callRoutes.get(
-  "/:callId/extraction",
+  "/:callId/extraction-runs/:runId",
   requireAuthToken,
-  validator("query", callExtractionJobQuerySchema),
+  validator("param", callExtractionRunParamsSchema),
   async (c) => {
     const locale = c.get("locale")
-    const callId = c.req.param("callId")
-    const { ids } = c.req.valid("query")
+    const { callId, runId } = c.req.valid("param")
 
     try {
-      const call = await db.query.callsTable.findFirst({
-        where: { id: callId },
-        columns: {
-          id: true,
-          organizationId: true,
-          transcript: true,
+      const run = await db.query.callExtractionRunsTable.findFirst({
+        where: { id: runId, callId },
+        columns: { results: true },
+        with: {
+          call: { columns: { organizationId: true, transcript: true } },
         },
       })
 
-      if (!call?.transcript) {
+      if (!run?.call.transcript) {
         return c.json({ error: t(locale, "calls.not_found") }, 404)
       }
 
-      const extractions = await db.query.callExtractionsTable.findMany({
+      const descriptions = await db.query.callExtractionsTable.findMany({
         where: {
-          organizationId: call.organizationId,
-          id: { in: ids },
+          organizationId: run.call.organizationId,
+          id: { in: run.results.map((result) => result.id) },
         },
-        columns: {
-          id: true,
-          name: true,
-          description: true,
-          model: true,
-          schema: true,
-        },
+        columns: { id: true, description: true },
       })
 
       return c.json({
-        callId: call.id,
-        transcript: call.transcript,
-        extractions,
-      } satisfies CallExtractionJobResponse)
+        transcript: run.call.transcript,
+        extractions: run.results.flatMap((result) => {
+          const description = descriptions.find(
+            (item) => item.id === result.id
+          )?.description
+          return description === undefined
+            ? []
+            : [
+                {
+                  id: result.id,
+                  description,
+                  model: result.model,
+                  schema: result.schema,
+                },
+              ]
+        }),
+      } satisfies CallExtractionRunJobResponse)
     } catch (error) {
-      logger.error({ err: error }, "Failed to load call extraction")
+      logger.error({ err: error }, "Failed to load call extraction run")
       return c.json({ error: t(locale, "calls.extraction_load_failed") }, 500)
     }
   }
 )
 
 callRoutes.patch(
-  "/:callId/extraction",
+  "/:callId/extraction-runs/:runId",
   requireAuthToken,
-  validator("json", callExtractionRunSchema),
+  validator("param", callExtractionRunParamsSchema),
+  validator("json", completeCallExtractionRunRequestSchema),
   async (c) => {
     const locale = c.get("locale")
-    const callId = c.req.param("callId")
-    const extraction = c.req.valid("json")
+    const { callId, runId } = c.req.valid("param")
+    const { results: outcomes } = c.req.valid("json")
 
     try {
       const charge = await db.transaction(async (tx) => {
-        const [call] = await tx
+        const [run] = await tx
           .select({
+            results: callExtractionRunsTable.results,
+            completedAt: callExtractionRunsTable.completedAt,
+            callId: callsTable.id,
             organizationId: callsTable.organizationId,
             durationMs: callsTable.durationMs,
             extractionCost: callsTable.extractionCost,
             totalCost: callsTable.totalCost,
           })
-          .from(callsTable)
-          .where(eq(callsTable.id, callId))
+          .from(callExtractionRunsTable)
+          .innerJoin(
+            callsTable,
+            eq(callExtractionRunsTable.callId, callsTable.id)
+          )
+          .where(
+            and(
+              eq(callExtractionRunsTable.id, runId),
+              eq(callExtractionRunsTable.callId, callId)
+            )
+          )
           .for("update")
 
-        if (!call) {
+        if (!run) {
           return null
         }
 
-        const cost = env.IS_CLOUD
-          ? computeExtractionCost({
-              durationMs: call.durationMs ?? 0,
-              results: extraction.results,
-            })
-          : 0
+        if (run.completedAt) {
+          return { organizationId: run.organizationId, cost: 0 }
+        }
+
+        const results = run.results.map((result) => {
+          const outcome = outcomes.find((item) => item.id === result.id)
+          if (outcome?.status !== "completed") {
+            return { ...result, status: "failed" as const }
+          }
+
+          return {
+            ...result,
+            status: "completed" as const,
+            value: outcome.value,
+            cost: env.IS_CLOUD
+              ? computeCallExtractionCost({
+                  durationMs: run.durationMs ?? 0,
+                  model: result.model,
+                }).toFixed(6)
+              : null,
+          }
+        })
+
+        await tx
+          .update(callExtractionRunsTable)
+          .set({ results, completedAt: new Date() })
+          .where(eq(callExtractionRunsTable.id, runId))
+
+        if (!env.IS_CLOUD) {
+          return { organizationId: run.organizationId, cost: 0 }
+        }
+
+        let cost = 0
+        for (const result of results) {
+          cost += Number(result.cost)
+        }
 
         await tx
           .update(callsTable)
           .set({
-            extraction,
-            ...(env.IS_CLOUD && {
-              extractionCost: (Number(call.extractionCost) + cost).toFixed(6),
-              totalCost: (Number(call.totalCost) + cost).toFixed(6),
-            }),
+            extractionCost: (Number(run.extractionCost) + cost).toFixed(6),
+            totalCost: (Number(run.totalCost) + cost).toFixed(6),
             updatedAt: new Date(),
           })
-          .where(eq(callsTable.id, callId))
+          .where(eq(callsTable.id, run.callId))
 
-        return { organizationId: call.organizationId, cost }
+        return { organizationId: run.organizationId, cost }
       })
 
       if (!charge) {
@@ -700,16 +751,16 @@ callRoutes.patch(
 
       await deductOrganizationCredits(charge.organizationId, charge.cost)
 
-      return c.json({ id: callId })
+      return c.json({ id: runId } satisfies CompleteCallExtractionRunResponse)
     } catch (error) {
-      logger.error({ err: error }, "Failed to save call extraction")
+      logger.error({ err: error }, "Failed to complete call extraction run")
       return c.json({ error: t(locale, "calls.extraction_update_failed") }, 500)
     }
   }
 )
 
 callRoutes.post(
-  "/:callId/extraction/rerun",
+  "/:callId/extraction-runs",
   requireOrganization,
   requirePermission({ callExtraction: ["update"] }),
   async (c) => {
@@ -736,7 +787,7 @@ callRoutes.post(
 
       const extractions = await db.query.callExtractionsTable.findMany({
         where: { agents: { agentId: call.agentId } },
-        columns: { id: true },
+        orderBy: { createdAt: "asc" },
       })
       if (extractions.length === 0) {
         return c.json(
@@ -745,14 +796,34 @@ callRoutes.post(
         )
       }
 
+      const [run] = await db
+        .insert(callExtractionRunsTable)
+        .values({
+          id: crypto.randomUUID(),
+          callId: call.id,
+          results: extractions.map((extraction) => ({
+            id: extraction.id,
+            name: extraction.name,
+            model: extraction.model,
+            schema: extraction.schema,
+            status: "pending",
+            value: null,
+            cost: null,
+          })),
+        })
+        .returning({ id: callExtractionRunsTable.id })
+
       await callExtractionQueue.add("extract", {
         callId: call.id,
-        callExtractionIds: extractions.map((item) => item.id),
+        runId: run.id,
       } satisfies ExtractCallPayload)
 
-      return c.json({ ok: true } satisfies RerunCallExtractionResponse)
+      return c.json(
+        { id: run.id } satisfies CreateCallExtractionRunResponse,
+        201
+      )
     } catch (error) {
-      logger.error({ err: error }, "Failed to rerun call extraction")
+      logger.error({ err: error }, "Failed to create call extraction run")
       return c.json({ error: t(locale, "calls.extraction_rerun_failed") }, 500)
     }
   }
@@ -814,6 +885,10 @@ callRoutes.get("/export/:organizationId", requireAuthToken, async (c) => {
           columns: {
             number: true,
           },
+        },
+        extractionRuns: {
+          columns: { callId: false },
+          orderBy: { createdAt: "desc" },
         },
       },
       orderBy: {
@@ -962,6 +1037,10 @@ callRoutes.get("/:callId", requireOrganization, async (c) => {
             number: true,
           },
         },
+        extractionRuns: {
+          columns: { callId: false },
+          orderBy: { createdAt: "desc" },
+        },
       },
     })
 
@@ -1084,7 +1163,6 @@ callRoutes.get(
         where,
         columns: {
           transcript: false,
-          extraction: false,
         },
         with: {
           agent: {

@@ -1,4 +1,3 @@
-import type { CallExtractionRun } from "@workspace/shared/api/call-extractions/types"
 import type { CallChannel } from "@workspace/shared/api/calls/types"
 import {
   CALL_EXTRACTION_MODEL_USD_PER_MINUTE,
@@ -41,22 +40,15 @@ export function computeCallCosts({
   }
 }
 
-export function computeExtractionCost({
+export function computeCallExtractionCost({
   durationMs,
-  results,
+  model,
 }: {
   durationMs: number
-  results: CallExtractionRun["results"]
+  model: string
 }) {
-  let usdPerMinute = 0
-  for (const result of results) {
-    if (result.status === "completed") {
-      usdPerMinute +=
-        CALL_EXTRACTION_MODEL_USD_PER_MINUTE[
-          result.model as CallExtractionModel
-        ]
-    }
-  }
-
-  return (durationMs / 60_000) * usdPerMinute
+  return (
+    (durationMs / 60_000) *
+    CALL_EXTRACTION_MODEL_USD_PER_MINUTE[model as CallExtractionModel]
+  )
 }

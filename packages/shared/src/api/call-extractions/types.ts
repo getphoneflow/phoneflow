@@ -3,15 +3,17 @@ import type { z } from "zod"
 import type { callTranscriptSchema } from "@workspace/shared/api/calls/schemas"
 import type {
   callExtractionRequestSchema,
-  callExtractionRunSchema,
   callExtractionSchemaSchema,
+  completeCallExtractionRunRequestSchema,
 } from "./schemas"
 
 export type CallExtractionSchema = z.infer<typeof callExtractionSchemaSchema>
 
 export type CallExtractionRequest = z.infer<typeof callExtractionRequestSchema>
 
-export type CallExtractionRun = z.infer<typeof callExtractionRunSchema>
+export type CompleteCallExtractionRunRequest = z.infer<
+  typeof completeCallExtractionRunRequestSchema
+>
 
 export type CallExtractionResponse = {
   id: string
@@ -31,20 +33,38 @@ export type DeleteCallExtractionResponse = {
   id: string
 }
 
-export type RerunCallExtractionResponse = {
-  ok: true
-}
-
-export type CallExtractionInput = {
+/** A call extraction as it was when the run started, with its outcome in that run */
+export type CallExtractionRunResult = {
   id: string
   name: string
-  description: string
   model: string
   schema: CallExtractionSchema
+  status: "pending" | "completed" | "failed"
+  value: boolean | string | number | null
+  cost: string | null
 }
 
-export type CallExtractionJobResponse = {
-  callId: string
+export type CallExtractionRunResponse = {
+  id: string
+  results: CallExtractionRunResult[]
+  createdAt: Date
+  completedAt: Date | null
+}
+
+export type CreateCallExtractionRunResponse = {
+  id: string
+}
+
+export type CallExtractionRunJobResponse = {
   transcript: z.infer<typeof callTranscriptSchema>
-  extractions: CallExtractionInput[]
+  extractions: {
+    id: string
+    description: string
+    model: string
+    schema: CallExtractionSchema
+  }[]
+}
+
+export type CompleteCallExtractionRunResponse = {
+  id: string
 }

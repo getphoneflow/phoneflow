@@ -1,7 +1,7 @@
 {
   "version": "8",
   "dialect": "postgres",
-  "id": "deb02d19-c280-412e-8297-86e31c9ecbb3",
+  "id": "a00ade84-877a-42d4-8300-f86ff2c4a478",
   "prevIds": [
     "63d4f6ab-6ff3-491f-aa2a-8b2d5475a277"
   ],
@@ -99,6 +99,12 @@
     {
       "isRlsEnabled": false,
       "name": "call_extraction_agents",
+      "entityType": "tables",
+      "schema": "public"
+    },
+    {
+      "isRlsEnabled": false,
+      "name": "call_extraction_runs",
       "entityType": "tables",
       "schema": "public"
     },
@@ -2008,6 +2014,71 @@
       "name": "id",
       "entityType": "columns",
       "schema": "public",
+      "table": "call_extraction_runs"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "call_id",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "call_extraction_runs"
+    },
+    {
+      "type": "json",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "results",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "call_extraction_runs"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": "now()",
+      "generated": null,
+      "identity": null,
+      "name": "created_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "call_extraction_runs"
+    },
+    {
+      "type": "timestamp with time zone",
+      "typeSchema": null,
+      "notNull": false,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "completed_at",
+      "entityType": "columns",
+      "schema": "public",
+      "table": "call_extraction_runs"
+    },
+    {
+      "type": "uuid",
+      "typeSchema": null,
+      "notNull": true,
+      "dimensions": 0,
+      "default": null,
+      "generated": null,
+      "identity": null,
+      "name": "id",
+      "entityType": "columns",
+      "schema": "public",
       "table": "call_extractions"
     },
     {
@@ -2461,19 +2532,6 @@
       "generated": null,
       "identity": null,
       "name": "variables",
-      "entityType": "columns",
-      "schema": "public",
-      "table": "calls"
-    },
-    {
-      "type": "json",
-      "typeSchema": null,
-      "notNull": false,
-      "dimensions": 0,
-      "default": null,
-      "generated": null,
-      "identity": null,
-      "name": "extraction",
       "entityType": "columns",
       "schema": "public",
       "table": "calls"
@@ -3444,6 +3502,34 @@
       "nameExplicit": true,
       "columns": [
         {
+          "value": "call_id",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        },
+        {
+          "value": "created_at",
+          "isExpression": false,
+          "asc": true,
+          "nullsFirst": false,
+          "opclass": null
+        }
+      ],
+      "isUnique": false,
+      "where": null,
+      "with": "",
+      "method": "btree",
+      "concurrently": false,
+      "name": "call_extraction_runs_call_id_created_at_idx",
+      "entityType": "indexes",
+      "schema": "public",
+      "table": "call_extraction_runs"
+    },
+    {
+      "nameExplicit": true,
+      "columns": [
+        {
           "value": "organization_id",
           "isExpression": false,
           "asc": true,
@@ -4267,6 +4353,23 @@
     {
       "nameExplicit": false,
       "columns": [
+        "call_id"
+      ],
+      "schemaTo": "public",
+      "tableTo": "calls",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "CASCADE",
+      "name": "call_extraction_runs_call_id_calls_id_fkey",
+      "entityType": "fks",
+      "schema": "public",
+      "table": "call_extraction_runs"
+    },
+    {
+      "nameExplicit": false,
+      "columns": [
         "organization_id"
       ],
       "schemaTo": "public",
@@ -4610,6 +4713,16 @@
       "name": "batch_calls_pkey",
       "schema": "public",
       "table": "batch_calls",
+      "entityType": "pks"
+    },
+    {
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "name": "call_extraction_runs_pkey",
+      "schema": "public",
+      "table": "call_extraction_runs",
       "entityType": "pks"
     },
     {

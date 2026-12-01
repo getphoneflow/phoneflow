@@ -15,7 +15,6 @@ vi.mock("@ai-sdk/openai", () => ({
 
 const summary = {
   id: "11111111-1111-4111-8111-111111111111",
-  name: "Summary",
   description: "Summarize the call",
   model: "openai/gpt-5.4-mini",
   schema: { type: "string" as const, choices: ["refund"] },
@@ -23,14 +22,12 @@ const summary = {
 
 const refund = {
   id: "22222222-2222-4222-8222-222222222222",
-  name: "Refund",
   description: "Did the caller ask for a refund?",
   model: "openai/gpt-5.4",
   schema: { type: "boolean" as const },
 }
 
 const input = {
-  callId: "call-1",
   transcript: [
     {
       type: "message" as const,
@@ -46,7 +43,7 @@ const input = {
 describe("extract", () => {
   beforeEach(() => {
     vi.mocked(api.get).mockResolvedValue(input)
-    vi.mocked(api.patch).mockResolvedValue({ id: "call-1" })
+    vi.mocked(api.patch).mockResolvedValue({ id: "run-1" })
     vi.mocked(generateText).mockReset()
   })
 
@@ -55,33 +52,34 @@ describe("extract", () => {
       .mockResolvedValueOnce({ output: { value: null } } as never)
       .mockResolvedValueOnce({ output: { value: true } } as never)
 
-    await extract({
-      callId: "call-1",
-      callExtractionIds: [summary.id, refund.id],
-    })
+    await extract({ callId: "call-1", runId: "run-1" })
 
+    expect(api.get).toHaveBeenCalledWith("/calls/call-1/extraction-runs/run-1")
     expect(generateText).toHaveBeenCalledWith(
       expect.objectContaining({
         prompt: JSON.stringify(input.transcript),
       })
     )
     expect(api.patch).toHaveBeenCalledTimes(1)
-    expect(api.patch).toHaveBeenCalledWith("/calls/call-1/extraction", {
-      body: {
-        results: [
-          expect.objectContaining({
-            id: summary.id,
-            status: "completed",
-            value: null,
-          }),
-          expect.objectContaining({
-            id: refund.id,
-            status: "completed",
-            value: true,
-          }),
-        ],
-      },
-    })
+    expect(api.patch).toHaveBeenCalledWith(
+      "/calls/call-1/extraction-runs/run-1",
+      {
+        body: {
+          results: [
+            expect.objectContaining({
+              id: summary.id,
+              status: "completed",
+              value: null,
+            }),
+            expect.objectContaining({
+              id: refund.id,
+              status: "completed",
+              value: true,
+            }),
+          ],
+        },
+      }
+    )
   })
 
   it("records a failure for one extraction and still writes the other", async () => {
@@ -89,26 +87,26 @@ describe("extract", () => {
       .mockResolvedValueOnce({ output: { value: "refund" } } as never)
       .mockRejectedValue(new Error("model down"))
 
-    await extract({
-      callId: "call-1",
-      callExtractionIds: [summary.id, refund.id],
-    })
+    await extract({ callId: "call-1", runId: "run-1" })
 
-    expect(api.patch).toHaveBeenCalledWith("/calls/call-1/extraction", {
-      body: {
-        results: [
-          expect.objectContaining({
-            id: summary.id,
-            status: "completed",
-            value: "refund",
-          }),
-          expect.objectContaining({
-            id: refund.id,
-            status: "failed",
-            value: null,
-          }),
-        ],
-      },
-    })
+    expect(api.patch).toHaveBeenCalledWith(
+      "/calls/call-1/extraction-runs/run-1",
+      {
+        body: {
+          results: [
+            expect.objectContaining({
+              id: summary.id,
+              status: "completed",
+              value: "refund",
+            }),
+            expect.objectContaining({
+              id: refund.id,
+              status: "failed",
+              value: null,
+            }),
+          ],
+        },
+      }
+    )
   })
 })

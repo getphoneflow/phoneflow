@@ -83,26 +83,21 @@ export const callExtractionIdParamsSchema = z.object({
   id: z.uuid(),
 })
 
-export const callExtractionJobQuerySchema = z.object({
-  ids: z
-    .string()
-    .transform((value) => value.split(",").filter(Boolean))
-    .pipe(z.array(z.uuid()).min(1).max(100)),
-})
-
-export const callExtractionRunSchema = z
+export const completeCallExtractionRunRequestSchema = z
   .object({
     results: z.array(
       z
         .object({
           id: z.uuid(),
-          name: z.string(),
-          status: z.enum(["pending", "completed", "failed"]),
-          model: z.string(),
-          schema: callExtractionSchemaSchema,
-          value: z.unknown().nullable(),
+          status: z.enum(["completed", "failed"]),
+          value: z.union([z.boolean(), z.string(), z.number()]).nullable(),
         })
         .strict()
     ),
   })
   .strict()
+
+export const callExtractionRunParamsSchema = z.object({
+  callId: z.uuid(),
+  runId: z.uuid(),
+})

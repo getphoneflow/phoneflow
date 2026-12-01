@@ -16,6 +16,7 @@ import {
 } from "@workspace/db/schema/batch-calls"
 import {
   callExtractionAgentsTable,
+  callExtractionRunsTable,
   callExtractionsTable,
 } from "@workspace/db/schema/call-extractions"
 import { callsTable } from "@workspace/db/schema/calls"
@@ -32,6 +33,7 @@ export const relations = defineRelations(
     batchCallRecipientsTable,
     callExtractionsTable,
     callExtractionAgentsTable,
+    callExtractionRunsTable,
     callsTable,
     contactsTable,
     knowledgeBaseDocumentsTable,
@@ -138,7 +140,18 @@ export const relations = defineRelations(
         to: r.agentsTable.id,
       }),
     },
+    callExtractionRunsTable: {
+      call: r.one.callsTable({
+        from: r.callExtractionRunsTable.callId,
+        to: r.callsTable.id,
+        optional: false,
+      }),
+    },
     callsTable: {
+      extractionRuns: r.many.callExtractionRunsTable({
+        from: r.callsTable.id,
+        to: r.callExtractionRunsTable.callId,
+      }),
       organization: r.one.organization({
         from: r.callsTable.organizationId,
         to: r.organization.id,

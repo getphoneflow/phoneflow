@@ -86,7 +86,7 @@ describe("organization isolation", () => {
     ["GET", "/api/calls/:call/recording"],
     ["POST", "/api/calls/:call/join"],
     ["POST", "/api/calls/:call/end"],
-    ["POST", "/api/calls/:call/extraction/rerun"],
+    ["POST", "/api/calls/:call/extraction-runs"],
     ["PATCH", "/api/call-extractions/:callExtraction"],
     ["DELETE", "/api/call-extractions/:callExtraction"],
     ["GET", "/api/contacts/:contact"],

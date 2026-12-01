@@ -1325,14 +1325,22 @@
         },
         "extraction": {
           "rerun": "Rerun",
+          "run": "Run {{number}}",
+          "runs_one": "{{count}} run",
+          "runs_other": "{{count}} runs",
           "pending": "Running",
           "failed": "Failed",
           "empty": "Not found",
           "empty_run": "No extraction has run for this call",
           "status": {
-            "pending": "Running",
-            "completed": "Done",
+            "pending": "Pending",
+            "completed": "Completed",
             "failed": "Failed"
+          },
+          "types": {
+            "boolean": "Boolean",
+            "string": "Text",
+            "number": "Number"
           }
         },
         "no_transcript": "No transcript available",

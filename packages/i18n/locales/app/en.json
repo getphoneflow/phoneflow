@@ -347,7 +347,9 @@
         },
         "model": {
           "label": "Model",
-          "description": "Billed per call minute each time the extraction runs"
+          "description": "Billed per call minute each time the extraction runs",
+          "search": "Search models...",
+          "empty": "No models found"
         },
         "agents": {
           "label": "Agents",

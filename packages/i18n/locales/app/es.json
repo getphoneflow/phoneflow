@@ -347,7 +347,9 @@
         },
         "model": {
           "label": "Modelo",
-          "description": "Se cobra por minuto de llamada cada vez que se ejecuta la extracción"
+          "description": "Se cobra por minuto de llamada cada vez que se ejecuta la extracción",
+          "search": "Buscar modelos...",
+          "empty": "No se han encontrado modelos"
         },
         "agents": {
           "label": "Agentes",

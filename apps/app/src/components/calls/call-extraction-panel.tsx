@@ -10,7 +10,7 @@ import type { CallDetailResponse } from "@workspace/shared/api/calls/types"
 import {
   CALL_EXTRACTION_MODELS,
   type CallExtractionModel,
-} from "@workspace/shared/call-extraction/constants"
+} from "@workspace/shared/call-extraction/models"
 import { Badge } from "@workspace/ui/components/badge"
 import { Button } from "@workspace/ui/components/button"
 import {

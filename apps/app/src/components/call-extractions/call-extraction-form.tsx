@@ -9,12 +9,9 @@ import type {
   CallExtractionResponse,
 } from "@workspace/shared/api/call-extractions/types"
 import {
-  CALL_EXTRACTION_MODEL_IDS,
-  CALL_EXTRACTION_MODELS,
   type CallExtractionModel,
   DEFAULT_CALL_EXTRACTION_MODEL,
-} from "@workspace/shared/call-extraction/constants"
-import { formatUsdPerMinute } from "@workspace/shared/models/helpers"
+} from "@workspace/shared/call-extraction/models"
 import { Button } from "@workspace/ui/components/button"
 import {
   Combobox,
@@ -55,6 +52,7 @@ import {
 import { toast } from "@workspace/ui/components/sonner"
 import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
+import { CallExtractionModelSelect } from "@/components/call-extractions/call-extraction-model-select"
 import { agentsListQueryOptions } from "@/lib/agents"
 import { api } from "@/lib/api"
 import { env } from "@/lib/env"
@@ -138,7 +136,7 @@ export function CallExtractionForm({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>
             {extraction
@@ -405,51 +403,11 @@ export function CallExtractionForm({
                   <FieldLabel>
                     {t("components.call_extractions.form.model.label")}
                   </FieldLabel>
-                  <Select
+                  <CallExtractionModelSelect
                     value={field.value}
-                    onValueChange={(value) => {
-                      if (
-                        value &&
-                        CALL_EXTRACTION_MODEL_IDS.includes(
-                          value as CallExtractionModel
-                        )
-                      ) {
-                        field.onChange(value)
-                      }
-                    }}
-                  >
-                    <SelectTrigger>
-                      <SelectValue className="gap-2">
-                        {field.value ? (
-                          <>
-                            {CALL_EXTRACTION_MODELS[field.value].name}
-                            {env.IS_CLOUD ? (
-                              <span className="text-muted-foreground tabular-nums">
-                                {formatUsdPerMinute(
-                                  CALL_EXTRACTION_MODELS[field.value]
-                                    .usdPerMinute
-                                )}
-                              </span>
-                            ) : null}
-                          </>
-                        ) : null}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CALL_EXTRACTION_MODEL_IDS.map((model) => (
-                        <SelectItem key={model} value={model}>
-                          {CALL_EXTRACTION_MODELS[model].name}
-                          {env.IS_CLOUD ? (
-                            <span className="text-muted-foreground tabular-nums">
-                              {formatUsdPerMinute(
-                                CALL_EXTRACTION_MODELS[model].usdPerMinute
-                              )}
-                            </span>
-                          ) : null}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onValueChange={field.onChange}
+                    disabled={save.isPending}
+                  />
                   {env.IS_CLOUD ? (
                     <FieldDescription>
                       {t("components.call_extractions.form.model.description")}

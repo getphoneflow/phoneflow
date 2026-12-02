@@ -14,5 +14,8 @@ export const env = {
   QDRANT_API_KEY: process.env.QDRANT_API_KEY ?? "",
   QDRANT_KNOWLEDGE_BASE_COLLECTION:
     process.env.QDRANT_KNOWLEDGE_BASE_COLLECTION ?? "knowledge_base_chunks",
+  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY ?? "",
+  DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY ?? "",
+  GOOGLE_API_KEY: process.env.GOOGLE_API_KEY ?? "",
   OPENAI_API_KEY: process.env.OPENAI_API_KEY ?? "",
 }

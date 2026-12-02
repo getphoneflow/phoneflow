@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import {
   CALL_EXTRACTION_MODELS,
   DEFAULT_CALL_EXTRACTION_MODEL,
-} from "@workspace/shared/call-extraction/constants"
+} from "@workspace/shared/call-extraction/models"
 import { env } from "@/lib/env"
 import { callExtractionQueue } from "@/lib/queues"
 import { createApi } from "@/tests/api"

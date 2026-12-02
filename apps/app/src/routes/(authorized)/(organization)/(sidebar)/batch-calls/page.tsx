@@ -3,16 +3,9 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { PlusIcon } from "lucide-react"
 
 import type { BatchCallListResponse } from "@workspace/shared/api/batch-calls/types"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-} from "@workspace/ui/components/breadcrumb"
 import { Button } from "@workspace/ui/components/button"
-import { Separator } from "@workspace/ui/components/separator"
-import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 import { BatchCallsDataTable } from "@/components/batch-calls/batch-calls-data-table"
+import { PageHeader } from "@/components/page-header"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { useTranslation } from "@/lib/i18n"
@@ -30,27 +23,15 @@ export const Route = createFileRoute(
   component: Page,
 })
 
-function Header() {
+function Page() {
   const { t } = useTranslation()
   const canCreate = useCheckPermission({ calls: ["create"] })
+  const { data: batchCalls } = useSuspenseQuery(batchCallsQueryOptions())
 
   return (
-    <header className="flex h-18 items-center gap-2 px-5">
-      <SidebarTrigger className="-ml-1" />
-      <Separator
-        orientation="vertical"
-        className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
-      />
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbPage>
-              {t("routes.batch_calls.breadcrumb")}
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="ml-auto">
+    <>
+      <title>{t("routes.batch_calls.page_title")}</title>
+      <PageHeader breadcrumbs={[{ label: t("routes.batch_calls.breadcrumb") }]}>
         <Button
           render={<Link to="/batch-calls/create" />}
           disabled={!canCreate}
@@ -58,19 +39,7 @@ function Header() {
           <PlusIcon />
           {t("routes.batch_calls.create_batch_call")}
         </Button>
-      </div>
-    </header>
-  )
-}
-
-function Page() {
-  const { t } = useTranslation()
-  const { data: batchCalls } = useSuspenseQuery(batchCallsQueryOptions())
-
-  return (
-    <>
-      <title>{t("routes.batch_calls.page_title")}</title>
-      <Header />
+      </PageHeader>
       <div className="p-5 pt-0">
         <BatchCallsDataTable data={batchCalls} />
       </div>

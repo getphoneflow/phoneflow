@@ -22,7 +22,6 @@ import {
 } from "@workspace/ui/components/field"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { twoFactor } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
@@ -139,14 +138,10 @@ export function DisableTwoFactorDialog() {
             <Button
               type="submit"
               variant="destructive"
-              disabled={disableMutation.isPending}
+              loading={disableMutation.isPending}
             >
-              {disableMutation.isPending ? (
-                <Spinner className="mx-7" />
-              ) : (
-                t(
-                  "components.settings.account.disable_two_factor_dialog.submit"
-                )
+              {t(
+                "components.settings.account.disable_two_factor_dialog.submit"
               )}
             </Button>
           </DialogFooter>

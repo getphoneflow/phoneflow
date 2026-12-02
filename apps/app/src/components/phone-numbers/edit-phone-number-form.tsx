@@ -26,7 +26,6 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
@@ -219,12 +218,8 @@ export function EditPhoneNumberForm({
                 {t("common.actions.cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={saveMutation.isPending}>
-              {saveMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t("common.actions.save")
-              )}
+            <Button type="submit" loading={saveMutation.isPending}>
+              {t("common.actions.save")}
             </Button>
           </DialogFooter>
         </form>

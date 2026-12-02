@@ -4,7 +4,6 @@ import { ExternalLinkIcon } from "lucide-react"
 import type { BillingPortalResponse } from "@workspace/shared/api/billing/types"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { useTranslation } from "@/lib/i18n"
@@ -28,17 +27,12 @@ export function ManageBillingButton() {
     <Button
       type="button"
       variant="outline"
-      disabled={!canPurchase || portalMutation.isPending}
+      disabled={!canPurchase}
       onClick={() => portalMutation.mutate()}
+      loading={portalMutation.isPending}
     >
-      {portalMutation.isPending ? (
-        <Spinner className="mx-23" />
-      ) : (
-        <>
-          <ExternalLinkIcon />
-          {t("components.billing.manage_billing_button.label")}
-        </>
-      )}
+      <ExternalLinkIcon />
+      {t("components.billing.manage_billing_button.label")}
     </Button>
   )
 }

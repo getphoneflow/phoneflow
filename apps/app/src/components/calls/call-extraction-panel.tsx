@@ -19,7 +19,6 @@ import {
   CollapsibleTrigger,
 } from "@workspace/ui/components/collapsible"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { formatCallCost } from "@/components/calls/call-cost-breakdown"
 import { UserDateTime } from "@/components/user-timezone-provider"
 import { api } from "@/lib/api"
@@ -154,10 +153,11 @@ export function CallExtractionPanel({ call }: { call: CallDetailResponse }) {
           <Button
             variant="outline"
             size="xs"
-            disabled={!canRerun || rerun.isPending}
+            disabled={!canRerun}
             onClick={() => rerun.mutate()}
+            loading={rerun.isPending}
           >
-            {rerun.isPending ? <Spinner /> : <RefreshCwIcon />}
+            <RefreshCwIcon />
             {t("components.calls.call_detail_sheet.extraction.rerun")}
           </Button>
           {runs.length > 0 ? (

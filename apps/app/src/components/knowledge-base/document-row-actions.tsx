@@ -24,7 +24,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { env } from "@/lib/env"
@@ -120,14 +119,10 @@ export function KnowledgeBaseDocumentRowActions({
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={remove.isPending}
+              loading={remove.isPending}
               onClick={() => remove.mutate()}
             >
-              {remove.isPending ? (
-                <Spinner className="mx-3" />
-              ) : (
-                t("common.actions.delete")
-              )}
+              {t("common.actions.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

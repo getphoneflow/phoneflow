@@ -22,7 +22,6 @@ import {
 } from "@workspace/ui/components/field"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { BackupCodesList } from "@/components/settings/account/backup-codes-list"
 import { twoFactor } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
@@ -162,13 +161,9 @@ export function RegenerateBackupCodesDialog() {
                     {t("common.actions.cancel")}
                   </Button>
                 </DialogClose>
-                <Button type="submit" disabled={regenerateMutation.isPending}>
-                  {regenerateMutation.isPending ? (
-                    <Spinner className="mx-8" />
-                  ) : (
-                    t(
-                      "components.settings.account.regenerate_backup_codes_dialog.submit"
-                    )
+                <Button type="submit" loading={regenerateMutation.isPending}>
+                  {t(
+                    "components.settings.account.regenerate_backup_codes_dialog.submit"
                   )}
                 </Button>
               </DialogFooter>

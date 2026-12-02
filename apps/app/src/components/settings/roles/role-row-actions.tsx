@@ -20,7 +20,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { organization } from "@/lib/auth/client"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { useTranslation } from "@/lib/i18n"
@@ -86,17 +85,13 @@ export function RoleRowActions({ role, onEdit }: RoleRowActionsProps) {
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={deleteRoleMutation.isPending}
+              loading={deleteRoleMutation.isPending}
               onClick={(event) => {
                 event.preventDefault()
                 deleteRoleMutation.mutate()
               }}
             >
-              {deleteRoleMutation.isPending ? (
-                <Spinner className="mx-3 size-4" />
-              ) : (
-                t("common.actions.delete")
-              )}
+              {t("common.actions.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

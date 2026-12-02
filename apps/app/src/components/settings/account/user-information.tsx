@@ -21,7 +21,6 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { LanguageSelect } from "@/components/language-select"
 import { ProfilePicture } from "@/components/settings/account/profile-picture"
 import { updateUser } from "@/lib/auth/client"
@@ -190,13 +189,9 @@ export function UserInformation({
 
           <Button
             type="submit"
-            disabled={updateUserInformationMutation.isPending}
+            loading={updateUserInformationMutation.isPending}
           >
-            {updateUserInformationMutation.isPending ? (
-              <Spinner />
-            ) : (
-              t("common.actions.save")
-            )}
+            {t("common.actions.save")}
           </Button>
         </FieldGroup>
       </form>

@@ -11,7 +11,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { CopyButton } from "@/components/copy-button"
 import { authClient } from "@/lib/auth/client"
 import { env } from "@/lib/env"
@@ -161,12 +160,12 @@ export function OidcForm({
           )}
         />
         <DomainList control={form.control} disabled={disabled} />
-        <Button type="submit" disabled={disabled}>
-          {registerMutation.isPending ? (
-            <Spinner />
-          ) : (
-            t("components.settings.sso.oidc_form.submit")
-          )}
+        <Button
+          type="submit"
+          disabled={disabled}
+          loading={registerMutation.isPending}
+        >
+          {t("components.settings.sso.oidc_form.submit")}
         </Button>
       </FieldGroup>
     </form>

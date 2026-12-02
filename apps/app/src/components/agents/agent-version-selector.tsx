@@ -9,7 +9,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { formatAgentVersionLabel } from "@/components/helpers"
 import { UserDateTime } from "@/components/user-timezone-provider"
 import { useTranslation } from "@/lib/i18n"
@@ -39,27 +38,18 @@ export function AgentVersionSelector() {
         <Button
           variant="outline"
           className="w-32 justify-between"
-          disabled={isFetchingVersion}
+          loading={isFetchingVersion}
         >
-          {isFetchingVersion ? (
-            <Spinner className="mx-auto" />
-          ) : (
-            <>
-              <div>
-                {isDraftSelected
-                  ? t(
-                      "components.agents.agent_version_selector.version_draft",
-                      {
-                        number: draftVersionNumber,
-                      }
-                    )
-                  : t("components.agents.agent_version_selector.version", {
-                      number: activeVersionNumber,
-                    })}
-              </div>
-              <ChevronDownIcon />
-            </>
-          )}
+          <div>
+            {isDraftSelected
+              ? t("components.agents.agent_version_selector.version_draft", {
+                  number: draftVersionNumber,
+                })
+              : t("components.agents.agent_version_selector.version", {
+                  number: activeVersionNumber,
+                })}
+          </div>
+          <ChevronDownIcon />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="max-h-120 w-65">

@@ -26,7 +26,6 @@ import {
   ItemTitle,
 } from "@workspace/ui/components/item"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { authClient } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
 
@@ -113,18 +112,14 @@ export function DisconnectSsoProvider({
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={deleteProviderMutation.isPending}
+              loading={deleteProviderMutation.isPending}
               onClick={(event) => {
                 event.preventDefault()
                 deleteProviderMutation.mutate()
               }}
             >
-              {deleteProviderMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t(
-                  "components.settings.sso.disconnect_sso_provider.dialog.confirm"
-                )
+              {t(
+                "components.settings.sso.disconnect_sso_provider.dialog.confirm"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

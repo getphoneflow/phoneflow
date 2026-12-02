@@ -40,7 +40,6 @@ import {
   SheetTrigger,
 } from "@workspace/ui/components/sheet"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { formatAgentVersionLabel } from "@/components/helpers"
 import {
   callVariableRecord,
@@ -376,15 +375,13 @@ export function TestCallButton() {
           </div>
 
           <SheetFooter>
-            <Button type="submit" disabled={readOnly}>
-              {callMutation.isPending ? (
-                <Spinner />
-              ) : (
-                <>
-                  <PhoneOutgoingIcon />
-                  {t("components.phone_numbers.test_call_button.submit")}
-                </>
-              )}
+            <Button
+              type="submit"
+              disabled={readOnly}
+              loading={callMutation.isPending}
+            >
+              <PhoneOutgoingIcon />
+              {t("components.phone_numbers.test_call_button.submit")}
             </Button>
           </SheetFooter>
         </form>

@@ -20,7 +20,6 @@ import {
 } from "@workspace/ui/components/input-group"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { SelectRole } from "@/components/settings/members/select-role"
 import { captureEvent } from "@/lib/analytics"
 import { organization } from "@/lib/auth/client"
@@ -212,12 +211,8 @@ function InviteMembersContent() {
                   <FieldError errors={[form.formState.errors.emails.root]} />
                 )}
 
-                <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? (
-                    <Spinner />
-                  ) : (
-                    t("routes.invite_members.submit")
-                  )}
+                <Button type="submit" loading={form.formState.isSubmitting}>
+                  {t("routes.invite_members.submit")}
                 </Button>
 
                 <Button render={<Link to="/" />} variant="ghost">

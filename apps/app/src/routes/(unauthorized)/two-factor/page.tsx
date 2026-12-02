@@ -28,7 +28,6 @@ import {
   InputOTPSlot,
 } from "@workspace/ui/components/input-otp"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { PhoneflowIcon } from "@/components/logos/phoneflow"
 import { captureEvent } from "@/lib/analytics"
 import { twoFactor } from "@/lib/auth/client"
@@ -167,8 +166,8 @@ function Page() {
                         </Field>
                       )}
                     />
-                    <Button type="submit" disabled={isPending}>
-                      {isPending ? <Spinner /> : t("routes.two_factor.verify")}
+                    <Button type="submit" loading={isPending}>
+                      {t("routes.two_factor.verify")}
                     </Button>
                   </FieldGroup>
                 </form>

@@ -14,7 +14,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { organization } from "@/lib/auth/client"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { useTranslation } from "@/lib/i18n"
@@ -163,12 +162,12 @@ export function OrganizationInformation({
             )}
           />
 
-          <Button type="submit" disabled={formDisabled}>
-            {updateOrganizationInformationMutation.isPending ? (
-              <Spinner />
-            ) : (
-              t("common.actions.save")
-            )}
+          <Button
+            type="submit"
+            disabled={formDisabled}
+            loading={updateOrganizationInformationMutation.isPending}
+          >
+            {t("common.actions.save")}
           </Button>
         </FieldGroup>
       </form>

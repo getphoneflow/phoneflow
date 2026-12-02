@@ -28,7 +28,6 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { captureEvent } from "@/lib/analytics"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
@@ -225,12 +224,8 @@ export function AddPhoneNumberForm() {
                 {t("common.actions.cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={saveMutation.isPending}>
-              {saveMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t("components.phone_numbers.add_phone_number_form.submit")
-              )}
+            <Button type="submit" loading={saveMutation.isPending}>
+              {t("components.phone_numbers.add_phone_number_form.submit")}
             </Button>
           </DialogFooter>
         </form>

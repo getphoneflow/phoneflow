@@ -22,7 +22,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { EditPhoneNumberForm } from "@/components/phone-numbers/edit-phone-number-form"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
@@ -127,14 +126,10 @@ export function PhoneNumberRowActions({
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={deletePhoneNumberMutation.isPending}
+              loading={deletePhoneNumberMutation.isPending}
               onClick={() => deletePhoneNumberMutation.mutate()}
             >
-              {deletePhoneNumberMutation.isPending ? (
-                <Spinner className="mx-3" />
-              ) : (
-                t("common.actions.delete")
-              )}
+              {t("common.actions.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

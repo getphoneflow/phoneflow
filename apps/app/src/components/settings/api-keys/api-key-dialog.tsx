@@ -34,7 +34,6 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { CopyButton } from "@/components/copy-button"
 import { PermissionFields } from "@/components/settings/permission-fields"
 import { api } from "@/lib/api"
@@ -317,16 +316,12 @@ export function ApiKeyDialog({
                     {t("common.actions.cancel")}
                   </Button>
                 </DialogClose>
-                <Button type="submit" disabled={saveMutation.isPending}>
-                  {saveMutation.isPending ? (
-                    <Spinner className="mx-6" />
-                  ) : apiKey ? (
-                    t("common.actions.save")
-                  ) : (
-                    t(
-                      "components.settings.api_keys.api_key_dialog.create_submit"
-                    )
-                  )}
+                <Button type="submit" loading={saveMutation.isPending}>
+                  {apiKey
+                    ? t("common.actions.save")
+                    : t(
+                        "components.settings.api_keys.api_key_dialog.create_submit"
+                      )}
                 </Button>
               </DialogFooter>
             </form>

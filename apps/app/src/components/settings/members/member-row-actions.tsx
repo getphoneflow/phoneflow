@@ -25,7 +25,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { organization } from "@/lib/auth/client"
 import {
   activeMemberQueryOptions,
@@ -118,18 +117,14 @@ export function MemberRowActions({ member }: MemberRowActionsProps) {
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={removeMemberMutation.isPending}
+              loading={removeMemberMutation.isPending}
               onClick={(event) => {
                 event.preventDefault()
                 removeMemberMutation.mutate()
               }}
             >
-              {removeMemberMutation.isPending ? (
-                <Spinner className="mx-3 size-4" />
-              ) : (
-                t(
-                  "components.settings.members.member_row_actions.remove_dialog.confirm"
-                )
+              {t(
+                "components.settings.members.member_row_actions.remove_dialog.confirm"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -156,18 +151,14 @@ export function MemberRowActions({ member }: MemberRowActionsProps) {
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={leaveOrganizationMutation.isPending}
+              loading={leaveOrganizationMutation.isPending}
               onClick={(event) => {
                 event.preventDefault()
                 leaveOrganizationMutation.mutate()
               }}
             >
-              {leaveOrganizationMutation.isPending ? (
-                <Spinner className="mx-3 size-4" />
-              ) : (
-                t(
-                  "components.settings.members.member_row_actions.leave_dialog.confirm"
-                )
+              {t(
+                "components.settings.members.member_row_actions.leave_dialog.confirm"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

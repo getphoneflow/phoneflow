@@ -9,7 +9,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { CopyButton } from "@/components/copy-button"
 import { authClient } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
@@ -71,13 +70,10 @@ export function VerifyDomains({
       <Button
         type="button"
         onClick={() => verifyMutation.mutate()}
-        disabled={!canUpdate || verifyMutation.isPending}
+        disabled={!canUpdate}
+        loading={verifyMutation.isPending}
       >
-        {verifyMutation.isPending ? (
-          <Spinner />
-        ) : (
-          t("components.settings.sso.verify_domains.submit")
-        )}
+        {t("components.settings.sso.verify_domains.submit")}
       </Button>
     </FieldGroup>
   )

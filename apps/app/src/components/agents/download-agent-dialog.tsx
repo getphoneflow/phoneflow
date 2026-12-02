@@ -26,7 +26,6 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { formatAgentVersionLabel } from "@/components/helpers"
 import { api } from "@/lib/api"
 import { type TFunction, useTranslation } from "@/lib/i18n"
@@ -169,14 +168,10 @@ export function DownloadAgentDialog({
             </Button>
           </DialogClose>
           <Button
-            disabled={downloadMutation.isPending}
+            loading={downloadMutation.isPending}
             onClick={() => downloadMutation.mutate()}
           >
-            {downloadMutation.isPending ? (
-              <Spinner className="mx-8" />
-            ) : (
-              t("common.actions.download")
-            )}
+            {t("common.actions.download")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -8,20 +8,13 @@ import type {
   CallListQuery,
   CallListResponse,
 } from "@workspace/shared/api/calls/types"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-} from "@workspace/ui/components/breadcrumb"
-import { Separator } from "@workspace/ui/components/separator"
-import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { CallDetailSheet } from "@/components/calls/call-detail-sheet"
 import { CallsDataTable } from "@/components/calls/calls-data-table"
 import { CallsFilters } from "@/components/calls/calls-filters"
 import { DownloadCallsDialog } from "@/components/calls/download-calls-dialog"
 import { LiveCallSheet } from "@/components/calls/live-call-sheet"
+import { PageHeader } from "@/components/page-header"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 
@@ -129,30 +122,6 @@ export const Route = createFileRoute(
   component: Page,
 })
 
-function Header() {
-  const { t } = useTranslation()
-
-  return (
-    <header className="flex h-18 items-center gap-2 px-5">
-      <SidebarTrigger className="-ml-1" />
-      <Separator
-        orientation="vertical"
-        className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
-      />
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbPage>{t("routes.calls.breadcrumb")}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="ml-auto flex space-x-3">
-        <DownloadCallsDialog />
-      </div>
-    </header>
-  )
-}
-
 function Page() {
   const { t } = useTranslation()
   const search = Route.useSearch()
@@ -161,7 +130,9 @@ function Page() {
   return (
     <>
       <title>{t("routes.calls.page_title")}</title>
-      <Header />
+      <PageHeader breadcrumbs={[{ label: t("routes.calls.breadcrumb") }]}>
+        <DownloadCallsDialog />
+      </PageHeader>
       <div className="p-5 pt-0">
         <CallsFilters
           filters={search}

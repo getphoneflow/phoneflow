@@ -8,14 +8,6 @@ import type {
   ContactListQuery,
   ContactListResponse,
 } from "@workspace/shared/api/contacts/types"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-} from "@workspace/ui/components/breadcrumb"
-import { Separator } from "@workspace/ui/components/separator"
-import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { CallDetailSheet } from "@/components/calls/call-detail-sheet"
 import { LiveCallSheet } from "@/components/calls/live-call-sheet"
@@ -23,6 +15,7 @@ import { ContactDetailSheet } from "@/components/contacts/contact-detail-sheet"
 import { ContactsDataTable } from "@/components/contacts/contacts-data-table"
 import { ContactsFilters } from "@/components/contacts/contacts-filters"
 import { DownloadContactsDialog } from "@/components/contacts/download-contacts-dialog"
+import { PageHeader } from "@/components/page-header"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 
@@ -100,30 +93,6 @@ export const Route = createFileRoute(
   component: Page,
 })
 
-function Header() {
-  const { t } = useTranslation()
-
-  return (
-    <header className="flex h-18 items-center gap-2 px-5">
-      <SidebarTrigger className="-ml-1" />
-      <Separator
-        orientation="vertical"
-        className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
-      />
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbPage>{t("routes.contacts.breadcrumb")}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="ml-auto flex space-x-3">
-        <DownloadContactsDialog />
-      </div>
-    </header>
-  )
-}
-
 function Page() {
   const { t } = useTranslation()
   const search = Route.useSearch()
@@ -132,7 +101,9 @@ function Page() {
   return (
     <>
       <title>{t("routes.contacts.page_title")}</title>
-      <Header />
+      <PageHeader breadcrumbs={[{ label: t("routes.contacts.breadcrumb") }]}>
+        <DownloadContactsDialog />
+      </PageHeader>
       <div className="p-5 pt-0">
         <ContactsFilters
           filters={search}

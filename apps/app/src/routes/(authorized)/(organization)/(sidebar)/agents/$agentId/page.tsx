@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { Suspense, useLayoutEffect } from "react"
 import { z } from "zod"
 
@@ -8,16 +8,6 @@ import type {
   AgentDetailResponse,
   AgentVersionConfigResponse,
 } from "@workspace/shared/api/agents/types"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@workspace/ui/components/breadcrumb"
-import { Separator } from "@workspace/ui/components/separator"
-import { SidebarTrigger } from "@workspace/ui/components/sidebar"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { AgentAutoSave } from "@/components/agents/agent-auto-save"
 import { AgentConfigButton } from "@/components/agents/agent-config-button"
@@ -28,6 +18,7 @@ import { PublishAgentForm } from "@/components/agents/publish-agent-form"
 import { TestAgentButton } from "@/components/agents/test-agent-button"
 import Canvas from "@/components/flow/canvas"
 import { FlowSidePanel } from "@/components/flow/sidepanel"
+import { PageHeader } from "@/components/page-header"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { useTranslation } from "@/lib/i18n"
@@ -90,45 +81,6 @@ function AgentEditorSkeleton() {
       </header>
       <Skeleton className="size-full rounded-none" />
     </>
-  )
-}
-
-function Header({ agent }: { agent: AgentDetailResponse }) {
-  const { t } = useTranslation()
-
-  return (
-    <header className="flex h-18 shrink-0 items-center gap-2 px-5">
-      <SidebarTrigger className="-ml-1" />
-      <Separator
-        orientation="vertical"
-        className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
-      />
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem className="hidden md:block">
-            <Link to="/agents">
-              <BreadcrumbLink>
-                {t("routes.agents_detail.breadcrumb_parent")}
-              </BreadcrumbLink>
-            </Link>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator className="hidden md:block" />
-          <BreadcrumbItem>
-            <BreadcrumbPage>
-              <AgentNameField />
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-      <div className="ml-auto flex items-center space-x-3">
-        <AgentAutoSave />
-        <TestAgentButton />
-        <AgentConfigButton />
-        <AgentVersionSelector />
-        <PublishAgentForm />
-        <AgentEditorActions agent={agent} />
-      </div>
-    </header>
   )
 }
 
@@ -196,7 +148,19 @@ function AgentEditor() {
   return (
     <>
       <title>{t("routes.agents_detail.page_title", { name })}</title>
-      <Header agent={agent} />
+      <PageHeader
+        breadcrumbs={[
+          { label: t("routes.agents_detail.breadcrumb_parent"), to: "/agents" },
+          { label: <AgentNameField /> },
+        ]}
+      >
+        <AgentAutoSave />
+        <TestAgentButton />
+        <AgentConfigButton />
+        <AgentVersionSelector />
+        <PublishAgentForm />
+        <AgentEditorActions agent={agent} />
+      </PageHeader>
       <Canvas />
       <FlowSidePanel />
     </>

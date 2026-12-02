@@ -7,20 +7,12 @@ import {
 import { Suspense } from "react"
 
 import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@workspace/ui/components/breadcrumb"
-import { Separator } from "@workspace/ui/components/separator"
-import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
 } from "@workspace/ui/components/sidebar"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { PageHeader } from "@/components/page-header"
 import { settingsNav } from "@/components/settings/settings-nav"
 import { useTranslation } from "@/lib/i18n"
 
@@ -36,39 +28,6 @@ function SettingsContentSkeleton() {
       <Skeleton className="h-14 w-60" />
       <Skeleton className="h-120 w-full" />
     </div>
-  )
-}
-
-function SettingsPageHeader() {
-  const { t } = useTranslation()
-  const matchRoute = useMatchRoute()
-  const activeItem = settingsNav.find((item) =>
-    Boolean(matchRoute({ to: item.to }))
-  )
-
-  return (
-    <header className="flex h-18 items-center gap-2 px-5">
-      <SidebarTrigger className="-ml-1" />
-      <Separator
-        orientation="vertical"
-        className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
-      />
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem className="hidden md:block">
-            {t("routes.settings.layout.breadcrumb")}
-          </BreadcrumbItem>
-          {activeItem ? (
-            <>
-              <BreadcrumbSeparator className="hidden md:block" />
-              <BreadcrumbItem>
-                <BreadcrumbPage>{t(activeItem.title)}</BreadcrumbPage>
-              </BreadcrumbItem>
-            </>
-          ) : null}
-        </BreadcrumbList>
-      </Breadcrumb>
-    </header>
   )
 }
 
@@ -98,9 +57,20 @@ function SettingsNav() {
 }
 
 function Layout() {
+  const { t } = useTranslation()
+  const matchRoute = useMatchRoute()
+  const activeItem = settingsNav.find((item) =>
+    Boolean(matchRoute({ to: item.to }))
+  )
+
   return (
     <>
-      <SettingsPageHeader />
+      <PageHeader
+        breadcrumbs={[
+          { label: t("routes.settings.layout.breadcrumb") },
+          ...(activeItem ? [{ label: t(activeItem.title) }] : []),
+        ]}
+      />
       <div className="flex p-5 pb-25">
         <div className="w-60 pr-10">
           <SettingsNav />

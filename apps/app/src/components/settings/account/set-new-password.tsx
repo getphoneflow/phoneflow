@@ -29,7 +29,6 @@ import {
 } from "@workspace/ui/components/item"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { changePassword } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
@@ -249,12 +248,8 @@ export function SetNewPassword({ accounts }: SetNewPasswordProps) {
                 {t("common.actions.cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={setNewPasswordMutation.isPending}>
-              {setNewPasswordMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t("components.settings.account.set_new_password.dialog.submit")
-              )}
+            <Button type="submit" loading={setNewPasswordMutation.isPending}>
+              {t("components.settings.account.set_new_password.dialog.submit")}
             </Button>
           </DialogFooter>
         </form>

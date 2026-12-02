@@ -37,7 +37,6 @@ import {
 } from "@workspace/ui/components/input-group"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { Switch } from "@workspace/ui/components/switch"
 import { captureEvent } from "@/lib/analytics"
 import { api } from "@/lib/api"
@@ -237,13 +236,9 @@ export function AutoReloadButton() {
                 <Button
                   type="submit"
                   form="auto-reload-form"
-                  disabled={saveMutation.isPending}
+                  loading={saveMutation.isPending}
                 >
-                  {saveMutation.isPending ? (
-                    <Spinner className="mx-5" />
-                  ) : (
-                    t("common.actions.save")
-                  )}
+                  {t("common.actions.save")}
                 </Button>
               </DialogFooter>
             </form>

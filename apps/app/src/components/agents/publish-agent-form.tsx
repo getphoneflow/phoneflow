@@ -33,7 +33,6 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { areAgentConfigsEqual } from "@/components/flow/agent-config"
 import { captureEvent } from "@/lib/analytics"
@@ -231,12 +230,8 @@ export function PublishAgentForm() {
                 {t("common.actions.cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={publishAgentMutation.isPending}>
-              {publishAgentMutation.isPending ? (
-                <Spinner className="mx-5" />
-              ) : (
-                t("components.agents.publish_agent_form.submit")
-              )}
+            <Button type="submit" loading={publishAgentMutation.isPending}>
+              {t("components.agents.publish_agent_form.submit")}
             </Button>
           </DialogFooter>
         </form>

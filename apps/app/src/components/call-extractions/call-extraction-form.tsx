@@ -50,7 +50,6 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { CallExtractionModelSelect } from "@/components/call-extractions/call-extraction-model-select"
 import { agentsListQueryOptions } from "@/lib/agents"
@@ -500,14 +499,10 @@ export function CallExtractionForm({
             >
               {t("common.actions.cancel")}
             </Button>
-            <Button type="submit" disabled={save.isPending}>
-              {save.isPending ? (
-                <Spinner className="mx-4" />
-              ) : extraction ? (
-                t("common.actions.save")
-              ) : (
-                t("common.actions.create")
-              )}
+            <Button type="submit" loading={save.isPending}>
+              {extraction
+                ? t("common.actions.save")
+                : t("common.actions.create")}
             </Button>
           </DialogFooter>
         </form>

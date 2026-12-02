@@ -20,7 +20,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { Captcha } from "@/components/captcha"
 import { PhoneflowIcon } from "@/components/logos/phoneflow"
 import { requestPasswordReset } from "@/lib/auth/client"
@@ -133,16 +132,10 @@ function Page() {
 
                 <Button
                   type="submit"
-                  disabled={
-                    resetPasswordMutation.isPending ||
-                    (env.IS_CLOUD && !captchaToken)
-                  }
+                  disabled={env.IS_CLOUD && !captchaToken}
+                  loading={resetPasswordMutation.isPending}
                 >
-                  {resetPasswordMutation.isPending ? (
-                    <Spinner className="mx-12" />
-                  ) : (
-                    t("routes.reset_password.submit")
-                  )}
+                  {t("routes.reset_password.submit")}
                 </Button>
 
                 <div className="text-center text-sm">

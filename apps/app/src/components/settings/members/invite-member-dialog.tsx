@@ -20,7 +20,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { SelectRole } from "@/components/settings/members/select-role"
 import { captureEvent } from "@/lib/analytics"
 import { organization } from "@/lib/auth/client"
@@ -173,12 +172,8 @@ export function InviteMemberDialog({
                 {t("common.actions.cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={inviteMemberMutation.isPending}>
-              {inviteMemberMutation.isPending ? (
-                <Spinner className="mx-6" />
-              ) : (
-                t("components.settings.members.invite_member_dialog.submit")
-              )}
+            <Button type="submit" loading={inviteMemberMutation.isPending}>
+              {t("components.settings.members.invite_member_dialog.submit")}
             </Button>
           </DialogFooter>
         </form>

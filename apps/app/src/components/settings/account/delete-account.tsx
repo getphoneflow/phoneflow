@@ -33,7 +33,6 @@ import {
   ItemTitle,
 } from "@workspace/ui/components/item"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { deleteUser } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
@@ -180,15 +179,10 @@ export function DeleteAccount({ email }: DeleteAccountProps) {
               <AlertDialogAction
                 variant="destructive"
                 type="submit"
-                disabled={
-                  deleteAccountMutation.isPending || enteredEmail !== email
-                }
+                disabled={enteredEmail !== email}
+                loading={deleteAccountMutation.isPending}
               >
-                {deleteAccountMutation.isPending ? (
-                  <Spinner className="mx-3" />
-                ) : (
-                  t("components.settings.account.delete_account.dialog.confirm")
-                )}
+                {t("components.settings.account.delete_account.dialog.confirm")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </form>

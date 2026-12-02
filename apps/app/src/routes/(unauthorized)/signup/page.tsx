@@ -27,7 +27,6 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { Captcha } from "@/components/captcha"
 import { GoogleIcon } from "@/components/logos/google"
 import { PhoneflowIcon } from "@/components/logos/phoneflow"
@@ -254,15 +253,10 @@ function Page() {
 
                 <Button
                   type="submit"
-                  disabled={
-                    signUpMutation.isPending || (env.IS_CLOUD && !captchaToken)
-                  }
+                  disabled={env.IS_CLOUD && !captchaToken}
+                  loading={signUpMutation.isPending}
                 >
-                  {signUpMutation.isPending ? (
-                    <Spinner />
-                  ) : (
-                    t("routes.signup.submit")
-                  )}
+                  {t("routes.signup.submit")}
                 </Button>
 
                 {env.IS_CLOUD && (

@@ -39,7 +39,6 @@ import {
   SheetTitle,
 } from "@workspace/ui/components/sheet"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { formatAgentVersionLabel } from "@/components/helpers"
 import { SheetSkeleton } from "@/components/sheet-skeleton"
 import { api } from "@/lib/api"
@@ -229,8 +228,12 @@ function PhoneNumberBody({
         </div>
 
         <SheetFooter>
-          <Button type="submit" disabled={readOnly}>
-            {saveMutation.isPending ? <Spinner /> : t("common.actions.save")}
+          <Button
+            type="submit"
+            disabled={readOnly}
+            loading={saveMutation.isPending}
+          >
+            {t("common.actions.save")}
           </Button>
         </SheetFooter>
       </form>

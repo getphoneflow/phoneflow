@@ -28,7 +28,6 @@ import {
 import { Input } from "@workspace/ui/components/input"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { Captcha } from "@/components/captcha"
 import { GoogleIcon } from "@/components/logos/google"
 import { PhoneflowIcon } from "@/components/logos/phoneflow"
@@ -217,16 +216,10 @@ function Page() {
 
                 <Button
                   type="submit"
-                  disabled={
-                    signInMutation.isPending || (env.IS_CLOUD && !captchaToken)
-                  }
-                  className="relative"
+                  disabled={env.IS_CLOUD && !captchaToken}
+                  loading={signInMutation.isPending}
                 >
-                  {signInMutation.isPending ? (
-                    <Spinner />
-                  ) : (
-                    t("routes.signin.submit")
-                  )}
+                  {t("routes.signin.submit")}
                   {lastLoginMethod === "email" && (
                     <Badge
                       variant="secondary"
@@ -241,7 +234,6 @@ function Page() {
                   <Button
                     variant="outline"
                     render={<Link to="/signin/sso" search={{ redirect }} />}
-                    className="relative"
                   >
                     {t("routes.signin.sso_button")}
                     {lastLoginMethod?.startsWith("sso-") && (
@@ -263,7 +255,6 @@ function Page() {
                   variant="outline"
                   disabled={signInMutation.isPending}
                   onClick={handleGoogleSignIn}
-                  className="relative"
                 >
                   <GoogleIcon className="size-5" />
                   {t("routes.signin.google")}

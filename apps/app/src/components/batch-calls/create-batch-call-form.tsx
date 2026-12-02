@@ -39,7 +39,6 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import {
   Tabs,
   TabsContent,
@@ -659,13 +658,10 @@ export function CreateBatchCallForm() {
         <Button
           type="submit"
           className="w-full"
-          disabled={!canSubmit || createMutation.isPending}
+          disabled={!canSubmit}
+          loading={createMutation.isPending}
         >
-          {createMutation.isPending ? (
-            <Spinner />
-          ) : (
-            t("components.batch_calls.create_batch_call_form.submit")
-          )}
+          {t("components.batch_calls.create_batch_call_form.submit")}
         </Button>
       </form>
 

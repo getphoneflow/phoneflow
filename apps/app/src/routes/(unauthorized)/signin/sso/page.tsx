@@ -21,7 +21,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { PhoneflowIcon } from "@/components/logos/phoneflow"
 import { getLastUsedLoginMethod, signIn } from "@/lib/auth/client"
 import { env } from "@/lib/env"
@@ -131,16 +130,8 @@ function Page() {
                     </Field>
                   )}
                 />
-                <Button
-                  type="submit"
-                  disabled={signInMutation.isPending}
-                  className="relative"
-                >
-                  {signInMutation.isPending ? (
-                    <Spinner />
-                  ) : (
-                    t("routes.signin_sso.submit")
-                  )}
+                <Button type="submit" loading={signInMutation.isPending}>
+                  {t("routes.signin_sso.submit")}
                   {lastLoginMethod?.startsWith("sso-") && (
                     <Badge
                       variant="secondary"

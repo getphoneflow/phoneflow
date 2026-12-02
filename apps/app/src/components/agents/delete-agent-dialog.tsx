@@ -15,7 +15,6 @@ import {
   AlertDialogTitle,
 } from "@workspace/ui/components/alert-dialog"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 
@@ -77,14 +76,10 @@ export function DeleteAgentDialog({
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
-            disabled={deleteAgentMutation.isPending}
+            loading={deleteAgentMutation.isPending}
             onClick={() => deleteAgentMutation.mutate()}
           >
-            {deleteAgentMutation.isPending ? (
-              <Spinner className="mx-3" />
-            ) : (
-              t("common.actions.delete")
-            )}
+            {t("common.actions.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

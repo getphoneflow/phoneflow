@@ -23,7 +23,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { captureEvent, identifyOrganization } from "@/lib/analytics"
 import { organization } from "@/lib/auth/client"
 import { sessionQueryOptions } from "@/lib/auth/session"
@@ -132,13 +131,9 @@ function Page() {
 
                 <Button
                   type="submit"
-                  disabled={createOrganizationMutation.isPending}
+                  loading={createOrganizationMutation.isPending}
                 >
-                  {createOrganizationMutation.isPending ? (
-                    <Spinner />
-                  ) : (
-                    t("routes.create_organization.submit")
-                  )}
+                  {t("routes.create_organization.submit")}
                 </Button>
               </FieldGroup>
             </form>

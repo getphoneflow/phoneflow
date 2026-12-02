@@ -15,7 +15,6 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Dropzone } from "@workspace/ui/components/dropzone"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { env } from "@/lib/env"
 import i18n, { useTranslation } from "@/lib/i18n"
@@ -103,14 +102,11 @@ export function AddKnowledgeBaseDocumentForm({
             </Button>
           </DialogClose>
           <Button
-            disabled={!file || createDocument.isPending || !canCreate}
+            disabled={!file || !canCreate}
             onClick={() => createDocument.mutate()}
+            loading={createDocument.isPending}
           >
-            {createDocument.isPending ? (
-              <Spinner className="mx-8" />
-            ) : (
-              t("components.knowledge_base.add_form.submit")
-            )}
+            {t("components.knowledge_base.add_form.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

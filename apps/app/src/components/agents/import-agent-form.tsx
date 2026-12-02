@@ -21,7 +21,6 @@ import {
 } from "@workspace/ui/components/dialog"
 import { Dropzone } from "@workspace/ui/components/dropzone"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { captureEvent } from "@/lib/analytics"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
@@ -109,14 +108,11 @@ export function ImportAgentForm() {
             </Button>
           </DialogClose>
           <Button
-            disabled={!file || createAgentMutation.isPending}
+            disabled={!file}
             onClick={() => createAgentMutation.mutate()}
+            loading={createAgentMutation.isPending}
           >
-            {createAgentMutation.isPending ? (
-              <Spinner className="mx-8" />
-            ) : (
-              t("components.agents.import_agent_form.submit")
-            )}
+            {t("components.agents.import_agent_form.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

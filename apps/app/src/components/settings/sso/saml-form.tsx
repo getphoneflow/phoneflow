@@ -11,7 +11,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { CopyButton } from "@/components/copy-button"
 import { authClient } from "@/lib/auth/client"
@@ -134,12 +133,12 @@ export function SamlForm({
             </Field>
           )}
         />
-        <Button type="submit" disabled={disabled}>
-          {registerMutation.isPending ? (
-            <Spinner />
-          ) : (
-            t("components.settings.sso.saml_form.submit")
-          )}
+        <Button
+          type="submit"
+          disabled={disabled}
+          loading={registerMutation.isPending}
+        >
+          {t("components.settings.sso.saml_form.submit")}
         </Button>
       </FieldGroup>
     </form>

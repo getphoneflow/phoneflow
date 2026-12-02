@@ -14,7 +14,6 @@ import {
   DialogTitle,
 } from "@workspace/ui/components/dialog"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 
@@ -66,14 +65,10 @@ export function DownloadContactsDialog() {
               </Button>
             </DialogClose>
             <Button
-              disabled={downloadMutation.isPending}
+              loading={downloadMutation.isPending}
               onClick={() => downloadMutation.mutate()}
             >
-              {downloadMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t("components.contacts.download_contacts_dialog.submit")
-              )}
+              {t("components.contacts.download_contacts_dialog.submit")}
             </Button>
           </DialogFooter>
         </DialogContent>

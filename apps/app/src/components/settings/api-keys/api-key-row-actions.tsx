@@ -21,7 +21,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { useTranslation } from "@/lib/i18n"
@@ -78,17 +77,13 @@ export function ApiKeyRowActions({ apiKey, onEdit }: ApiKeyRowActionsProps) {
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={revokeMutation.isPending}
+              loading={revokeMutation.isPending}
               onClick={(event) => {
                 event.preventDefault()
                 revokeMutation.mutate()
               }}
             >
-              {revokeMutation.isPending ? (
-                <Spinner className="mx-3 size-4" />
-              ) : (
-                t("components.settings.api_keys.api_key_row_actions.revoke")
-              )}
+              {t("components.settings.api_keys.api_key_row_actions.revoke")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

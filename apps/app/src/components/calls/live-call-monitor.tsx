@@ -24,7 +24,6 @@ import {
 } from "@workspace/ui/components/alert-dialog"
 import { Button } from "@workspace/ui/components/button"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { VoiceAgentTranscript } from "@/components/voice-agent-transcript"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
@@ -158,14 +157,10 @@ export function LiveCallMonitor({
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={endCallMutation.isPending}
+              loading={endCallMutation.isPending}
               onClick={() => endCallMutation.mutate()}
             >
-              {endCallMutation.isPending ? (
-                <Spinner className="mx-4" />
-              ) : (
-                t("components.calls.live_call_monitor.end_dialog.confirm")
-              )}
+              {t("components.calls.live_call_monitor.end_dialog.confirm")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

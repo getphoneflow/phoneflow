@@ -25,7 +25,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
@@ -130,12 +129,8 @@ export function EditAgentNameDialog({
                 {t("common.actions.cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={updateNameMutation.isPending}>
-              {updateNameMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t("common.actions.save")
-              )}
+            <Button type="submit" loading={updateNameMutation.isPending}>
+              {t("common.actions.save")}
             </Button>
           </DialogFooter>
         </form>

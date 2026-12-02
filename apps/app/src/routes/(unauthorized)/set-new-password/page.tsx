@@ -24,7 +24,6 @@ import {
 } from "@workspace/ui/components/field"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { PhoneflowIcon } from "@/components/logos/phoneflow"
 import { resetPassword } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
@@ -166,13 +165,9 @@ function Page() {
 
                 <Button
                   type="submit"
-                  disabled={setNewPasswordMutation.isPending}
+                  loading={setNewPasswordMutation.isPending}
                 >
-                  {setNewPasswordMutation.isPending ? (
-                    <Spinner className="mx-12" />
-                  ) : (
-                    t("routes.set_new_password.submit")
-                  )}
+                  {t("routes.set_new_password.submit")}
                 </Button>
 
                 <div className="text-center text-sm">

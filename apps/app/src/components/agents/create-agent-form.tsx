@@ -29,7 +29,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { captureEvent } from "@/lib/analytics"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
@@ -138,12 +137,8 @@ export function CreateAgentForm() {
                 {t("common.actions.cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={createAgentMutation.isPending}>
-              {createAgentMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t("components.agents.create_agent_form.submit")
-              )}
+            <Button type="submit" loading={createAgentMutation.isPending}>
+              {t("components.agents.create_agent_form.submit")}
             </Button>
           </DialogFooter>
         </form>

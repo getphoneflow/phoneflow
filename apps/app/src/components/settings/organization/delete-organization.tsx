@@ -33,7 +33,6 @@ import {
   ItemTitle,
 } from "@workspace/ui/components/item"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { organization } from "@/lib/auth/client"
 import { useCheckPermission } from "@/lib/auth/permissions"
 import { useTranslation } from "@/lib/i18n"
@@ -206,16 +205,11 @@ export function DeleteOrganization({
               <AlertDialogAction
                 variant="destructive"
                 type="submit"
-                disabled={
-                  deleteOrganizationMutation.isPending || enteredName !== name
-                }
+                disabled={enteredName !== name}
+                loading={deleteOrganizationMutation.isPending}
               >
-                {deleteOrganizationMutation.isPending ? (
-                  <Spinner className="mx-5 size-4" />
-                ) : (
-                  t(
-                    "components.settings.organization.delete_organization.dialog.confirm"
-                  )
+                {t(
+                  "components.settings.organization.delete_organization.dialog.confirm"
                 )}
               </AlertDialogAction>
             </AlertDialogFooter>

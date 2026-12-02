@@ -20,7 +20,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { captureEvent, identifyOrganization } from "@/lib/analytics"
 import { organization } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
@@ -149,13 +148,9 @@ export function CreateOrganizationDialog({
             </DialogClose>
             <Button
               type="submit"
-              disabled={createOrganizationMutation.isPending}
+              loading={createOrganizationMutation.isPending}
             >
-              {createOrganizationMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t("components.sidebar.create_organization_dialog.submit")
-              )}
+              {t("components.sidebar.create_organization_dialog.submit")}
             </Button>
           </DialogFooter>
         </form>

@@ -34,7 +34,6 @@ import {
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { captureEvent } from "@/lib/analytics"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
@@ -153,13 +152,9 @@ export function AddCreditsButton({
             <Button
               type="submit"
               form="add-credits-form"
-              disabled={checkoutMutation.isPending}
+              loading={checkoutMutation.isPending}
             >
-              {checkoutMutation.isPending ? (
-                <Spinner className="mx-8" />
-              ) : (
-                t("components.billing.add_credits_button.submit")
-              )}
+              {t("components.billing.add_credits_button.submit")}
             </Button>
           </DialogFooter>
         </DialogContent>

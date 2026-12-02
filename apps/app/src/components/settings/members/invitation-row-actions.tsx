@@ -20,7 +20,6 @@ import {
   DropdownMenuTrigger,
 } from "@workspace/ui/components/dropdown-menu"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { organization } from "@/lib/auth/client"
 import type { OrganizationInvitation } from "@/lib/auth/organization"
 import { useCheckPermission } from "@/lib/auth/permissions"
@@ -89,18 +88,14 @@ export function InvitationRowActions({
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
-              disabled={cancelInvitationMutation.isPending}
+              loading={cancelInvitationMutation.isPending}
               onClick={(event) => {
                 event.preventDefault()
                 cancelInvitationMutation.mutate()
               }}
             >
-              {cancelInvitationMutation.isPending ? (
-                <Spinner className="mx-6" />
-              ) : (
-                t(
-                  "components.settings.members.invitation_row_actions.cancel_dialog.confirm"
-                )
+              {t(
+                "components.settings.members.invitation_row_actions.cancel_dialog.confirm"
               )}
             </AlertDialogAction>
           </AlertDialogFooter>

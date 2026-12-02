@@ -30,7 +30,6 @@ import {
 } from "@workspace/ui/components/input-otp"
 import { PasswordInput } from "@workspace/ui/components/password-input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { BackupCodesList } from "@/components/settings/account/backup-codes-list"
 import { twoFactor } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
@@ -194,12 +193,12 @@ export function EnableTwoFactorDialog() {
                     {t("common.actions.cancel")}
                   </Button>
                 </DialogClose>
-                <Button type="submit" disabled={isPending}>
-                  {enableMutation.isPending ? (
-                    <Spinner className="mx-8" />
-                  ) : (
-                    t("common.actions.continue")
-                  )}
+                <Button
+                  type="submit"
+                  disabled={isPending}
+                  loading={enableMutation.isPending}
+                >
+                  {t("common.actions.continue")}
                 </Button>
               </DialogFooter>
             </form>
@@ -268,13 +267,10 @@ export function EnableTwoFactorDialog() {
                   type="button"
                   disabled={isPending || verifyCode.length !== 6}
                   onClick={() => verifyMutation.mutate(verifyCode)}
+                  loading={verifyMutation.isPending}
                 >
-                  {verifyMutation.isPending ? (
-                    <Spinner className="mx-7" />
-                  ) : (
-                    t(
-                      "components.settings.account.enable_two_factor_dialog.submit"
-                    )
+                  {t(
+                    "components.settings.account.enable_two_factor_dialog.submit"
                   )}
                 </Button>
               </DialogFooter>

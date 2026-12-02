@@ -20,7 +20,6 @@ import {
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
 import { toast } from "@workspace/ui/components/sonner"
-import { Spinner } from "@workspace/ui/components/spinner"
 import { PermissionFields } from "@/components/settings/permission-fields"
 import { organization } from "@/lib/auth/client"
 import { useTranslation } from "@/lib/i18n"
@@ -187,14 +186,10 @@ export function RoleDialog({ open, onOpenChange, role }: RoleDialogProps) {
                 {t("common.actions.cancel")}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={saveRoleMutation.isPending}>
-              {saveRoleMutation.isPending ? (
-                <Spinner className="mx-6" />
-              ) : role ? (
-                t("common.actions.save")
-              ) : (
-                t("components.settings.roles.role_dialog.create_submit")
-              )}
+            <Button type="submit" loading={saveRoleMutation.isPending}>
+              {role
+                ? t("common.actions.save")
+                : t("components.settings.roles.role_dialog.create_submit")}
             </Button>
           </DialogFooter>
         </form>

@@ -50,7 +50,7 @@ export function EditPhoneNumberForm({
       number: phoneNumber.number,
       sipAddress: phoneNumber.sipAddress,
       sipUsername: phoneNumber.sipUsername,
-      sipPassword: phoneNumber.sipPassword,
+      sipPassword: undefined,
     },
   })
 
@@ -160,14 +160,9 @@ export function EditPhoneNumberForm({
                     )}
                   </FieldLabel>
                   <Input
+                    {...field}
                     id={field.name}
-                    name={field.name}
-                    ref={field.ref}
                     value={field.value ?? ""}
-                    onBlur={field.onBlur}
-                    onChange={(event) =>
-                      field.onChange(event.target.value || null)
-                    }
                     aria-invalid={fieldState.invalid}
                     placeholder={t(
                       "components.phone_numbers.edit_phone_number_form.sip_username.placeholder"
@@ -198,8 +193,9 @@ export function EditPhoneNumberForm({
                     value={field.value ?? ""}
                     onBlur={field.onBlur}
                     onChange={(event) =>
-                      field.onChange(event.target.value || null)
+                      field.onChange(event.target.value || undefined)
                     }
+                    placeholder={"•".repeat(phoneNumber.sipPasswordLength)}
                     aria-invalid={fieldState.invalid}
                     autoComplete="new-password"
                     disabled={saveMutation.isPending}

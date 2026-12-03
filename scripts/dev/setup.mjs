@@ -61,7 +61,7 @@ writeEnv(
     DATABASE_URL: dbUrl,
     REDIS_URL: redisUrl,
     IS_CLOUD: "true",
-    BETTER_AUTH_SECRET: DEV_INFRA.betterAuthSecret,
+    ENCRYPTION_KEY: DEV_INFRA.encryptionKey,
     API_TOKEN: DEV_INFRA.apiToken,
     TURNSTILE_SECRET_KEY: DEV_INFRA.turnstileSecretKey,
     PRIVATE_S3_ACCESS_KEY: DEV_INFRA.s3AccessKey,

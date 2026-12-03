@@ -42,18 +42,25 @@ describe("phone numbers", () => {
 
     expect(res.status).toBe(201)
     const phoneNumber = res.body
-    expect(phoneNumber).toMatchObject({ number, agentId: agent.id, ...sip })
-    expect(provisionInbound).toHaveBeenCalledWith(
-      expect.objectContaining({ number, ...sip })
-    )
+    expect(phoneNumber).toMatchObject({
+      number,
+      agentId: agent.id,
+      sipAddress: sip.sipAddress,
+      sipUsername: sip.sipUsername,
+      sipPasswordLength: sip.sipPassword.length,
+    })
+    expect(phoneNumber).not.toHaveProperty("sipPassword")
+    expect(provisionInbound).toHaveBeenCalledWith({ number })
 
     const list = (await admin.api.get("/api/phone-numbers")).body
     expect(list).toEqual([
       expect.objectContaining({
         id: phoneNumber.id,
+        sipPasswordLength: sip.sipPassword.length,
         agent: { name: "Test agent" },
       }),
     ])
+    expect(list[0]).not.toHaveProperty("sipPassword")
   })
 
   it("does not keep the number if provisioning fails", async () => {
@@ -93,6 +100,7 @@ describe("phone numbers", () => {
     const res = await admin.api.post("/api/phone-numbers", {
       body: {
         number: existing.number,
+        ...sip,
       },
     })
 

@@ -213,8 +213,11 @@
         "agent_id": {
           "required_with_version": "Se requiere un agente cuando se selecciona una versión"
         },
+        "sip_username": {
+          "required": "El usuario SIP es obligatorio"
+        },
         "sip_password": {
-          "required_with_username": "La contraseña SIP es obligatoria cuando se indica un usuario"
+          "required": "La contraseña SIP es obligatoria"
         }
       }
     }

@@ -14,6 +14,7 @@ import type {
 } from "@workspace/shared/api/phone-numbers/types"
 import { requireOrganization } from "@/lib/auth/organization"
 import { requirePermission } from "@/lib/auth/permissions"
+import { encrypt, encryptedLength } from "@/lib/encryption"
 import { t } from "@/lib/i18n"
 import { deprovisionInbound, provisionInbound } from "@/lib/livekit"
 import { logger } from "@/lib/logger"
@@ -47,7 +48,12 @@ phoneNumberRoutes.get("/", requireOrganization, async (c) => {
       },
     })
 
-    return c.json(phoneNumbers satisfies PhoneNumberListResponse)
+    return c.json(
+      phoneNumbers.map(({ sipPassword, ...phoneNumber }) => ({
+        ...phoneNumber,
+        sipPasswordLength: encryptedLength(sipPassword),
+      })) satisfies PhoneNumberListResponse
+    )
   } catch (error) {
     logger.error({ err: error }, "Failed to load phone numbers")
     return c.json({ error: t(locale, "phone_numbers.list_failed") }, 500)
@@ -92,15 +98,15 @@ phoneNumberRoutes.post(
           organizationId,
           number: payload.number,
           sipAddress: payload.sipAddress ?? null,
-          sipUsername: payload.sipUsername ?? null,
-          sipPassword: payload.sipPassword ?? null,
+          sipUsername: payload.sipUsername,
+          sipPassword: encrypt(payload.sipPassword),
           agentId: payload.agentId ?? null,
           agentVersionId: payload.agentVersionId ?? null,
         })
         .returning()
 
       try {
-        await provisionInbound(phoneNumber)
+        await provisionInbound({ number: phoneNumber.number })
       } catch (error) {
         logger.error({ err: error }, "Failed to provision phone number")
         await db
@@ -112,7 +118,14 @@ phoneNumberRoutes.post(
         )
       }
 
-      return c.json(phoneNumber satisfies PhoneNumberResponse, 201)
+      const { sipPassword: _, ...rest } = phoneNumber
+      return c.json(
+        {
+          ...rest,
+          sipPasswordLength: payload.sipPassword.length,
+        } satisfies PhoneNumberResponse,
+        201
+      )
     } catch (error) {
       logger.error({ err: error }, "Failed to create phone number")
       return c.json({ error: t(locale, "phone_numbers.create_failed") }, 500)
@@ -171,6 +184,9 @@ phoneNumberRoutes.patch(
         .update(phoneNumbersTable)
         .set({
           ...payload,
+          sipPassword: payload.sipPassword
+            ? encrypt(payload.sipPassword)
+            : undefined,
           updatedAt: new Date(),
         })
         .where(
@@ -181,15 +197,10 @@ phoneNumberRoutes.patch(
         )
         .returning()
 
-      const sipChanged =
-        payload.number !== undefined ||
-        payload.sipUsername !== undefined ||
-        payload.sipPassword !== undefined
-
-      if (sipChanged) {
+      if (payload.number !== undefined && payload.number !== existing.number) {
         await deprovisionInbound({ number: existing.number })
         try {
-          await provisionInbound(phoneNumber)
+          await provisionInbound({ number: phoneNumber.number })
         } catch (error) {
           logger.error({ err: error }, "Failed to provision phone number")
           return c.json(
@@ -199,7 +210,11 @@ phoneNumberRoutes.patch(
         }
       }
 
-      return c.json(phoneNumber satisfies PhoneNumberResponse)
+      const { sipPassword, ...rest } = phoneNumber
+      return c.json({
+        ...rest,
+        sipPasswordLength: encryptedLength(sipPassword),
+      } satisfies PhoneNumberResponse)
     } catch (error) {
       logger.error({ err: error }, "Failed to update phone number")
       return c.json({ error: t(locale, "phone_numbers.update_failed") }, 500)
@@ -234,7 +249,11 @@ phoneNumberRoutes.delete(
 
       await deprovisionInbound({ number: deletedPhoneNumber.number })
 
-      return c.json(deletedPhoneNumber satisfies PhoneNumberResponse)
+      const { sipPassword, ...rest } = deletedPhoneNumber
+      return c.json({
+        ...rest,
+        sipPasswordLength: encryptedLength(sipPassword),
+      } satisfies PhoneNumberResponse)
     } catch (error) {
       logger.error({ err: error }, "Failed to delete phone number")
       return c.json({ error: t(locale, "phone_numbers.delete_failed") }, 500)

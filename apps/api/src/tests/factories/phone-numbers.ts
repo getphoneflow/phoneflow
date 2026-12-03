@@ -1,5 +1,6 @@
 import { db } from "@workspace/db/client"
 import { phoneNumbersTable } from "@workspace/db/schema/phone-numbers"
+import { encrypt } from "@/lib/encryption"
 
 // Phone numbers are unique across organizations
 export function randomPhoneNumber() {
@@ -11,6 +12,7 @@ export async function createPhoneNumber(
   organizationId: string,
   overrides: Partial<typeof phoneNumbersTable.$inferInsert> = {}
 ) {
+  const sipPassword = overrides.sipPassword ?? "sip-password"
   const [phoneNumber] = await db
     .insert(phoneNumbersTable)
     .values({
@@ -19,9 +21,9 @@ export async function createPhoneNumber(
       number: randomPhoneNumber(),
       sipAddress: "sip.example.com",
       sipUsername: "sip-user",
-      sipPassword: "sip-password",
       ...overrides,
+      sipPassword: encrypt(sipPassword),
     })
     .returning()
-  return phoneNumber
+  return { ...phoneNumber, sipPassword }
 }

@@ -20,6 +20,7 @@ import { requireOrganization } from "@/lib/auth/organization"
 import { requirePermission } from "@/lib/auth/permissions"
 import { requireAuthToken } from "@/lib/auth/token"
 import { organizationHasCredits } from "@/lib/credits"
+import { decrypt } from "@/lib/encryption"
 import { env } from "@/lib/env"
 import { t } from "@/lib/i18n"
 import { placeOutboundCall } from "@/lib/livekit"
@@ -86,8 +87,6 @@ batchCallRoutes.post(
         columns: {
           id: true,
           sipAddress: true,
-          sipUsername: true,
-          sipPassword: true,
         },
       })
 
@@ -98,11 +97,7 @@ batchCallRoutes.post(
         )
       }
 
-      if (
-        !phoneNumber.sipAddress ||
-        !phoneNumber.sipUsername ||
-        !phoneNumber.sipPassword
-      ) {
+      if (!phoneNumber.sipAddress) {
         return c.json(
           { error: t(locale, "batch_calls.phone_number_without_sip") },
           400
@@ -260,11 +255,7 @@ batchCallRoutes.post(
         )
       }
 
-      if (
-        !phoneNumber.sipAddress ||
-        !phoneNumber.sipUsername ||
-        !phoneNumber.sipPassword
-      ) {
+      if (!phoneNumber.sipAddress) {
         return c.json(
           { error: t(c.get("locale"), "batch_calls.phone_number_without_sip") },
           400
@@ -280,7 +271,7 @@ batchCallRoutes.post(
             fromNumber: phoneNumber.number,
             sipAddress: phoneNumber.sipAddress,
             sipUsername: phoneNumber.sipUsername,
-            sipPassword: phoneNumber.sipPassword,
+            sipPassword: decrypt(phoneNumber.sipPassword),
             variables: recipient.variables ?? {},
             batchCallId: id,
           })

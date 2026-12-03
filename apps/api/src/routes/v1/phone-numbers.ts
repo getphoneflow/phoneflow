@@ -6,6 +6,7 @@ import { z } from "zod"
 import { db } from "@workspace/db/client"
 import { phoneNumbersTable } from "@workspace/db/schema/phone-numbers"
 import { requireApiKey } from "@/lib/auth/api-key"
+import { encrypt } from "@/lib/encryption"
 import { deprovisionInbound, provisionInbound } from "@/lib/livekit"
 import { logger } from "@/lib/logger"
 
@@ -27,15 +28,13 @@ const sipAddressSchema = z.string().trim().min(1).nullable().meta({
   example: "sip.telnyx.com",
 })
 
-const sipUsernameSchema = z.string().trim().min(1).nullable().meta({
-  description:
-    "Username of your SIP trunk. Inbound calls only reach the agent when the trunk has credentials.",
+const sipUsernameSchema = z.string().trim().min(1).meta({
+  description: "Username of your SIP trunk.",
   example: "phoneflow-trunk",
 })
 
-const sipPasswordSchema = z.string().trim().min(1).nullable().meta({
-  description:
-    "Password of your SIP trunk. Write-only: it is never returned. Required when `sipUsername` is set.",
+const sipPasswordSchema = z.string().trim().min(1).meta({
+  description: "Password of your SIP trunk. Write-only: it is never returned.",
   example: "s3cret-trunk-password",
 })
 
@@ -174,8 +173,8 @@ phoneNumberRoutes.post(
       .object({
         number: numberSchema,
         sipAddress: sipAddressSchema.optional(),
-        sipUsername: sipUsernameSchema.optional(),
-        sipPassword: sipPasswordSchema.optional(),
+        sipUsername: sipUsernameSchema,
+        sipPassword: sipPasswordSchema,
         agentId: agentIdSchema.optional(),
         agentVersionId: agentVersionIdSchema.optional(),
       })
@@ -183,10 +182,6 @@ phoneNumberRoutes.post(
       .refine((payload) => !payload.agentVersionId || payload.agentId, {
         message: "agentId is required with agentVersionId",
         path: ["agentId"],
-      })
-      .refine((payload) => !payload.sipUsername || payload.sipPassword, {
-        message: "sipPassword is required with sipUsername",
-        path: ["sipPassword"],
       })
   ),
   async (c) => {
@@ -220,8 +215,8 @@ phoneNumberRoutes.post(
         organizationId,
         number: payload.number,
         sipAddress: payload.sipAddress ?? null,
-        sipUsername: payload.sipUsername ?? null,
-        sipPassword: payload.sipPassword ?? null,
+        sipUsername: payload.sipUsername,
+        sipPassword: encrypt(payload.sipPassword),
         agentId: payload.agentId ?? null,
         agentVersionId: payload.agentVersionId ?? null,
       })
@@ -242,11 +237,7 @@ phoneNumberRoutes.post(
     }
 
     try {
-      await provisionInbound({
-        number: payload.number,
-        sipUsername: payload.sipUsername ?? null,
-        sipPassword: payload.sipPassword ?? null,
-      })
+      await provisionInbound({ number: payload.number })
     } catch (error) {
       logger.error({ err: error }, "Failed to provision phone number")
       await db
@@ -358,10 +349,6 @@ phoneNumberRoutes.patch(
         message: "agentId is required with agentVersionId",
         path: ["agentId"],
       })
-      .refine((payload) => !payload.sipUsername || payload.sipPassword, {
-        message: "sipPassword is required with sipUsername",
-        path: ["sipPassword"],
-      })
   ),
   async (c) => {
     const organizationId = c.get("organizationId")
@@ -411,6 +398,9 @@ phoneNumberRoutes.patch(
       .update(phoneNumbersTable)
       .set({
         ...payload,
+        sipPassword: payload.sipPassword
+          ? encrypt(payload.sipPassword)
+          : undefined,
         agentVersionId:
           payload.agentId !== undefined
             ? (payload.agentVersionId ?? null)
@@ -428,29 +418,23 @@ phoneNumberRoutes.patch(
         number: phoneNumbersTable.number,
         sipAddress: phoneNumbersTable.sipAddress,
         sipUsername: phoneNumbersTable.sipUsername,
-        sipPassword: phoneNumbersTable.sipPassword,
         agentId: phoneNumbersTable.agentId,
         agentVersionId: phoneNumbersTable.agentVersionId,
         createdAt: phoneNumbersTable.createdAt,
         updatedAt: phoneNumbersTable.updatedAt,
       })
 
-    if (
-      payload.number !== undefined ||
-      payload.sipUsername !== undefined ||
-      payload.sipPassword !== undefined
-    ) {
+    if (payload.number !== undefined && payload.number !== existing.number) {
       await deprovisionInbound({ number: existing.number })
       try {
-        await provisionInbound(phoneNumber)
+        await provisionInbound({ number: phoneNumber.number })
       } catch (error) {
         logger.error({ err: error }, "Failed to provision phone number")
         return c.json({ error: "Failed to set up inbound calls" }, 502)
       }
     }
 
-    const { sipPassword: _, ...publicPhoneNumber } = phoneNumber
-    return c.json(publicPhoneNumber, 200)
+    return c.json(phoneNumber, 200)
   }
 )
 

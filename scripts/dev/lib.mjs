@@ -24,7 +24,7 @@ export const DEV_INFRA = {
   s3Port: 8333,
   s3AccessKey: "phoneflow",
   s3SecretKey: "phoneflow",
-  betterAuthSecret: "phoneflow-dev-secret-change-me-01",
+  encryptionKey: "phoneflow-dev-encryption-key-change-me-01",
   apiToken: "phoneflow-dev-token",
   turnstileSiteKey: "1x00000000000000000000AA",
   turnstileSecretKey: "1x0000000000000000000000000000000AA",

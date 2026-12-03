@@ -75,9 +75,7 @@ const formSchema = z
 type FormValues = z.infer<typeof formSchema>
 
 function hasSipConnection(phoneNumber: PhoneNumberListResponse[number]) {
-  return Boolean(
-    phoneNumber.sipAddress && phoneNumber.sipUsername && phoneNumber.sipPassword
-  )
+  return Boolean(phoneNumber.sipAddress)
 }
 
 type ParsedRecipients = {

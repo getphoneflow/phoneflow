@@ -11,6 +11,7 @@ import { db } from "@workspace/db/client"
 import { callsTable } from "@workspace/db/schema/calls"
 import { requireApiKey } from "@/lib/auth/api-key"
 import { organizationHasCredits } from "@/lib/credits"
+import { decrypt } from "@/lib/encryption"
 import { env } from "@/lib/env"
 import {
   getRecording,
@@ -378,11 +379,7 @@ callRoutes.post(
       return c.json({ error: "Phone number not found" }, 404)
     }
 
-    if (
-      !phoneNumber.sipAddress ||
-      !phoneNumber.sipUsername ||
-      !phoneNumber.sipPassword
-    ) {
+    if (!phoneNumber.sipAddress) {
       return c.json({ error: "Phone number has no SIP connection" }, 422)
     }
 
@@ -417,7 +414,7 @@ callRoutes.post(
       fromNumber: phoneNumber.number,
       sipAddress: phoneNumber.sipAddress,
       sipUsername: phoneNumber.sipUsername,
-      sipPassword: phoneNumber.sipPassword,
+      sipPassword: decrypt(phoneNumber.sipPassword),
       variables: payload.variables ?? {},
       batchCallId: null,
     })

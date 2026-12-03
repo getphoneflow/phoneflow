@@ -191,18 +191,14 @@ batchCallRoutes.post(
 
     const phoneNumber = await db.query.phoneNumbersTable.findFirst({
       where: { id: payload.phoneNumberId, organizationId },
-      columns: { sipAddress: true, sipUsername: true, sipPassword: true },
+      columns: { sipAddress: true },
     })
 
     if (!phoneNumber) {
       return c.json({ error: "Phone number not found" }, 404)
     }
 
-    if (
-      !phoneNumber.sipAddress ||
-      !phoneNumber.sipUsername ||
-      !phoneNumber.sipPassword
-    ) {
+    if (!phoneNumber.sipAddress) {
       return c.json({ error: "Phone number has no SIP connection" }, 422)
     }
 

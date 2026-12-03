@@ -10,8 +10,6 @@ console.log(
 const phoneNumbers = await db.query.phoneNumbersTable.findMany({
   columns: {
     number: true,
-    sipUsername: true,
-    sipPassword: true,
   },
 })
 

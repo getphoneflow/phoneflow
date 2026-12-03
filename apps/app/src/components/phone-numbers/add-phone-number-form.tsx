@@ -45,8 +45,8 @@ export function AddPhoneNumberForm() {
     defaultValues: {
       number: "",
       sipAddress: null,
-      sipUsername: null,
-      sipPassword: null,
+      sipUsername: "",
+      sipPassword: "",
     },
   })
 
@@ -166,14 +166,8 @@ export function AddPhoneNumberForm() {
                     )}
                   </FieldLabel>
                   <Input
+                    {...field}
                     id={field.name}
-                    name={field.name}
-                    ref={field.ref}
-                    value={field.value ?? ""}
-                    onBlur={field.onBlur}
-                    onChange={(event) =>
-                      field.onChange(event.target.value || null)
-                    }
                     aria-invalid={fieldState.invalid}
                     placeholder={t(
                       "components.phone_numbers.add_phone_number_form.sip_username.placeholder"
@@ -199,13 +193,8 @@ export function AddPhoneNumberForm() {
                     )}
                   </FieldLabel>
                   <PasswordInput
+                    {...field}
                     id={field.name}
-                    name={field.name}
-                    value={field.value ?? ""}
-                    onBlur={field.onBlur}
-                    onChange={(event) =>
-                      field.onChange(event.target.value || null)
-                    }
                     aria-invalid={fieldState.invalid}
                     autoComplete="new-password"
                     disabled={saveMutation.isPending}

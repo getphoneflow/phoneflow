@@ -58,11 +58,7 @@ describe("public API phone numbers", () => {
       createdAt: expect.any(String),
       updatedAt: expect.any(String),
     })
-    expect(provisionInbound).toHaveBeenCalledWith({
-      number,
-      sipUsername: "trunk",
-      sipPassword: "secret",
-    })
+    expect(provisionInbound).toHaveBeenCalledWith({ number })
 
     const id = created.body.id
     expect((await client.get("/v1/phone-numbers")).body).toEqual([created.body])
@@ -123,24 +119,23 @@ describe("public API phone numbers", () => {
     expect((await startInbound()).status).toBe(404)
   })
 
-  it("sets up the SIP trunk again when the credentials change", async () => {
+  it("sets up the SIP trunk again when the number changes", async () => {
     const phoneNumber = await createPhoneNumber(org.id)
+    const newNumber = randomPhoneNumber()
 
     const res = await client.patch(`/v1/phone-numbers/${phoneNumber.id}`, {
-      body: { sipUsername: "new-user", sipPassword: "new-secret" },
+      body: {
+        number: newNumber,
+        sipUsername: "new-user",
+        sipPassword: "new-secret",
+      },
     })
     expect(res.status).toBe(200)
     expect(res.body).not.toHaveProperty("sipPassword")
     expect(deprovisionInbound).toHaveBeenCalledWith({
       number: phoneNumber.number,
     })
-    expect(provisionInbound).toHaveBeenCalledWith(
-      expect.objectContaining({
-        number: phoneNumber.number,
-        sipUsername: "new-user",
-        sipPassword: "new-secret",
-      })
-    )
+    expect(provisionInbound).toHaveBeenCalledWith({ number: newNumber })
   })
 
   it("rejects taken numbers and agents of other organizations", async () => {
@@ -151,17 +146,26 @@ describe("public API phone numbers", () => {
     const otherVersion = await createAgentVersion(otherAgent.id)
 
     expect(
-      await client.post("/v1/phone-numbers", { body: { number: taken.number } })
+      await client.post("/v1/phone-numbers", {
+        body: { number: taken.number, sipUsername: "u", sipPassword: "p" },
+      })
     ).toEqual({ status: 409, body: { error: "Phone number already exists" } })
     expect(
       await client.post("/v1/phone-numbers", {
-        body: { number: randomPhoneNumber(), agentId: otherAgent.id },
+        body: {
+          number: randomPhoneNumber(),
+          sipUsername: "u",
+          sipPassword: "p",
+          agentId: otherAgent.id,
+        },
       })
     ).toEqual({ status: 404, body: { error: "Agent not found" } })
     expect(
       await client.post("/v1/phone-numbers", {
         body: {
           number: randomPhoneNumber(),
+          sipUsername: "u",
+          sipPassword: "p",
           agentId: agent.id,
           agentVersionId: otherVersion.id,
         },
@@ -169,7 +173,12 @@ describe("public API phone numbers", () => {
     ).toEqual({ status: 404, body: { error: "Agent version not found" } })
 
     const versionOnly = await client.post("/v1/phone-numbers", {
-      body: { number: randomPhoneNumber(), agentVersionId: otherVersion.id },
+      body: {
+        number: randomPhoneNumber(),
+        sipUsername: "u",
+        sipPassword: "p",
+        agentVersionId: otherVersion.id,
+      },
     })
     expect(versionOnly.body.error).toEqual([
       expect.objectContaining({

@@ -178,6 +178,8 @@ describe("organization isolation", () => {
     const res = await intruder.api.post("/api/phone-numbers", {
       body: {
         number: "+15550000003",
+        sipUsername: "user",
+        sipPassword: "secret",
         agentId: ids.agent,
       },
     })

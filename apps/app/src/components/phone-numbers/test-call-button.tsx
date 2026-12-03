@@ -54,9 +54,7 @@ import { zodResolverI18n } from "@/lib/zod-resolver"
 type OutboundFormValues = Omit<TriggerOutboundCallRequest, "variables">
 
 function hasSipConnection(phoneNumber: PhoneNumberListResponse[number]) {
-  return Boolean(
-    phoneNumber.sipAddress && phoneNumber.sipUsername && phoneNumber.sipPassword
-  )
+  return Boolean(phoneNumber.sipAddress)
 }
 
 export function TestCallButton() {

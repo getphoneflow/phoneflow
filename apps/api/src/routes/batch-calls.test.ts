@@ -105,8 +105,6 @@ describe("batch calls", () => {
   it("requires a number with a SIP trunk", async () => {
     const phoneNumber = await createPhoneNumber(org.id, {
       sipAddress: null,
-      sipUsername: null,
-      sipPassword: null,
     })
 
     const { res } = await createBatchCall({ phoneNumberId: phoneNumber.id })

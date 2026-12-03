@@ -55,6 +55,7 @@ import {
   deductOrganizationCredits,
   organizationHasCredits,
 } from "@/lib/credits"
+import { decrypt } from "@/lib/encryption"
 import { env } from "@/lib/env"
 import { t } from "@/lib/i18n"
 import {
@@ -127,14 +128,10 @@ async function resolveAgentConfig(
 function sipConnection(phoneNumber: {
   number: string
   sipAddress: string | null
-  sipUsername: string | null
-  sipPassword: string | null
+  sipUsername: string
+  sipPassword: string
 }): CallSipConnection | null {
-  if (
-    !phoneNumber.sipAddress ||
-    !phoneNumber.sipUsername ||
-    !phoneNumber.sipPassword
-  ) {
+  if (!phoneNumber.sipAddress) {
     return null
   }
 
@@ -142,7 +139,7 @@ function sipConnection(phoneNumber: {
     number: phoneNumber.number,
     address: phoneNumber.sipAddress,
     username: phoneNumber.sipUsername,
-    password: phoneNumber.sipPassword,
+    password: decrypt(phoneNumber.sipPassword),
   }
 }
 
@@ -1227,11 +1224,7 @@ callRoutes.post(
         return c.json({ error: t(locale, "calls.phone_number_not_found") }, 404)
       }
 
-      if (
-        !phoneNumber.sipAddress ||
-        !phoneNumber.sipUsername ||
-        !phoneNumber.sipPassword
-      ) {
+      if (!phoneNumber.sipAddress) {
         return c.json(
           { error: t(locale, "calls.phone_number_without_sip") },
           400
@@ -1282,7 +1275,7 @@ callRoutes.post(
         fromNumber: phoneNumber.number,
         sipAddress: phoneNumber.sipAddress,
         sipUsername: phoneNumber.sipUsername,
-        sipPassword: phoneNumber.sipPassword,
+        sipPassword: decrypt(phoneNumber.sipPassword),
         variables: payload.variables ?? {},
         batchCallId: null,
       })

@@ -20,8 +20,8 @@ export const phoneNumbersTable = pgTable(
       .references(() => organization.id, { onDelete: "cascade" }),
     number: varchar({ length: 16 }).notNull(),
     sipAddress: varchar("sip_address", { length: 255 }),
-    sipUsername: varchar("sip_username", { length: 255 }),
-    sipPassword: varchar("sip_password", { length: 255 }),
+    sipUsername: varchar("sip_username", { length: 255 }).notNull(),
+    sipPassword: text("sip_password").notNull(),
     agentId: uuid("agent_id").references(() => agentsTable.id, {
       onDelete: "set null",
     }),

@@ -54,6 +54,9 @@ export const auth = betterAuth({
       enabled: true,
     },
   },
+  account: {
+    encryptOAuthTokens: true,
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
@@ -226,5 +229,5 @@ export const auth = betterAuth({
   },
   baseURL: env.API_URL,
   trustedOrigins,
-  secret: env.BETTER_AUTH_SECRET,
+  secret: env.ENCRYPTION_KEY,
 })

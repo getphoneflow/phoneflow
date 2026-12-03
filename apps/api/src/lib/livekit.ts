@@ -168,15 +168,7 @@ export async function stopCallRecording(roomName: string) {
   return new Date(startedAt)
 }
 
-type SipPhoneNumber = {
-  number: string
-  sipUsername: string | null
-  sipPassword: string | null
-}
-
-export async function provisionInbound(phoneNumber: SipPhoneNumber) {
-  if (!phoneNumber.sipUsername || !phoneNumber.sipPassword) return
-
+export async function provisionInbound(phoneNumber: { number: string }) {
   const sip = createSipClient()
 
   const trunk = await sip.createSipInboundTrunk(phoneNumber.number, [

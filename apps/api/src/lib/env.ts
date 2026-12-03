@@ -7,7 +7,7 @@ export const env = {
   NODE_ENV: process.env.NODE_ENV ?? "development",
   REDIS_URL: process.env.REDIS_URL ?? "",
   IS_CLOUD: process.env.IS_CLOUD === "true",
-  BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET ?? "",
+  ENCRYPTION_KEY: process.env.ENCRYPTION_KEY ?? "",
   API_TOKEN: process.env.API_TOKEN ?? "",
   TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY ?? "",
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? "",

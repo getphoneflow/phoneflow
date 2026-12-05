@@ -305,6 +305,10 @@
       "title": "Página no encontrada",
       "description": "La página que buscas no existe o se ha movido",
       "return_home": "Volver al inicio"
+    },
+    "analytics": {
+      "page_title": "Analíticas - Phoneflow",
+      "breadcrumb": "Analíticas"
     }
   },
   "components": {
@@ -1347,7 +1351,9 @@
         },
         "no_transcript": "No hay transcripción disponible",
         "no_variables": "No hay variables",
-        "dynamic_variables": "Variables dinámicas"
+        "dynamic_variables": "Variables dinámicas",
+        "call": "Llamada",
+        "end_reason": "Motivo de finalización"
       },
       "call_recording_player": {
         "play": "Reproducir",
@@ -1394,7 +1400,8 @@
           "agent": "Agente",
           "version": "Versión",
           "variables": "Variables",
-          "status": "Estado"
+          "status": "Estado",
+          "end_reason": "Motivo de finalización"
         },
         "channel": {
           "phone": "Teléfono",
@@ -1460,6 +1467,15 @@
           "in_progress": "En curso",
           "no_answer": "Sin respuesta"
         }
+      },
+      "end_reasons": {
+        "user_hangup": "El cliente colgó",
+        "agent_hangup": "El agente colgó",
+        "transferred": "Transferida",
+        "silence_timeout": "Silencio prolongado",
+        "max_duration": "Duración máxima alcanzada",
+        "error": "Error",
+        "no_answer": "Sin respuesta"
       }
     },
     "contacts": {
@@ -2127,7 +2143,8 @@
           "batch_calls": "Llamadas por lotes",
           "calls": "Llamadas",
           "contacts": "Contactos",
-          "settings": "Configuración"
+          "settings": "Configuración",
+          "analytics": "Analíticas"
         }
       },
       "sidebar_credits": {
@@ -2207,6 +2224,129 @@
       "deleted_agent": "Agente eliminado",
       "deleted_phone_number": "Número de teléfono eliminado",
       "agent_version_draft": "Última (borrador)"
+    },
+    "analytics": {
+      "metrics": {
+        "calls": "Número de llamadas",
+        "duration": "Duración de la llamada",
+        "cost": "Coste",
+        "answer_rate": "Tasa de respuesta",
+        "transfer_rate": "Tasa de transferencia",
+        "extraction": "Extracción de llamada"
+      },
+      "aggregations": {
+        "count": "Recuento",
+        "sum": "Suma",
+        "avg": "Media",
+        "min": "Mínimo",
+        "max": "Máximo",
+        "p50": "Mediana (p50)",
+        "p90": "Percentil 90 (p90)",
+        "rate": "Tasa (%)"
+      },
+      "dimensions": {
+        "agent": "Agente",
+        "direction": "Dirección",
+        "channel": "Canal",
+        "status": "Estado",
+        "end_reason": "Motivo de finalización"
+      },
+      "values": {
+        "direction": {
+          "inbound": "Entrante",
+          "outbound": "Saliente"
+        },
+        "channel": {
+          "phone_call": "Llamada telefónica",
+          "web_call": "Llamada web"
+        },
+        "status": {
+          "in_progress": "En curso",
+          "completed": "Completada",
+          "no_answer": "Sin respuesta"
+        },
+        "end_reason": {
+          "user_hangup": "El cliente colgó",
+          "agent_hangup": "El agente colgó",
+          "transferred": "Transferida",
+          "silence_timeout": "Silencio prolongado",
+          "max_duration": "Duración máxima alcanzada",
+          "error": "Error",
+          "no_answer": "Sin respuesta"
+        }
+      },
+      "boolean": {
+        "true": "Sí",
+        "false": "No"
+      },
+      "charts": {
+        "number": "Número",
+        "line": "Líneas",
+        "column": "Columnas",
+        "bar": "Barras",
+        "donut": "Anillo"
+      },
+      "deleted_agent": "Agente eliminado",
+      "no_data": "No hay datos en este periodo",
+      "editor": {
+        "create_title": "Añadir gráfico",
+        "edit_title": "Editar gráfico",
+        "title": "Título",
+        "chart": "Tipo de gráfico",
+        "metric": "Métrica",
+        "aggregation": "Agregación",
+        "breakdown": "Desglose",
+        "no_breakdown": "Sin desglose",
+        "filters": "Filtros",
+        "add_filter": "Añadir filtro",
+        "remove_filter": "Quitar filtro",
+        "values": "Valores",
+        "filter_values": "Selecciona valores",
+        "filter_values_required": "Selecciona al menos un valor",
+        "call_extractions": "Extracciones de llamada"
+      },
+      "widget": {
+        "add": "Añadir gráfico",
+        "actions": "Acciones de {{title}}"
+      },
+      "dashboards": {
+        "empty": {
+          "title": "Aún no hay paneles",
+          "description": "Crea un panel y añade gráficos para seguir tus llamadas"
+        },
+        "no_widgets": {
+          "title": "Este panel está vacío",
+          "description": "Añade un gráfico para empezar a seguir tus llamadas"
+        }
+      },
+      "create_dashboard_dialog": {
+        "trigger": "Nuevo panel",
+        "title": "Nuevo panel",
+        "name": "Nombre"
+      },
+      "rename_dashboard_dialog": {
+        "title": "Renombrar panel",
+        "name": "Nombre"
+      },
+      "delete_dashboard_dialog": {
+        "title": "¿Eliminar panel?",
+        "description": "Se eliminarán \"{{name}}\" y todos sus gráficos de forma permanente"
+      },
+      "dashboard_actions": {
+        "open": "Acciones del panel"
+      },
+      "toolbar": {
+        "range": "Rango de fechas",
+        "granularity": "Granularidad",
+        "agents": "Agentes",
+        "all_agents": "Todos los agentes"
+      },
+      "granularities": {
+        "hour": "Hora",
+        "day": "Día",
+        "week": "Semana",
+        "month": "Mes"
+      }
     }
   }
 }

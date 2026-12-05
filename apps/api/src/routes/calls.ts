@@ -9,7 +9,7 @@ import {
 import { Hono } from "hono"
 
 import { db } from "@workspace/db/client"
-import { callExtractionRunsTable } from "@workspace/db/schema/call-extractions"
+import { callExtractionResultsTable } from "@workspace/db/schema/call-extractions"
 import { callsTable } from "@workspace/db/schema/calls"
 import type { AgentConfig } from "@workspace/shared/api/agent-config/types"
 import {
@@ -61,6 +61,7 @@ import { t } from "@/lib/i18n"
 import {
   createAccessToken,
   getRecording,
+  MONITOR_IDENTITY_PREFIX,
   placeOutboundCall,
   removeCallParticipants,
   startCallRecording,
@@ -436,6 +437,7 @@ callRoutes.post(
           channel: "phone_call",
           direction: "outbound",
           status: "no_answer",
+          endReason: "no_answer",
           fromNumber: payload.fromNumber,
           toNumber: payload.toNumber,
           sttModel: resolved.config.stt.model,
@@ -507,13 +509,6 @@ callRoutes.post(
       }
 
       const durationMs = endedAt.getTime() - call.startedAt.getTime()
-      const extractions =
-        payload.transcript.length > 0
-          ? await db.query.callExtractionsTable.findMany({
-              where: { agents: { agentId: call.agentId } },
-              orderBy: { createdAt: "asc" },
-            })
-          : []
       const costs = env.IS_CLOUD
         ? computeCallCosts({
             durationMs,
@@ -530,6 +525,7 @@ callRoutes.post(
         .update(callsTable)
         .set({
           status: payload.status,
+          endReason: payload.endReason,
           endedAt,
           durationMs,
           recordingStartedAt,
@@ -565,27 +561,28 @@ callRoutes.post(
         await deductOrganizationCredits(call.organizationId, costs.total)
       }
 
-      if (extractions.length > 0) {
-        const [run] = await db
-          .insert(callExtractionRunsTable)
-          .values({
-            id: crypto.randomUUID(),
-            callId: updated.id,
-            results: extractions.map((extraction) => ({
-              id: extraction.id,
-              name: extraction.name,
-              model: extraction.model,
-              schema: extraction.schema,
-              status: "pending",
-              value: null,
-              cost: null,
-            })),
-          })
-          .returning({ id: callExtractionRunsTable.id })
+      const extractions = await db.query.callExtractionsTable.findMany({
+        where: { agents: { agentId: updated.agentId } },
+        orderBy: { createdAt: "asc" },
+      })
 
+      if (payload.transcript.length > 0 && extractions.length > 0) {
+        const runId = crypto.randomUUID()
+        await db.insert(callExtractionResultsTable).values(
+          extractions.map((extraction) => ({
+            id: crypto.randomUUID(),
+            runId,
+            callId: updated.id,
+            callExtractionId: extraction.id,
+            name: extraction.name,
+            model: extraction.model,
+            schema: extraction.schema,
+            status: "pending" as const,
+          }))
+        )
         await callExtractionQueue.add("extract", {
           callId: updated.id,
-          runId: run.id,
+          runId,
         } satisfies ExtractCallPayload)
       }
 
@@ -609,43 +606,36 @@ callRoutes.get(
     const { callId, runId } = c.req.valid("param")
 
     try {
-      const run = await db.query.callExtractionRunsTable.findFirst({
-        where: { id: runId, callId },
-        columns: { results: true },
+      const call = await db.query.callsTable.findFirst({
+        where: { id: callId },
+        columns: { transcript: true },
         with: {
-          call: { columns: { organizationId: true, transcript: true } },
+          extractionResults: {
+            where: { runId, status: "pending" },
+            columns: { id: true, model: true, schema: true },
+            with: { callExtraction: { columns: { description: true } } },
+          },
         },
       })
 
-      if (!run?.call.transcript) {
+      if (!call?.transcript) {
         return c.json({ error: t(locale, "calls.not_found") }, 404)
       }
 
-      const descriptions = await db.query.callExtractionsTable.findMany({
-        where: {
-          organizationId: run.call.organizationId,
-          id: { in: run.results.map((result) => result.id) },
-        },
-        columns: { id: true, description: true },
-      })
-
       return c.json({
-        transcript: run.call.transcript,
-        extractions: run.results.flatMap((result) => {
-          const description = descriptions.find(
-            (item) => item.id === result.id
-          )?.description
-          return description === undefined
-            ? []
-            : [
+        transcript: call.transcript,
+        extractions: call.extractionResults.flatMap((result) =>
+          result.callExtraction
+            ? [
                 {
                   id: result.id,
-                  description,
+                  description: result.callExtraction.description,
                   model: result.model,
                   schema: result.schema,
                 },
               ]
-        }),
+            : []
+        ),
       } satisfies CallExtractionRunJobResponse)
     } catch (error) {
       logger.error({ err: error }, "Failed to load call extraction run")
@@ -666,80 +656,82 @@ callRoutes.patch(
 
     try {
       const charge = await db.transaction(async (tx) => {
-        const [run] = await tx
+        const [call] = await tx
           .select({
-            results: callExtractionRunsTable.results,
-            completedAt: callExtractionRunsTable.completedAt,
-            callId: callsTable.id,
             organizationId: callsTable.organizationId,
             durationMs: callsTable.durationMs,
             extractionCost: callsTable.extractionCost,
             totalCost: callsTable.totalCost,
           })
-          .from(callExtractionRunsTable)
-          .innerJoin(
-            callsTable,
-            eq(callExtractionRunsTable.callId, callsTable.id)
-          )
-          .where(
-            and(
-              eq(callExtractionRunsTable.id, runId),
-              eq(callExtractionRunsTable.callId, callId)
-            )
-          )
+          .from(callsTable)
+          .where(eq(callsTable.id, callId))
           .for("update")
 
-        if (!run) {
+        if (!call) {
           return null
         }
 
-        if (run.completedAt) {
-          return { organizationId: run.organizationId, cost: 0 }
+        const results = await tx
+          .select({
+            id: callExtractionResultsTable.id,
+            model: callExtractionResultsTable.model,
+          })
+          .from(callExtractionResultsTable)
+          .where(
+            and(
+              eq(callExtractionResultsTable.runId, runId),
+              eq(callExtractionResultsTable.callId, callId),
+              eq(callExtractionResultsTable.status, "pending")
+            )
+          )
+
+        if (results.length === 0) {
+          return { organizationId: call.organizationId, cost: 0 }
         }
-
-        const results = run.results.map((result) => {
-          const outcome = outcomes.find((item) => item.id === result.id)
-          if (outcome?.status !== "completed") {
-            return { ...result, status: "failed" as const }
-          }
-
-          return {
-            ...result,
-            status: "completed" as const,
-            value: outcome.value,
-            cost: env.IS_CLOUD
-              ? computeCallExtractionCost({
-                  durationMs: run.durationMs ?? 0,
-                  model: result.model,
-                }).toFixed(6)
-              : null,
-          }
-        })
 
         await tx
-          .update(callExtractionRunsTable)
-          .set({ results, completedAt: new Date() })
-          .where(eq(callExtractionRunsTable.id, runId))
-
-        if (!env.IS_CLOUD) {
-          return { organizationId: run.organizationId, cost: 0 }
-        }
+          .update(callExtractionResultsTable)
+          .set({ latest: false })
+          .where(eq(callExtractionResultsTable.callId, callId))
 
         let cost = 0
         for (const result of results) {
-          cost += Number(result.cost)
+          const outcome = outcomes.find((item) => item.id === result.id)
+          const completed = outcome?.status === "completed"
+          const resultCost =
+            completed && env.IS_CLOUD
+              ? computeCallExtractionCost({
+                  durationMs: call.durationMs ?? 0,
+                  model: result.model,
+                })
+              : null
+          cost += resultCost ?? 0
+
+          await tx
+            .update(callExtractionResultsTable)
+            .set({
+              status: completed ? "completed" : "failed",
+              value: completed ? outcome.value : null,
+              cost: resultCost?.toFixed(6) ?? null,
+              latest: completed,
+            })
+            .where(eq(callExtractionResultsTable.id, result.id))
+        }
+
+        if (!env.IS_CLOUD) {
+          return { organizationId: call.organizationId, cost: 0 }
         }
 
         await tx
           .update(callsTable)
           .set({
-            extractionCost: (Number(run.extractionCost) + cost).toFixed(6),
-            totalCost: (Number(run.totalCost) + cost).toFixed(6),
+            extractionCost: (Number(call.extractionCost) + cost).toFixed(6),
+            totalCost: (Number(call.totalCost) + cost).toFixed(6),
             updatedAt: new Date(),
           })
-          .where(eq(callsTable.id, run.callId))
+          .where(eq(callsTable.id, callId))
 
-        return { organizationId: run.organizationId, cost }
+        return { organizationId: call.organizationId, cost }
       })
 
       if (!charge) {
@@ -786,6 +778,7 @@ callRoutes.post(
         where: { agents: { agentId: call.agentId } },
         orderBy: { createdAt: "asc" },
       })
+
       if (extractions.length === 0) {
         return c.json(
           { error: t(locale, "calls.extraction_none_attached") },
@@ -793,30 +786,26 @@ callRoutes.post(
         )
       }
 
-      const [run] = await db
-        .insert(callExtractionRunsTable)
-        .values({
+      const runId = crypto.randomUUID()
+      await db.insert(callExtractionResultsTable).values(
+        extractions.map((extraction) => ({
           id: crypto.randomUUID(),
+          runId,
           callId: call.id,
-          results: extractions.map((extraction) => ({
-            id: extraction.id,
-            name: extraction.name,
-            model: extraction.model,
-            schema: extraction.schema,
-            status: "pending",
-            value: null,
-            cost: null,
-          })),
-        })
-        .returning({ id: callExtractionRunsTable.id })
-
+          callExtractionId: extraction.id,
+          name: extraction.name,
+          model: extraction.model,
+          schema: extraction.schema,
+          status: "pending" as const,
+        }))
+      )
       await callExtractionQueue.add("extract", {
         callId: call.id,
-        runId: run.id,
+        runId,
       } satisfies ExtractCallPayload)
 
       return c.json(
-        { id: run.id } satisfies CreateCallExtractionRunResponse,
+        { id: runId } satisfies CreateCallExtractionRunResponse,
         201
       )
     } catch (error) {
@@ -883,9 +872,9 @@ callRoutes.get("/export/:organizationId", requireAuthToken, async (c) => {
             number: true,
           },
         },
-        extractionRuns: {
-          columns: { callId: false },
-          orderBy: { createdAt: "desc" },
+        extractionResults: {
+          columns: { callId: false, latest: false },
+          orderBy: { createdAt: "desc", name: "asc" },
         },
       },
       orderBy: {
@@ -960,7 +949,7 @@ callRoutes.post("/:callId/join", requireOrganization, async (c) => {
     }
 
     const token = await createAccessToken({
-      identity: `monitor-${crypto.randomUUID()}`,
+      identity: `${MONITOR_IDENTITY_PREFIX}${crypto.randomUUID()}`,
       name: "Monitor",
       grant: {
         room: call.livekitRoomName,
@@ -1034,9 +1023,9 @@ callRoutes.get("/:callId", requireOrganization, async (c) => {
             number: true,
           },
         },
-        extractionRuns: {
-          columns: { callId: false },
-          orderBy: { createdAt: "desc" },
+        extractionResults: {
+          columns: { callId: false, latest: false },
+          orderBy: { createdAt: "desc", name: "asc" },
         },
       },
     })

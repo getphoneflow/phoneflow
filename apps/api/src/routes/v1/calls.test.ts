@@ -13,7 +13,7 @@ import {
   createOrganization,
   type TestOrganization,
 } from "@/tests/factories/auth"
-import { createCall, createExtractionRun } from "@/tests/factories/calls"
+import { createCall, createExtractionResult } from "@/tests/factories/calls"
 import { setCreditBalance } from "@/tests/factories/credits"
 import { createPhoneNumber } from "@/tests/factories/phone-numbers"
 
@@ -58,6 +58,7 @@ describe("public API calls", () => {
           channel: "web_call",
           direction: "inbound",
           status: "completed",
+          endReason: null,
           fromNumber: null,
           toNumber: null,
           startedAt: "2026-01-01T10:00:00.000Z",
@@ -106,40 +107,32 @@ describe("public API calls", () => {
     const res = await client.get(`/v1/calls/${call.id}`)
     expect(res.status).toBe(200)
     expect(res.body).toEqual(
-      expect.objectContaining({ id: call.id, transcript, extractionRuns: [] })
+      expect.objectContaining({
+        id: call.id,
+        transcript,
+        extractionResults: [],
+      })
     )
     expect(res.body).not.toHaveProperty("agent")
   })
 
-  it("returns every extraction run of the call, latest first", async () => {
+  it("returns every extraction result of the call, latest run first", async () => {
     const agent = await createAgent(org.id)
     const call = await createCall(org.id, agent.id)
-    const result = {
-      id: crypto.randomUUID(),
-      name: "Booked",
-      model: "openai/gpt-5.4-mini",
-      schema: { type: "boolean" as const },
-      status: "completed" as const,
-      cost: "0.003000",
-    }
-    const first = await createExtractionRun(call.id, {
-      results: [{ ...result, value: false }],
+    const first = await createExtractionResult(call.id, {
+      status: "completed",
+      value: false,
       createdAt: new Date(Date.now() - 60_000),
     })
-    const second = await createExtractionRun(call.id, {
-      results: [{ ...result, value: true }],
+    const second = await createExtractionResult(call.id, {
+      status: "completed",
+      value: true,
     })
 
     const res = await client.get(`/v1/calls/${call.id}`)
-    expect(res.body.extractionRuns).toEqual([
-      expect.objectContaining({
-        id: second.id,
-        results: [{ ...result, value: true }],
-      }),
-      expect.objectContaining({
-        id: first.id,
-        results: [{ ...result, value: false }],
-      }),
+    expect(res.body.extractionResults).toMatchObject([
+      { id: second.id, runId: second.runId, value: true },
+      { id: first.id, runId: first.runId, value: false },
     ])
   })
 

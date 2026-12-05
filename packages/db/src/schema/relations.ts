@@ -1,6 +1,7 @@
 import { defineRelations } from "drizzle-orm"
 
 import { agentsTable, agentVersionsTable } from "@workspace/db/schema/agents"
+import { analyticsDashboardsTable } from "@workspace/db/schema/analytics"
 import {
   account,
   invitation,
@@ -16,7 +17,7 @@ import {
 } from "@workspace/db/schema/batch-calls"
 import {
   callExtractionAgentsTable,
-  callExtractionRunsTable,
+  callExtractionResultsTable,
   callExtractionsTable,
 } from "@workspace/db/schema/call-extractions"
 import { callsTable } from "@workspace/db/schema/calls"
@@ -29,11 +30,12 @@ export const relations = defineRelations(
   {
     agentsTable,
     agentVersionsTable,
+    analyticsDashboardsTable,
     batchCallsTable,
     batchCallRecipientsTable,
     callExtractionsTable,
     callExtractionAgentsTable,
-    callExtractionRunsTable,
+    callExtractionResultsTable,
     callsTable,
     contactsTable,
     knowledgeBaseDocumentsTable,
@@ -140,17 +142,16 @@ export const relations = defineRelations(
         to: r.agentsTable.id,
       }),
     },
-    callExtractionRunsTable: {
-      call: r.one.callsTable({
-        from: r.callExtractionRunsTable.callId,
-        to: r.callsTable.id,
-        optional: false,
+    callExtractionResultsTable: {
+      callExtraction: r.one.callExtractionsTable({
+        from: r.callExtractionResultsTable.callExtractionId,
+        to: r.callExtractionsTable.id,
       }),
     },
     callsTable: {
-      extractionRuns: r.many.callExtractionRunsTable({
+      extractionResults: r.many.callExtractionResultsTable({
         from: r.callsTable.id,
-        to: r.callExtractionRunsTable.callId,
+        to: r.callExtractionResultsTable.callId,
       }),
       organization: r.one.organization({
         from: r.callsTable.organizationId,

@@ -33,7 +33,9 @@ function CallDetailBody({ callId }: { callId: string }) {
     queryKey: ["calls", callId],
     queryFn: () => api.get<CallDetailResponse>(`/calls/${callId}`),
     refetchInterval: (query) =>
-      query.state.data?.extractionRuns.some((run) => run.completedAt === null)
+      query.state.data?.extractionResults.some(
+        (result) => result.status === "pending"
+      )
         ? 2000
         : false,
   })
@@ -152,25 +154,42 @@ function CallDetailBody({ callId }: { callId: string }) {
           value="data"
           className="flex min-h-0 flex-col overflow-y-auto"
         >
-          {variables.length === 0 ? (
-            <div className="flex flex-1 items-center justify-center">
-              <p className="text-sm text-muted-foreground">
-                {t("components.calls.call_detail_sheet.no_variables")}
-              </p>
+          <div className="flex flex-col gap-6 p-4">
+            <div>
+              <div className="mb-4 font-medium">
+                {t("components.calls.call_detail_sheet.call")}
+              </div>
+              <div className="flex justify-between gap-4 pb-2">
+                <span className="text-sm text-muted-foreground">
+                  {t("components.calls.call_detail_sheet.end_reason")}
+                </span>
+                <span className="text-right text-sm">
+                  {call.endReason
+                    ? t(`components.calls.end_reasons.${call.endReason}`)
+                    : "–"}
+                </span>
+              </div>
             </div>
-          ) : (
-            <div className="p-4">
+            <div>
               <div className="mb-4 font-medium">
                 {t("components.calls.call_detail_sheet.dynamic_variables")}
               </div>
-              {variables.map(([key, value]) => (
-                <div key={key} className="flex justify-between gap-4 pb-2">
-                  <span className="text-sm text-muted-foreground">{key}</span>
-                  <span className="text-right text-sm break-all">{value}</span>
-                </div>
-              ))}
+              {variables.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {t("components.calls.call_detail_sheet.no_variables")}
+                </p>
+              ) : (
+                variables.map(([key, value]) => (
+                  <div key={key} className="flex justify-between gap-4 pb-2">
+                    <span className="text-sm text-muted-foreground">{key}</span>
+                    <span className="text-right text-sm break-all">
+                      {value}
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
-          )}
+          </div>
         </TabsContent>
         <TabsContent
           value="extraction"

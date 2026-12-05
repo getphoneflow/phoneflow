@@ -9,6 +9,7 @@ import { z } from "zod"
 
 import { db } from "@workspace/db/client"
 import { callsTable } from "@workspace/db/schema/calls"
+import { callEndReasonSchema } from "@workspace/shared/api/calls/schemas"
 import { requireApiKey } from "@/lib/auth/api-key"
 import { organizationHasCredits } from "@/lib/credits"
 import { decrypt } from "@/lib/encryption"
@@ -62,6 +63,10 @@ const callFields = {
   channel: channelSchema,
   direction: directionSchema,
   status: statusSchema,
+  endReason: callEndReasonSchema.nullable().meta({
+    description: "Why the call ended. Null while in progress.",
+    example: "user_hangup",
+  }),
   fromNumber: z.string().nullable().meta({
     description: "Caller number in E.164. Null for web calls.",
     example: "+14155550123",
@@ -163,7 +168,7 @@ callRoutes.get(
     operationId: "listCalls",
     summary: "List calls",
     description:
-      "Returns all calls in the organization matching the filters sorted by start time, without transcripts and extraction runs.",
+      "Returns all calls in the organization matching the filters sorted by start time, without transcripts and extraction results.",
     tags: ["Calls"],
     responses: {
       200: {
@@ -428,7 +433,7 @@ callRoutes.get(
   describeRoute({
     operationId: "getCall",
     summary: "Get a call",
-    description: "Returns the call with its transcript and extraction runs.",
+    description: "Returns the call with its transcript and extraction results.",
     tags: ["Calls"],
     responses: {
       200: {
@@ -485,50 +490,47 @@ callRoutes.get(
                       description:
                         "Messages, tool calls and flow transitions in order. Null until the call ends.",
                     }),
-                  extractionRuns: z
+                  extractionResults: z
                     .array(
                       z.object({
                         id: z.uuid(),
-                        results: z.array(
-                          z.object({
-                            id: z
-                              .uuid()
-                              .meta({ description: "Call extraction ID" }),
-                            name: z.string().meta({ example: "Booked" }),
-                            model: z
-                              .string()
-                              .meta({ example: "openai/gpt-5.4-mini" }),
-                            schema: z.record(z.string(), z.unknown()).meta({
-                              description: "Type of the extracted value",
-                              example: { type: "boolean" },
-                            }),
-                            status: z.enum(["pending", "completed", "failed"]),
-                            value: z
-                              .union([z.boolean(), z.string(), z.number()])
-                              .nullable()
-                              .meta({
-                                description: "Null until completed",
-                                example: true,
-                              }),
-                            cost: z.string().nullable().meta({
-                              description:
-                                "Cost in USD of this extraction, as a decimal string. Null until completed.",
-                              example: "0.006000",
-                            }),
-                          })
-                        ),
+                        runId: z.uuid().meta({
+                          description:
+                            "Shared by the results of the same run. A rerun adds a new run.",
+                        }),
+                        callExtractionId: z.uuid().nullable().meta({
+                          description:
+                            "Call extraction ID. Null if the extraction was deleted.",
+                        }),
+                        name: z.string().meta({ example: "Booked" }),
+                        model: z
+                          .string()
+                          .meta({ example: "openai/gpt-5.4-mini" }),
+                        schema: z.record(z.string(), z.unknown()).meta({
+                          description: "Type of the extracted value",
+                          example: { type: "boolean" },
+                        }),
+                        status: z.enum(["pending", "completed", "failed"]),
+                        value: z
+                          .union([z.boolean(), z.string(), z.number()])
+                          .nullable()
+                          .meta({
+                            description: "Null until completed",
+                            example: true,
+                          }),
+                        cost: z.string().nullable().meta({
+                          description:
+                            "Cost in USD of this extraction, as a decimal string. Null until completed.",
+                          example: "0.006000",
+                        }),
                         createdAt: z.iso.datetime().meta({
                           description: "When the run started",
-                        }),
-                        completedAt: z.iso.datetime().nullable().meta({
-                          description:
-                            "When the run finished. Null while running.",
                         }),
                       })
                     )
                     .meta({
                       description:
-                        "Runs of the agent's call extractions over the transcript, latest first. A rerun adds a new run.",
+                        "Results of the agent's call extractions over the transcript, latest run first.",
                     }),
                 })
                 .meta({ id: "CallDetail" })
@@ -553,9 +555,9 @@ callRoutes.get(
         recordingStartedAt: false,
       },
       with: {
-        extractionRuns: {
-          columns: { callId: false },
-          orderBy: { createdAt: "desc" },
+        extractionResults: {
+          columns: { callId: false, latest: false },
+          orderBy: { createdAt: "desc", name: "asc" },
         },
       },
     })

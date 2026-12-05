@@ -220,6 +220,28 @@
           "required": "La contraseña SIP es obligatoria"
         }
       }
+    },
+    "analytics": {
+      "name": {
+        "required": "El nombre es obligatorio",
+        "max": "El nombre debe tener como máximo 255 caracteres"
+      },
+      "title": {
+        "required": "El título es obligatorio",
+        "max": "El título debe tener como máximo 255 caracteres"
+      },
+      "aggregation": {
+        "invalid": "Esta agregación no está disponible para la métrica seleccionada"
+      },
+      "extraction": {
+        "required": "Selecciona una extracción de llamada"
+      },
+      "time_zone": {
+        "invalid": "Zona horaria no válida"
+      },
+      "range": {
+        "invalid": "La fecha de fin debe ser posterior a la de inicio"
+      }
     }
   }
 }

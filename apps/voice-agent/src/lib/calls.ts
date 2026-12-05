@@ -1,3 +1,5 @@
+import { getJobContext } from "@livekit/agents"
+
 import type {
   CallDispatchMetadata,
   CallVariableValues,
@@ -11,7 +13,6 @@ import type {
   UnansweredCallResponse,
 } from "@workspace/shared/api/calls/types"
 import { api } from "@/lib/api"
-import { endCall } from "@/lib/end-call"
 import { parseJsonObject } from "@/lib/json"
 
 export function parseDispatchMetadata(metadata: string | undefined) {
@@ -89,7 +90,7 @@ export async function startCall(
       }
     )
   } catch (error) {
-    await endCall()
+    await getJobContext().deleteRoom()
     throw error
   }
 }
@@ -128,12 +129,15 @@ export async function recordUnansweredCall(
   )
 }
 
-export function completeCall(
-  callId: string,
-  status: CompleteCallRequest["status"],
-  transcript: CompleteCallRequest["transcript"],
-  variables: CompleteCallRequest["variables"]
-) {
+export function completeCall({
+  callId,
+  endReason,
+  transcript,
+  variables,
+}: Pick<
+  CompleteCallRequest,
+  "callId" | "endReason" | "transcript" | "variables"
+>) {
   const endedAt = new Date().toISOString()
 
   return api.post<CompleteCallResponse, CompleteCallRequest>(
@@ -142,7 +146,8 @@ export function completeCall(
       body: {
         callId,
         endedAt,
-        status,
+        status: "completed",
+        endReason,
         transcript,
         variables,
       },

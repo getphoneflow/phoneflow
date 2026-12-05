@@ -305,6 +305,10 @@
       "title": "Page not found",
       "description": "The page you're looking for doesn't exist or was moved",
       "return_home": "Return Home"
+    },
+    "analytics": {
+      "page_title": "Analytics - Phoneflow",
+      "breadcrumb": "Analytics"
     }
   },
   "components": {
@@ -1347,7 +1351,9 @@
         },
         "no_transcript": "No transcript available",
         "no_variables": "No variables",
-        "dynamic_variables": "Dynamic variables"
+        "dynamic_variables": "Dynamic variables",
+        "call": "Call",
+        "end_reason": "End reason"
       },
       "call_recording_player": {
         "play": "Play",
@@ -1394,7 +1400,8 @@
           "agent": "Agent",
           "version": "Version",
           "variables": "Variables",
-          "status": "Status"
+          "status": "Status",
+          "end_reason": "End reason"
         },
         "channel": {
           "phone": "Phone",
@@ -1460,6 +1467,15 @@
           "in_progress": "In progress",
           "no_answer": "No answer"
         }
+      },
+      "end_reasons": {
+        "user_hangup": "Caller hung up",
+        "agent_hangup": "Agent hung up",
+        "transferred": "Transferred",
+        "silence_timeout": "Silence timeout",
+        "max_duration": "Max duration reached",
+        "error": "Error",
+        "no_answer": "No answer"
       }
     },
     "contacts": {
@@ -2127,7 +2143,8 @@
           "batch_calls": "Batch calls",
           "calls": "Calls",
           "contacts": "Contacts",
-          "settings": "Settings"
+          "settings": "Settings",
+          "analytics": "Analytics"
         }
       },
       "sidebar_credits": {
@@ -2207,6 +2224,129 @@
       "deleted_agent": "Deleted agent",
       "deleted_phone_number": "Deleted phone number",
       "agent_version_draft": "Latest (draft)"
+    },
+    "analytics": {
+      "metrics": {
+        "calls": "Call count",
+        "duration": "Call duration",
+        "cost": "Cost",
+        "answer_rate": "Answer rate",
+        "transfer_rate": "Transfer rate",
+        "extraction": "Call extraction"
+      },
+      "aggregations": {
+        "count": "Count",
+        "sum": "Sum",
+        "avg": "Average",
+        "min": "Minimum",
+        "max": "Maximum",
+        "p50": "Median (p50)",
+        "p90": "90th percentile (p90)",
+        "rate": "Rate (%)"
+      },
+      "dimensions": {
+        "agent": "Agent",
+        "direction": "Direction",
+        "channel": "Channel",
+        "status": "Status",
+        "end_reason": "End reason"
+      },
+      "values": {
+        "direction": {
+          "inbound": "Inbound",
+          "outbound": "Outbound"
+        },
+        "channel": {
+          "phone_call": "Phone call",
+          "web_call": "Web call"
+        },
+        "status": {
+          "in_progress": "In progress",
+          "completed": "Completed",
+          "no_answer": "No answer"
+        },
+        "end_reason": {
+          "user_hangup": "Caller hung up",
+          "agent_hangup": "Agent hung up",
+          "transferred": "Transferred",
+          "silence_timeout": "Silence timeout",
+          "max_duration": "Max duration reached",
+          "error": "Error",
+          "no_answer": "No answer"
+        }
+      },
+      "boolean": {
+        "true": "Yes",
+        "false": "No"
+      },
+      "charts": {
+        "number": "Number",
+        "line": "Line",
+        "column": "Column",
+        "bar": "Bar",
+        "donut": "Donut"
+      },
+      "deleted_agent": "Deleted agent",
+      "no_data": "No data for this period",
+      "editor": {
+        "create_title": "Add chart",
+        "edit_title": "Edit chart",
+        "title": "Title",
+        "chart": "Chart type",
+        "metric": "Metric",
+        "aggregation": "Aggregation",
+        "breakdown": "Breakdown",
+        "no_breakdown": "No breakdown",
+        "filters": "Filters",
+        "add_filter": "Add filter",
+        "remove_filter": "Remove filter",
+        "values": "Values",
+        "filter_values": "Select values",
+        "filter_values_required": "Select at least one value",
+        "call_extractions": "Call extractions"
+      },
+      "widget": {
+        "add": "Add chart",
+        "actions": "Actions for {{title}}"
+      },
+      "dashboards": {
+        "empty": {
+          "title": "No dashboards yet",
+          "description": "Create a dashboard and add charts to track your calls"
+        },
+        "no_widgets": {
+          "title": "This dashboard is empty",
+          "description": "Add a chart to start tracking your calls"
+        }
+      },
+      "create_dashboard_dialog": {
+        "trigger": "New dashboard",
+        "title": "New dashboard",
+        "name": "Name"
+      },
+      "rename_dashboard_dialog": {
+        "title": "Rename dashboard",
+        "name": "Name"
+      },
+      "delete_dashboard_dialog": {
+        "title": "Delete dashboard?",
+        "description": "\"{{name}}\" and all its charts will be permanently deleted"
+      },
+      "dashboard_actions": {
+        "open": "Dashboard actions"
+      },
+      "toolbar": {
+        "range": "Date range",
+        "granularity": "Granularity",
+        "agents": "Agents",
+        "all_agents": "All agents"
+      },
+      "granularities": {
+        "hour": "Hour",
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
+      }
     }
   }
 }

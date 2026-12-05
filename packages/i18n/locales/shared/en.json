@@ -220,6 +220,28 @@
           "required": "SIP password is required"
         }
       }
+    },
+    "analytics": {
+      "name": {
+        "required": "Name is required",
+        "max": "Name must be at most 255 characters"
+      },
+      "title": {
+        "required": "Title is required",
+        "max": "Title must be at most 255 characters"
+      },
+      "aggregation": {
+        "invalid": "This aggregation is not available for the selected metric"
+      },
+      "extraction": {
+        "required": "Select a call extraction"
+      },
+      "time_zone": {
+        "invalid": "Invalid time zone"
+      },
+      "range": {
+        "invalid": "The end date must be after the start date"
+      }
     }
   }
 }

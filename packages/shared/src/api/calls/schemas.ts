@@ -81,11 +81,22 @@ export const callTranscriptItemSchema = z.discriminatedUnion("type", [
 
 export const callTranscriptSchema = z.array(callTranscriptItemSchema)
 
+export const callEndReasonSchema = z.enum([
+  "user_hangup",
+  "agent_hangup",
+  "transferred",
+  "silence_timeout",
+  "max_duration",
+  "error",
+  "no_answer",
+])
+
 export const completeCallRequestSchema = z
   .object({
     callId: z.uuid(),
     endedAt: z.iso.datetime(),
     status: z.enum(["completed"]),
+    endReason: callEndReasonSchema.exclude(["no_answer"]),
     transcript: callTranscriptSchema,
     variables: z.record(z.string(), z.string()).optional(),
   })

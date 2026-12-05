@@ -49,6 +49,12 @@ const protectedEndpoints: Endpoint[] = [
   { method: "post", path: "/api/api-keys" },
   { method: "patch", path: `/api/api-keys/${someId}` },
   { method: "delete", path: `/api/api-keys/${someId}` },
+  { method: "get", path: "/api/analytics/dashboards" },
+  { method: "post", path: "/api/analytics/dashboards" },
+  { method: "put", path: "/api/analytics/dashboards/order" },
+  { method: "patch", path: `/api/analytics/dashboards/${someId}` },
+  { method: "delete", path: `/api/analytics/dashboards/${someId}` },
+  { method: "post", path: "/api/analytics/query" },
 ]
 
 // Reads every member of the organization can do

@@ -1,8 +1,9 @@
 import type { z } from "zod"
 
 import type { AgentConfig } from "@workspace/shared/api/agent-config/types"
-import type { CallExtractionRunResponse } from "@workspace/shared/api/call-extractions/types"
+import type { CallExtractionResultResponse } from "@workspace/shared/api/call-extractions/types"
 import type {
+  callEndReasonSchema,
   callListQuerySchema,
   callListSortBySchema,
   callNumericFilterOperatorSchema,
@@ -21,6 +22,8 @@ export type CallChannel = "web_call" | "phone_call"
 export type CallDirection = "inbound" | "outbound"
 
 export type CallStatus = "in_progress" | "completed" | "no_answer"
+
+export type CallEndReason = z.infer<typeof callEndReasonSchema>
 
 export type CallVariableValues = Record<string, string>
 
@@ -89,6 +92,7 @@ export type CallListItem = {
   channel: CallChannel
   direction: CallDirection
   status: CallStatus
+  endReason: CallEndReason | null
   fromNumber: string | null
   toNumber: string | null
   sttModel: string
@@ -128,6 +132,7 @@ export type CallDetailResponse = {
   channel: CallChannel
   direction: CallDirection
   status: CallStatus
+  endReason: CallEndReason | null
   fromNumber: string | null
   toNumber: string | null
   sttModel: string
@@ -147,7 +152,7 @@ export type CallDetailResponse = {
   totalCost: string | null
   transcript: CallTranscript | null
   variables: CallVariableValues | null
-  extractionRuns: CallExtractionRunResponse[]
+  extractionResults: CallExtractionResultResponse[]
   createdAt: Date
   updatedAt: Date
   agent: { name: string } | null

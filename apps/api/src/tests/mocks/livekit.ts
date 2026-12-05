@@ -5,7 +5,8 @@ import type * as livekit from "@/lib/livekit"
 // Token signing and key naming are local, so they stay real
 const actual = await vi.importActual<typeof livekit>("@/lib/livekit")
 
-export const { createAccessToken, getRecordingKey } = actual
+export const { createAccessToken, getRecordingKey, MONITOR_IDENTITY_PREFIX } =
+  actual
 
 export const removeCallParticipants = vi.fn<
   typeof livekit.removeCallParticipants

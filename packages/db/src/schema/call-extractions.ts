@@ -1,6 +1,9 @@
+import { sql } from "drizzle-orm"
 import {
+  boolean,
   index,
   json,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -13,8 +16,9 @@ import { agentsTable } from "@workspace/db/schema/agents"
 import { organization } from "@workspace/db/schema/auth"
 import { callsTable } from "@workspace/db/schema/calls"
 import type {
-  CallExtractionRunResult,
+  CallExtractionResultStatus,
   CallExtractionSchema,
+  CallExtractionValue,
 } from "@workspace/shared/api/call-extractions/types"
 
 export const callExtractionsTable = pgTable(
@@ -59,26 +63,36 @@ export const callExtractionAgentsTable = pgTable(
   ]
 )
 
-export const callExtractionRunsTable = pgTable(
-  "call_extraction_runs",
+export const callExtractionResultsTable = pgTable(
+  "call_extraction_results",
   {
     id: uuid().primaryKey(),
+    runId: uuid("run_id").notNull(),
     callId: uuid("call_id")
       .notNull()
       .references(() => callsTable.id, { onDelete: "cascade" }),
-    results: json().$type<CallExtractionRunResult[]>().notNull(),
+    callExtractionId: uuid("call_extraction_id").references(
+      () => callExtractionsTable.id,
+      { onDelete: "set null" }
+    ),
+    name: varchar({ length: 255 }).notNull(),
+    model: text().notNull(),
+    schema: json().$type<CallExtractionSchema>().notNull(),
+    status: text().notNull().$type<CallExtractionResultStatus>(),
+    value: json().$type<CallExtractionValue>(),
+    cost: numeric({ precision: 12, scale: 6 }),
+    latest: boolean().default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .defaultNow()
       .notNull(),
-    completedAt: timestamp("completed_at", {
-      withTimezone: true,
-      mode: "date",
-    }),
   },
   (table) => [
-    index("call_extraction_runs_call_id_created_at_idx").on(
+    index("call_extraction_results_call_id_created_at_idx").on(
       table.callId,
       table.createdAt
     ),
+    index("call_extraction_results_latest_idx")
+      .on(table.callId, table.callExtractionId)
+      .where(sql`${table.latest}`),
   ]
 )

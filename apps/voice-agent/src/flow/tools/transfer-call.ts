@@ -1,21 +1,17 @@
 import { getJobContext, tool } from "@livekit/agents"
 import { SIPOutboundConfig } from "@livekit/protocol"
-import { RoomServiceClient, SipClient } from "livekit-server-sdk"
+import { SipClient } from "livekit-server-sdk"
 import { z } from "zod"
 
 import type { TransferCallTool } from "@workspace/shared/api/agent-config/types"
 import type { CallSipConnection } from "@workspace/shared/api/calls/types"
 import type { Variables } from "@/flow/variables"
-import { completeCall } from "@/lib/calls"
 import { env } from "@/lib/env"
-import type { Transcript } from "@/lib/transcript"
 
 export function createTransferCallTool(
   config: TransferCallTool,
   variables: Variables,
-  sip: CallSipConnection,
-  callId: string,
-  transcript: Transcript
+  sip: CallSipConnection
 ) {
   const destinations = config.destinations
     .map(
@@ -39,8 +35,7 @@ ${destinations}`,
         .describe("The phone number to transfer to"),
     }),
     execute: async ({ transfer_number }, { ctx }) => {
-      const job = getJobContext()
-      const roomName = job.room.name!
+      const roomName = getJobContext().room.name!
 
       await ctx.waitForPlayout()
 
@@ -68,24 +63,7 @@ ${destinations}`,
         })
       )
 
-      await completeCall(
-        callId,
-        "completed",
-        transcript.build(ctx.session.history),
-        variables.snapshot()
-      )
-
-      const roomService = new RoomServiceClient(
-        env.LIVEKIT_URL,
-        env.LIVEKIT_API_KEY,
-        env.LIVEKIT_API_SECRET
-      )
-
-      const agentIdentity = job.agent?.identity
-      if (!agentIdentity) {
-        throw new Error("Agent identity is required to complete call transfer")
-      }
-      await roomService.removeParticipant(roomName, agentIdentity)
+      ctx.session.shutdown({ reason: "transferred" })
     },
   })
 }

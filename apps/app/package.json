@@ -14,6 +14,7 @@
   "dependencies": {
     "@better-auth/sso": "catalog:",
     "@better-auth/stripe": "catalog:",
+    "@dnd-kit/react": "0.5.3",
     "@hookform/resolvers": "7.0.8",
     "@livekit/components-react": "catalog:",
     "@marsidev/react-turnstile": "^1.6.3",
@@ -36,6 +37,7 @@
     "react": "catalog:",
     "react-diff-viewer-continued": "^4.4.0",
     "react-dom": "catalog:",
+    "react-grid-layout": "2.3.0",
     "react-hook-form": "^7.92.0",
     "react-i18next": "catalog:",
     "react-qr-code": "^2.2.0",

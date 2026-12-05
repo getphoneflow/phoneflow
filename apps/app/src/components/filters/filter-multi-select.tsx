@@ -1,3 +1,5 @@
+import { SearchIcon } from "lucide-react"
+
 import {
   Combobox,
   ComboboxChip,
@@ -12,6 +14,7 @@ import {
   useComboboxAnchor,
 } from "@workspace/ui/components/combobox"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
+import { InputGroupAddon } from "@workspace/ui/components/input-group"
 import { useTranslation } from "@/lib/i18n"
 
 export type MultiSelectOption = {
@@ -76,7 +79,11 @@ export function FilterMultiSelect({
             placeholder={t(
               "components.filters.filter_multi_select.search_placeholder"
             )}
-          />
+          >
+            <InputGroupAddon>
+              <SearchIcon />
+            </InputGroupAddon>
+          </ComboboxInput>
           <ComboboxEmpty>
             {emptyText ?? t("components.filters.filter_multi_select.empty")}
           </ComboboxEmpty>

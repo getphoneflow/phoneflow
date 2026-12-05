@@ -10,6 +10,7 @@ import {
 } from "@livekit/agents"
 import * as silero from "@livekit/agents-plugin-silero"
 
+import { completeCallRequestSchema } from "@workspace/shared/api/calls/schemas"
 import { BACKGROUND_AUDIO } from "@workspace/shared/constants/background-audio"
 import { FlowAgent } from "@/flow/agent"
 import { buildFlowGraph } from "@/flow/builder"
@@ -20,7 +21,6 @@ import {
   recordUnansweredCall,
   startCall,
 } from "@/lib/calls"
-import { endCall } from "@/lib/end-call"
 import { env } from "@/lib/env"
 import { setupTracing } from "@/lib/tracing"
 import { Transcript } from "@/lib/transcript"
@@ -109,17 +109,26 @@ export default defineAgent({
       },
     })
 
-    setTimeout(endCall, config.call.maxDurationSec * 1000)
+    setTimeout(
+      () => session.shutdown({ reason: "max_duration" }),
+      config.call.maxDurationSec * 1000
+    )
 
     let idleCount = 0
-    let silenceTimer = setTimeout(endCall, config.call.endOnSilenceSec * 1000)
+    let silenceTimer = setTimeout(
+      () => session.shutdown({ reason: "silence_timeout" }),
+      config.call.endOnSilenceSec * 1000
+    )
     const transcript = new Transcript(ctx.room)
 
     session.on(voice.AgentSessionEventTypes.UserStateChanged, async (event) => {
       if (event.newState === "speaking") {
         idleCount = 0
         clearTimeout(silenceTimer)
-        silenceTimer = setTimeout(endCall, config.call.endOnSilenceSec * 1000)
+        silenceTimer = setTimeout(
+          () => session.shutdown({ reason: "silence_timeout" }),
+          config.call.endOnSilenceSec * 1000
+        )
         return
       }
 
@@ -137,12 +146,27 @@ export default defineAgent({
 
     ctx.room.on("participantDisconnected", (remoteParticipant) => {
       if (remoteParticipant.identity === participant.identity) {
-        completeCall(
-          callId,
-          "completed",
-          transcript.build(session.history),
-          variables.snapshot()
-        )
+        session.shutdown({ reason: "user_hangup", drain: false })
+      }
+    })
+
+    session.on(voice.AgentSessionEventTypes.Close, async (event) => {
+      const reason = completeCallRequestSchema.shape.endReason.safeParse(
+        event.reason
+      )
+      const endReason = reason.success ? reason.data : "error"
+
+      await completeCall({
+        callId,
+        endReason,
+        transcript: transcript.build(session.history),
+        variables: variables.snapshot(),
+      })
+
+      if (endReason === "transferred") {
+        ctx.shutdown()
+      } else {
+        await ctx.deleteRoom()
       }
     })
 
@@ -151,12 +175,12 @@ export default defineAgent({
         flowGraph,
         variables,
         sip,
-        callId,
         ctx.room,
         organizationId,
         transcript
       ),
       room: ctx.room,
+      inputOptions: { closeOnDisconnect: false },
       record: false,
     })
 

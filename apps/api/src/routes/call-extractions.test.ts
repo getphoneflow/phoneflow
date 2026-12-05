@@ -15,9 +15,9 @@ import {
 } from "@/tests/factories/auth"
 import {
   createCall,
-  createExtractionRun,
+  createExtractionResult,
   getCall,
-  getExtractionRuns,
+  getExtractionResults,
 } from "@/tests/factories/calls"
 import { getCreditBalance, setCreditBalance } from "@/tests/factories/credits"
 
@@ -110,23 +110,6 @@ describe("call extractions", () => {
     expect((await owner.api.get("/api/call-extractions")).body).toEqual([])
   })
 
-  function pending(extraction: {
-    id: string
-    name: string
-    model: string
-    schema: unknown
-  }) {
-    return {
-      id: extraction.id,
-      name: extraction.name,
-      model: extraction.model,
-      schema: extraction.schema as { type: "boolean" },
-      status: "pending" as const,
-      value: null,
-      cost: null,
-    }
-  }
-
   it("starts an extraction run when a call with a transcript finishes", async () => {
     const agent = await createAgent(org.id)
     const extraction = await createExtraction([agent.id])
@@ -137,28 +120,25 @@ describe("call extractions", () => {
         callId: call.id,
         endedAt: new Date().toISOString(),
         status: "completed",
+        endReason: "user_hangup",
         transcript,
       },
     })
 
     expect(res.status).toBe(200)
-    const runs = await getExtractionRuns(call.id)
-    expect(runs).toHaveLength(1)
-    expect(runs[0]).toMatchObject({
-      completedAt: null,
-      results: [
-        {
-          id: extraction.id,
-          name: "Summary",
-          status: "pending",
-          schema: { type: "string", choices: ["refunded"] },
-          value: null,
-        },
-      ],
-    })
+    const results = await getExtractionResults(call.id)
+    expect(results).toMatchObject([
+      {
+        callExtractionId: extraction.id,
+        name: "Summary",
+        status: "pending",
+        schema: { type: "string", choices: ["refunded"] },
+        value: null,
+      },
+    ])
     expect(callExtractionQueue.add).toHaveBeenCalledWith("extract", {
       callId: call.id,
-      runId: runs[0].id,
+      runId: results[0].runId,
     })
   })
 
@@ -172,12 +152,13 @@ describe("call extractions", () => {
         callId: empty.id,
         endedAt: new Date().toISOString(),
         status: "completed",
+        endReason: "user_hangup",
         transcript: [],
       },
     })
 
     expect(res.status).toBe(200)
-    expect(await getExtractionRuns(empty.id)).toEqual([])
+    expect(await getExtractionResults(empty.id)).toEqual([])
 
     const plain = await createAgent(org.id)
     const call = await createCall(org.id, plain.id)
@@ -186,10 +167,11 @@ describe("call extractions", () => {
         callId: call.id,
         endedAt: new Date().toISOString(),
         status: "completed",
+        endReason: "user_hangup",
         transcript,
       },
     })
-    expect(await getExtractionRuns(call.id)).toEqual([])
+    expect(await getExtractionResults(call.id)).toEqual([])
     expect(callExtractionQueue.add).not.toHaveBeenCalled()
   })
 
@@ -226,6 +208,7 @@ describe("call extractions", () => {
     })
     await owner.api.delete(`/api/call-extractions/${deleted.id}`)
 
+    const results = await getExtractionResults(call.id)
     const run = await serviceApi.get(
       `/api/calls/${call.id}/extraction-runs/${runId}`
     )
@@ -234,7 +217,7 @@ describe("call extractions", () => {
       transcript,
       extractions: [
         {
-          id: kept.id,
+          id: results.find((result) => result.callExtractionId === kept.id)?.id,
           description: "Write five words",
           model: DEFAULT_CALL_EXTRACTION_MODEL,
           schema: kept.schema,
@@ -251,9 +234,10 @@ describe("call extractions", () => {
       endedAt: new Date(),
       transcript,
     })
-    const first = await createExtractionRun(call.id, {
-      results: [{ ...pending(extraction), status: "completed", value: "Old" }],
-      completedAt: new Date(),
+    const first = await createExtractionResult(call.id, {
+      callExtractionId: extraction.id,
+      status: "completed",
+      value: "Old",
       createdAt: new Date(Date.now() - 60_000),
     })
 
@@ -261,79 +245,71 @@ describe("call extractions", () => {
     expect(rerun.status).toBe(201)
 
     const detail = await owner.api.get(`/api/calls/${call.id}`)
-    expect(detail.body.extractionRuns).toHaveLength(2)
-    expect(detail.body.extractionRuns[0]).toMatchObject({
-      completedAt: null,
-      results: [{ id: extraction.id, status: "pending" }],
-    })
-    expect(detail.body.extractionRuns[1]).toMatchObject({
-      id: first.id,
-      results: [{ status: "completed", value: "Old" }],
-    })
+    expect(detail.body.extractionResults).toMatchObject([
+      {
+        runId: rerun.body.id,
+        callExtractionId: extraction.id,
+        status: "pending",
+      },
+      { id: first.id, runId: first.runId, status: "completed", value: "Old" },
+    ])
   })
 
   it("completes the run with the outcome of each extraction", async () => {
     const agent = await createAgent(org.id)
-    const first = await createExtraction([agent.id])
-    const second = await createExtraction([agent.id], {
-      name: "Refund",
-      description: "Did the caller ask for a refund?",
-      schema: { type: "boolean" },
-    })
-    const deleted = await createExtraction([agent.id])
     const call = await createCall(org.id, agent.id, {
       status: "completed",
       endedAt: new Date(),
       transcript,
       durationMs: 60_000,
     })
-    const run = await createExtractionRun(call.id, {
-      results: [pending(first), pending(second), pending(deleted)],
-    })
+    const runId = crypto.randomUUID()
+    const completed = await createExtractionResult(call.id, { runId })
+    const failed = await createExtractionResult(call.id, { runId })
+    const missing = await createExtractionResult(call.id, { runId })
 
     const saved = await serviceApi.patch(
-      `/api/calls/${call.id}/extraction-runs/${run.id}`,
+      `/api/calls/${call.id}/extraction-runs/${runId}`,
       {
         body: {
           results: [
-            { id: first.id, status: "completed", value: null },
-            { id: second.id, status: "failed", value: null },
+            { id: completed.id, status: "completed", value: null },
+            { id: failed.id, status: "failed", value: null },
           ],
         },
       }
     )
 
     expect(saved.status).toBe(200)
-    const other = await createCall(org.id, agent.id)
-    const mismatched = await serviceApi.patch(
-      `/api/calls/${other.id}/extraction-runs/${run.id}`,
+    const unknown = await serviceApi.patch(
+      `/api/calls/${crypto.randomUUID()}/extraction-runs/${runId}`,
       { body: { results: [] } }
     )
-    expect(mismatched.status).toBe(404)
-    const [stored] = await getExtractionRuns(call.id)
-    expect(stored.completedAt).toBeInstanceOf(Date)
-    expect(stored.results).toEqual([
-      {
-        ...pending(first),
-        status: "completed",
-        cost: CALL_EXTRACTION_MODELS[
-          DEFAULT_CALL_EXTRACTION_MODEL
-        ].usdPerMinute.toFixed(6),
-      },
-      { ...pending(second), status: "failed" },
-      { ...pending(deleted), status: "failed" },
-    ])
+    expect(unknown.status).toBe(404)
+    expect(await getExtractionResults(call.id)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: completed.id,
+          status: "completed",
+          value: null,
+          latest: true,
+          cost: CALL_EXTRACTION_MODELS[
+            DEFAULT_CALL_EXTRACTION_MODEL
+          ].usdPerMinute.toFixed(6),
+        }),
+        expect.objectContaining({
+          id: failed.id,
+          status: "failed",
+          cost: null,
+          latest: false,
+        }),
+        expect.objectContaining({ id: missing.id, status: "failed" }),
+      ])
+    )
   })
 
   it("bills each completed extraction by call length and its model on every run", async () => {
     const agent = await createAgent(org.id)
-    const best = await createExtraction([agent.id], {
-      model: "openai/gpt-5.4",
-    })
-    const cheap = await createExtraction([agent.id], {
-      model: "openai/gpt-5.4-nano",
-    })
-    const failed = await createExtraction([agent.id])
     const call = await createCall(org.id, agent.id, {
       status: "completed",
       endedAt: new Date(),
@@ -349,31 +325,40 @@ describe("call extractions", () => {
       2 * CALL_EXTRACTION_MODELS["openai/gpt-5.4-nano"].usdPerMinute
     const runCost = bestCost + cheapCost
 
+    const runs = []
     for (let i = 0; i < 2; i++) {
-      const run = await createExtractionRun(call.id, {
-        results: [pending(best), pending(cheap), pending(failed)],
+      const runId = crypto.randomUUID()
+      const best = await createExtractionResult(call.id, {
+        runId,
+        model: "openai/gpt-5.4",
       })
-      await serviceApi.patch(
-        `/api/calls/${call.id}/extraction-runs/${run.id}`,
-        {
-          body: {
-            results: [
-              { id: best.id, status: "completed", value: true },
-              { id: cheap.id, status: "completed", value: true },
-              { id: failed.id, status: "failed", value: null },
-            ],
-          },
-        }
-      )
+      const cheap = await createExtractionResult(call.id, {
+        runId,
+        model: "openai/gpt-5.4-nano",
+      })
+      const failed = await createExtractionResult(call.id, { runId })
+      await serviceApi.patch(`/api/calls/${call.id}/extraction-runs/${runId}`, {
+        body: {
+          results: [
+            { id: best.id, status: "completed", value: true },
+            { id: cheap.id, status: "completed", value: true },
+            { id: failed.id, status: "failed", value: null },
+          ],
+        },
+      })
+      runs.push({ best, cheap, failed })
     }
 
-    for (const run of await getExtractionRuns(call.id)) {
-      expect(run.results.map((result) => result.cost)).toEqual([
-        bestCost.toFixed(6),
-        cheapCost.toFixed(6),
-        null,
-      ])
+    const stored = new Map(
+      (await getExtractionResults(call.id)).map((result) => [result.id, result])
+    )
+    for (const run of runs) {
+      expect(stored.get(run.best.id)?.cost).toBe(bestCost.toFixed(6))
+      expect(stored.get(run.cheap.id)?.cost).toBe(cheapCost.toFixed(6))
+      expect(stored.get(run.failed.id)?.cost).toBeNull()
     }
+    expect(stored.get(runs[0].best.id)?.latest).toBe(false)
+    expect(stored.get(runs[1].best.id)?.latest).toBe(true)
     const saved = await getCall(call.id)
     expect(Number(saved.extractionCost)).toBeCloseTo(2 * runCost, 6)
     expect(Number(saved.totalCost)).toBeCloseTo(0.1 + 2 * runCost, 6)
@@ -382,7 +367,6 @@ describe("call extractions", () => {
 
   it("charges a run only once when the worker retries", async () => {
     const agent = await createAgent(org.id)
-    const extraction = await createExtraction([agent.id])
     const call = await createCall(org.id, agent.id, {
       status: "completed",
       endedAt: new Date(),
@@ -391,17 +375,15 @@ describe("call extractions", () => {
       extractionCost: "0",
       totalCost: "0",
     })
-    const run = await createExtractionRun(call.id, {
-      results: [pending(extraction)],
-    })
+    const result = await createExtractionResult(call.id)
     await setCreditBalance(org.id, 10)
 
     for (let i = 0; i < 2; i++) {
       const res = await serviceApi.patch(
-        `/api/calls/${call.id}/extraction-runs/${run.id}`,
+        `/api/calls/${call.id}/extraction-runs/${result.runId}`,
         {
           body: {
-            results: [{ id: extraction.id, status: "completed", value: "x" }],
+            results: [{ id: result.id, status: "completed", value: true }],
           },
         }
       )
@@ -430,31 +412,26 @@ describe("call extractions", () => {
 
     const rerun = await owner.api.post(`/api/calls/${call.id}/extraction-runs`)
     expect(rerun.status).toBe(402)
-    expect(await getExtractionRuns(call.id)).toEqual([])
+    expect(await getExtractionResults(call.id)).toEqual([])
     expect(callExtractionQueue.add).not.toHaveBeenCalled()
   })
 
-  it("includes extraction runs in the call export", async () => {
+  it("includes extraction results in the call export", async () => {
     const agent = await createAgent(org.id)
     const call = await createCall(org.id, agent.id, {
       status: "completed",
       transcript,
     })
-    const results = [
-      {
-        id: crypto.randomUUID(),
-        name: "Summary",
-        status: "completed" as const,
-        model: DEFAULT_CALL_EXTRACTION_MODEL,
-        schema: { type: "string" as const, choices: ["refunded"] },
-        value: "A short call",
-        cost: "0.003000",
-      },
-    ]
-    await createExtractionRun(call.id, { results })
+    const result = await createExtractionResult(call.id, {
+      status: "completed",
+      value: true,
+      cost: "0.003000",
+    })
 
     const res = await serviceApi.get(`/api/calls/export/${org.id}`)
     expect(res.status).toBe(200)
-    expect(res.body[0].extractionRuns).toMatchObject([{ results }])
+    expect(res.body[0].extractionResults).toMatchObject([
+      { id: result.id, runId: result.runId, value: true, cost: "0.003000" },
+    ])
   })
 })

@@ -21,6 +21,7 @@ import type {
   SendResetPasswordPayload,
   SendVerificationOtpPayload,
 } from "@workspace/shared/jobs/emails/types"
+import { seedOrganizationDashboard } from "@/lib/analytics"
 import { seedOrganizationRoles } from "@/lib/auth/organization-roles"
 import { trustedOrigins } from "@/lib/auth/sso"
 import { handleStripeEvent } from "@/lib/credits"
@@ -159,6 +160,7 @@ export const auth = betterAuth({
         },
         async afterCreateOrganization({ organization: org }) {
           await seedOrganizationRoles(org.id)
+          await seedOrganizationDashboard(org.id)
         },
       },
     }),

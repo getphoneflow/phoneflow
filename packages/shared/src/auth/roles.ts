@@ -15,6 +15,7 @@ const statement = {
   knowledgeBase: ["create", "read", "delete"],
   callExtraction: ["create", "read", "update", "delete"],
   apiKey: ["create", "read", "update", "delete"],
+  analytics: ["create", "read", "update", "delete"],
 }
 
 export const ac = createAccessControl(statement)
@@ -28,6 +29,7 @@ export const owner = ac.newRole({
   knowledgeBase: ["create", "read", "delete"],
   callExtraction: ["create", "read", "update", "delete"],
   apiKey: ["create", "read", "update", "delete"],
+  analytics: ["create", "read", "update", "delete"],
 })
 
 export const defaultOrganizationRoles = {
@@ -42,6 +44,7 @@ export const defaultOrganizationRoles = {
       knowledgeBase: ["create", "read", "delete"],
       callExtraction: ["create", "read", "update", "delete"],
       apiKey: ["create", "read", "update", "delete"],
+      analytics: ["create", "read", "update", "delete"],
     },
   },
   member: {

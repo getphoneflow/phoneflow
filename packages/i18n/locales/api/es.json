@@ -133,5 +133,14 @@
     "image_type_invalid": "La imagen debe ser JPEG, PNG, WebP o GIF",
     "image_too_large": "La imagen debe ocupar 2MB o menos",
     "upload_image_failed": "No se pudo subir la imagen"
+  },
+  "analytics": {
+    "list_failed": "No se pudieron cargar los paneles",
+    "create_failed": "No se pudo crear el panel",
+    "update_failed": "No se pudo actualizar el panel",
+    "delete_failed": "No se pudo eliminar el panel",
+    "not_found": "Panel no encontrado",
+    "query_failed": "No se pudo ejecutar la consulta de analíticas",
+    "too_many_buckets": "El rango de fechas es demasiado largo para esta granularidad"
   }
 }

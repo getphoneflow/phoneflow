@@ -1,7 +1,8 @@
 import { db } from "@workspace/db/client"
-import { callExtractionRunsTable } from "@workspace/db/schema/call-extractions"
+import { callExtractionResultsTable } from "@workspace/db/schema/call-extractions"
 import { callsTable } from "@workspace/db/schema/calls"
 import { createDefaultAgentConfig } from "@workspace/shared/agents/templates/defaults"
+import { DEFAULT_CALL_EXTRACTION_MODEL } from "@workspace/shared/call-extraction/models"
 
 export async function createCall(
   organizationId: string,
@@ -35,20 +36,29 @@ export async function getCall(callId: string) {
   return call
 }
 
-export async function createExtractionRun(
+export async function createExtractionResult(
   callId: string,
-  overrides: Partial<typeof callExtractionRunsTable.$inferInsert> = {}
+  overrides: Partial<typeof callExtractionResultsTable.$inferInsert> = {}
 ) {
-  const [run] = await db
-    .insert(callExtractionRunsTable)
-    .values({ id: crypto.randomUUID(), callId, results: [], ...overrides })
+  const [result] = await db
+    .insert(callExtractionResultsTable)
+    .values({
+      id: crypto.randomUUID(),
+      runId: crypto.randomUUID(),
+      callId,
+      name: "Booked",
+      model: DEFAULT_CALL_EXTRACTION_MODEL,
+      schema: { type: "boolean" },
+      status: "pending",
+      ...overrides,
+    })
     .returning()
-  return run
+  return result
 }
 
-export async function getExtractionRuns(callId: string) {
-  return db.query.callExtractionRunsTable.findMany({
+export async function getExtractionResults(callId: string) {
+  return db.query.callExtractionResultsTable.findMany({
     where: { callId },
-    orderBy: { createdAt: "asc" },
+    orderBy: { createdAt: "asc", name: "asc" },
   })
 }

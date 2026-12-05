@@ -244,6 +244,13 @@ function getColumns(t: TFunction) {
           </Badge>
         ),
     }),
+    columnHelper.accessor("endReason", {
+      header: t("components.calls.calls_data_table.columns.end_reason"),
+      cell: ({ row }) =>
+        row.original.endReason
+          ? t(`components.calls.end_reasons.${row.original.endReason}`)
+          : null,
+    }),
   ])
 }
 

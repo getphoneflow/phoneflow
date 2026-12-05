@@ -3,6 +3,7 @@ import { reset } from "drizzle-seed"
 
 import { db } from "@workspace/db/client"
 import * as schema from "@workspace/db/schema/auth"
+import { seedOrganizationDashboard } from "@/lib/analytics"
 import { seedOrganizationRoles } from "@/lib/auth/organization-roles"
 
 const DEV_USER_EMAIL = "dev@example.com"
@@ -48,6 +49,7 @@ await db.insert(schema.member).values({
 })
 
 await seedOrganizationRoles(orgId)
+await seedOrganizationDashboard(orgId)
 
 console.log(
   `Dev DB seeded: ${DEV_USER_EMAIL} / ${DEV_USER_PASSWORD} (org: ${DEV_ORG_NAME})`

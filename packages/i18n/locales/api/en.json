@@ -133,5 +133,14 @@
     "image_type_invalid": "Image must be JPEG, PNG, WebP, or GIF",
     "image_too_large": "Image must be 2MB or smaller",
     "upload_image_failed": "Failed to upload image"
+  },
+  "analytics": {
+    "list_failed": "Failed to load dashboards",
+    "create_failed": "Failed to create dashboard",
+    "update_failed": "Failed to update dashboard",
+    "delete_failed": "Failed to delete dashboard",
+    "not_found": "Dashboard not found",
+    "query_failed": "Failed to run analytics query",
+    "too_many_buckets": "The date range is too long for this granularity"
   }
 }

@@ -365,6 +365,7 @@ function completeCall(body: { callId: string; [key: string]: unknown }) {
     body: {
       endedAt: new Date().toISOString(),
       status: "completed",
+      endReason: "user_hangup",
       transcript,
       ...body,
     },
@@ -588,6 +589,7 @@ describe("voice agent call endpoints", () => {
       const call = await getCall(res.body.callId)
       expect(call).toMatchObject({
         status: "no_answer",
+        endReason: "no_answer",
         durationMs: 0,
         totalCost: "0.000000",
       })
@@ -632,6 +634,7 @@ describe("voice agent call endpoints", () => {
       const call = await getCall(callId)
       expect(call).toMatchObject({
         status: "completed",
+        endReason: "user_hangup",
         durationMs: 120_000,
         transcript,
         variables: { name: "Ada" },

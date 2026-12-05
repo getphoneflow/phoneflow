@@ -33,22 +33,22 @@ export type DeleteCallExtractionResponse = {
   id: string
 }
 
-/** A call extraction as it was when the run started, with its outcome in that run */
-export type CallExtractionRunResult = {
+export type CallExtractionValue = boolean | string | number | null
+
+export type CallExtractionResultStatus = "pending" | "completed" | "failed"
+
+/** A call extraction as it was when its run started, with its outcome. Results of the same run share the run ID. */
+export type CallExtractionResultResponse = {
   id: string
+  runId: string
+  callExtractionId: string | null
   name: string
   model: string
   schema: CallExtractionSchema
-  status: "pending" | "completed" | "failed"
-  value: boolean | string | number | null
+  status: CallExtractionResultStatus
+  value: CallExtractionValue
   cost: string | null
-}
-
-export type CallExtractionRunResponse = {
-  id: string
-  results: CallExtractionRunResult[]
   createdAt: Date
-  completedAt: Date | null
 }
 
 export type CreateCallExtractionRunResponse = {

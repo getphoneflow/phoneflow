@@ -22,6 +22,7 @@ import { env } from "@/lib/env"
 import { getPrivateObject, privateConfig, privateS3Configured } from "@/lib/s3"
 
 const ROOM_PREFIX = "call-"
+export const MONITOR_IDENTITY_PREFIX = "monitor-"
 
 type CreateAccessTokenOptions = {
   identity: string
@@ -103,17 +104,16 @@ function createRoomServiceClient() {
 export async function removeCallParticipants(roomName: string) {
   const rooms = createRoomServiceClient()
   const participants = await rooms.listParticipants(roomName)
-  const [participant, monitor] = participants.filter(
-    (remote) => remote.kind !== ParticipantInfo_Kind.AGENT
+  const callers = participants.filter(
+    (remote) =>
+      (remote.kind === ParticipantInfo_Kind.SIP ||
+        remote.kind === ParticipantInfo_Kind.STANDARD) &&
+      !remote.identity.startsWith(MONITOR_IDENTITY_PREFIX)
   )
 
-  if (participant) {
-    await rooms.removeParticipant(roomName, participant.identity)
-  }
-
-  if (monitor) {
-    await rooms.removeParticipant(roomName, monitor.identity)
-  }
+  await Promise.all(
+    callers.map((remote) => rooms.removeParticipant(roomName, remote.identity))
+  )
 }
 
 export function getRecordingKey(callId: string) {

@@ -14,6 +14,7 @@ import { organization } from "@workspace/db/schema/auth"
 import { batchCallsTable } from "@workspace/db/schema/batch-calls"
 import { contactsTable } from "@workspace/db/schema/contacts"
 import type {
+  CallEndReason,
   CallTranscript,
   CallVariableValues,
 } from "@workspace/shared/api/calls/types"
@@ -41,6 +42,7 @@ export const callsTable = pgTable(
     status: text("status")
       .notNull()
       .$type<"in_progress" | "completed" | "no_answer">(),
+    endReason: text("end_reason").$type<CallEndReason>(),
     fromNumber: text("from_number"),
     toNumber: text("to_number"),
     startedAt: timestamp("started_at", {

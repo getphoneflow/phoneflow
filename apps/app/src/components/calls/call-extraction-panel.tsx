@@ -2,8 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ChevronDownIcon, RefreshCwIcon } from "lucide-react"
 
 import type {
-  CallExtractionRunResponse,
-  CallExtractionRunResult,
+  CallExtractionResultResponse,
   CreateCallExtractionRunResponse,
 } from "@workspace/shared/api/call-extractions/types"
 import type { CallDetailResponse } from "@workspace/shared/api/calls/types"
@@ -26,7 +25,7 @@ import { useCheckPermission } from "@/lib/auth/permissions"
 import { env } from "@/lib/env"
 import { useTranslation } from "@/lib/i18n"
 
-function ExtractionValue({ entry }: { entry: CallExtractionRunResult }) {
+function ExtractionValue({ entry }: { entry: CallExtractionResultResponse }) {
   const { t } = useTranslation()
 
   if (entry.status === "pending") {
@@ -55,11 +54,11 @@ function ExtractionValue({ entry }: { entry: CallExtractionRunResult }) {
 }
 
 function ExtractionRun({
-  run,
+  results,
   number,
   defaultOpen,
 }: {
-  run: CallExtractionRunResponse
+  results: CallExtractionResultResponse[]
   number: number
   defaultOpen: boolean
 }) {
@@ -74,18 +73,18 @@ function ExtractionRun({
           {t("components.calls.call_detail_sheet.extraction.run", { number })}
         </span>
         <span className="flex-1 truncate text-xs text-muted-foreground">
-          <UserDateTime value={run.createdAt} />
+          <UserDateTime value={results[0].createdAt} />
         </span>
-        {run.completedAt ? null : (
+        {results.some((entry) => entry.status === "pending") ? (
           <Badge variant="secondary">
             {t("components.calls.call_detail_sheet.extraction.status.pending")}
           </Badge>
-        )}
+        ) : null}
         <ChevronDownIcon className="size-4 text-muted-foreground transition-transform group-data-open/run:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent>
         <div className="flex flex-col gap-4 border-t px-3 py-3">
-          {run.results.map((entry) => (
+          {results.map((entry) => (
             <div key={entry.id} className="flex flex-col gap-1">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -130,7 +129,9 @@ export function CallExtractionPanel({ call }: { call: CallDetailResponse }) {
   const queryClient = useQueryClient()
   const canRerun = useCheckPermission({ callExtraction: ["update"] })
   const hasTranscript = (call.transcript?.length ?? 0) > 0
-  const runs = call.extractionRuns
+  const runs = [
+    ...Map.groupBy(call.extractionResults, (result) => result.runId).values(),
+  ]
 
   const rerun = useMutation({
     mutationFn: () =>
@@ -176,10 +177,10 @@ export function CallExtractionPanel({ call }: { call: CallDetailResponse }) {
           </p>
         </div>
       ) : (
-        runs.map((run, index) => (
+        runs.map((results, index) => (
           <ExtractionRun
-            key={run.id}
-            run={run}
+            key={results[0].runId}
+            results={results}
             number={runs.length - index}
             defaultOpen={index === 0}
           />

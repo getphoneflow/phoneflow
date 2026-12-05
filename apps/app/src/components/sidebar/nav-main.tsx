@@ -1,6 +1,7 @@
 import { Link, useMatchRoute } from "@tanstack/react-router"
 import {
   BookOpen,
+  ChartNoAxesColumnIcon,
   HistoryIcon,
   PhoneIcon,
   PhoneOutgoingIcon,
@@ -59,6 +60,11 @@ export const nav = {
     {
       title: "components.sidebar.nav_main.sections.monitor",
       items: [
+        {
+          title: "components.sidebar.nav_main.items.analytics",
+          url: "/analytics",
+          icon: <ChartNoAxesColumnIcon />,
+        },
         {
           title: "components.sidebar.nav_main.items.calls",
           url: "/calls",

@@ -24,7 +24,6 @@ import { createTransferCallTool } from "@/flow/tools/transfer-call"
 import { createWebhookTool } from "@/flow/tools/webhook"
 import type { FlowConversationNode, FlowGraph, FlowNode } from "@/flow/types"
 import type { Variables } from "@/flow/variables"
-import { endCall } from "@/lib/end-call"
 import type { Transcript } from "@/lib/transcript"
 
 function buildNodeInstructions(
@@ -61,7 +60,6 @@ export class FlowAgent extends Agent {
   private readonly graph: FlowGraph
   private readonly variables: Variables
   private readonly sip: CallSipConnection | null
-  private readonly callId: string
   private readonly room: JobContext["room"]
   private readonly organizationId: string
   private readonly transcript: Transcript
@@ -70,7 +68,6 @@ export class FlowAgent extends Agent {
     graph: FlowGraph,
     variables: Variables,
     sip: CallSipConnection | null,
-    callId: string,
     room: JobContext["room"],
     organizationId: string,
     transcript: Transcript
@@ -82,7 +79,6 @@ export class FlowAgent extends Agent {
     this.graph = graph
     this.variables = variables
     this.sip = sip
-    this.callId = callId
     this.room = room
     this.organizationId = organizationId
     this.transcript = transcript
@@ -124,7 +120,7 @@ export class FlowAgent extends Agent {
           description,
           execute: async (_args, { ctx }) => {
             await ctx.waitForPlayout()
-            await endCall()
+            ctx.session.shutdown({ reason: "agent_hangup" })
           },
         })
       )
@@ -144,13 +140,7 @@ export class FlowAgent extends Agent {
 
     if (node.transferCall && this.sip) {
       tools.push(
-        createTransferCallTool(
-          node.transferCall,
-          this.variables,
-          this.sip,
-          this.callId,
-          this.transcript
-        )
+        createTransferCallTool(node.transferCall, this.variables, this.sip)
       )
     }
 
@@ -227,7 +217,7 @@ export class FlowAgent extends Agent {
     await this.publishActiveNode(node)
 
     if (node.type === "end") {
-      await endCall()
+      this.session.shutdown({ reason: "agent_hangup" })
       return
     }
 

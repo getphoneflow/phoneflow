@@ -90,8 +90,14 @@ t("reset_password.greeting", { name })
 - Browser session API routes: Enforce organization middleware: `requireOrganization` => `c.get("organizationId")`. Enforce permission middleware: `requirePermission({ resource: ["action"] })`.
 - App: Enforce permission hook: `useCheckPermission({ resource: ["action"] })`.
 - Service callers (worker / voice-agent): `Authorization: Bearer ${API_TOKEN}` + `requireAuthToken`.
-- Product org API keys routes: Enforce permission middleware: `requireApiKey({ calls: ["create"] })` => `c.get("organizationId")`.
+- Public API routes (org API keys): Enforce permission middleware: `requireApiKey({ calls: ["create"] })` => `c.get("organizationId")`.
 - Features that differ between cloud and self-host gate on `env.IS_CLOUD`.
+
+### Public API
+
+- OpenAPI with `hono-openapi`: every route has `describeRoute({ operationId, summary, description, tags, responses })`. Spec at `/v1/openapi.json`, docs at `/v1/docs`.
+- Request and response Zod schemas are defined in the route file (not `packages/shared`) with `.meta({ description, example })` on fields and `.meta({ id })` on reusable objects.
+- No i18n: OpenAPI docs, Zod messages, and error responses directly in English.
 
 ### Frontend
 

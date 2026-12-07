@@ -96,7 +96,7 @@ t("reset_password.greeting", { name })
 ### Public API
 
 - OpenAPI with `hono-openapi`: every route has `describeRoute({ operationId, summary, description, tags, responses })`. Spec at `/v1/openapi.json`, docs at `/v1/docs`.
-- Request and response Zod schemas are defined in the route file (not `packages/shared`) with `.meta({ description, example })` on fields and `.meta({ id })` on reusable objects.
+- Request and response Zod schemas are defined in the route file (no `packages/shared`, no `satisfies ResponseType`) with `.meta({ description, example })` on fields and `.meta({ id })` on reusable objects.
 - No i18n: OpenAPI docs, Zod messages, and error responses directly in English.
 
 ### Frontend
@@ -126,7 +126,7 @@ t("reset_password.greeting", { name })
 - Always generate migrations with name:
 
 ```bash
-pnpm --filter @workspace/db generate --name <slug>
+pnpm --filter @workspace/db generate --name migration_name
 pnpm --filter @workspace/db migrate
 ```
 

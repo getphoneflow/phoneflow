@@ -361,7 +361,7 @@ callRoutes.post(
       const [call] = await db
         .insert(callsTable)
         .values({
-          id: crypto.randomUUID(),
+          id: payload.callId,
           organizationId: resolved.organizationId,
           agentId: payload.agentId,
           agentVersionId: resolved.agentVersionId,
@@ -377,6 +377,7 @@ callRoutes.post(
           livekitRoomName: payload.livekitRoomName,
           startedAt: new Date(payload.startedAt),
           batchCallId: payload.batchCallId,
+          metadata: payload.metadata ?? null,
         })
         .returning({ id: callsTable.id })
 
@@ -429,7 +430,7 @@ callRoutes.post(
       const [call] = await db
         .insert(callsTable)
         .values({
-          id: crypto.randomUUID(),
+          id: payload.callId,
           organizationId: resolved.organizationId,
           agentId: payload.agentId,
           agentVersionId: resolved.agentVersionId,
@@ -459,6 +460,7 @@ callRoutes.post(
               }
             : {}),
           batchCallId: payload.batchCallId,
+          metadata: payload.metadata ?? null,
         })
         .returning({ id: callsTable.id })
 

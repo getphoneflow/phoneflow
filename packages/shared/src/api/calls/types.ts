@@ -27,13 +27,17 @@ export type CallEndReason = z.infer<typeof callEndReasonSchema>
 
 export type CallVariableValues = Record<string, string>
 
+export type CallMetadata = Record<string, string>
+
 export type CallDispatchMetadata = {
+  callId?: string
   direction?: CallDirection
   agentId?: string
   agentVersionId?: string | null
   toNumber?: string
   fromNumber?: string
   batchCallId?: string | null
+  metadata?: CallMetadata | null
   triggeredAt?: string
   ringDurationMs?: number
 }
@@ -110,6 +114,7 @@ export type CallListItem = {
   extractionCost: string | null
   totalCost: string | null
   variables: CallVariableValues | null
+  metadata: CallMetadata | null
   createdAt: Date
   updatedAt: Date
   agent: { name: string } | null
@@ -152,6 +157,7 @@ export type CallDetailResponse = {
   totalCost: string | null
   transcript: CallTranscript | null
   variables: CallVariableValues | null
+  metadata: CallMetadata | null
   extractionResults: CallExtractionResultResponse[]
   createdAt: Date
   updatedAt: Date

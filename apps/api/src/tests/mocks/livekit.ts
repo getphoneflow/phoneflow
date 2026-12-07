@@ -34,5 +34,5 @@ export const clearSipConfig = vi.fn<typeof livekit.clearSipConfig>(
   })
 )
 export const placeOutboundCall = vi.fn<typeof livekit.placeOutboundCall>(
-  async () => {}
+  async () => ({ callId: crypto.randomUUID() })
 )

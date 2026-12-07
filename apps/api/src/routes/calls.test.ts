@@ -540,12 +540,14 @@ describe("voice agent call endpoints", () => {
   })
 
   describe("POST /api/calls/start/outbound", () => {
-    it("creates an outbound call with the SIP trunk of the calling number", async () => {
+    it("creates an outbound call with the given callId, metadata and SIP trunk", async () => {
       const agent = await createAgent(org.id)
       const phoneNumber = await createPhoneNumber(org.id)
+      const callId = crypto.randomUUID()
 
       const res = await serviceApi.post("/api/calls/start/outbound", {
         body: {
+          callId,
           agentId: agent.id,
           agentVersionId: null,
           fromNumber: phoneNumber.number,
@@ -553,27 +555,33 @@ describe("voice agent call endpoints", () => {
           livekitRoomName: "room-out",
           startedAt: minutesAgo(1),
           batchCallId: null,
+          metadata: { lead_id: "crm_123" },
         },
       })
 
       expect(res.status).toBe(201)
       const body = res.body
+      expect(body.callId).toBe(callId)
       expect(body.organizationId).toBe(org.id)
       expect(body.sip).toMatchObject({ number: phoneNumber.number })
-      expect(await getCall(body.callId)).toMatchObject({
+      expect(await getCall(callId)).toMatchObject({
+        id: callId,
         direction: "outbound",
         toNumber: "+15554440000",
+        metadata: { lead_id: "crm_123" },
       })
     })
   })
 
   describe("POST /api/calls/unanswered", () => {
-    it("records a free no-answer call and counts it on the contact", async () => {
+    it("records a free no-answer call with the given callId, metadata and counts it on the contact", async () => {
       const agent = await createAgent(org.id)
       const balance = await getCreditBalance(org.id)
+      const callId = crypto.randomUUID()
 
       const res = await serviceApi.post("/api/calls/unanswered", {
         body: {
+          callId,
           agentId: agent.id,
           agentVersionId: null,
           fromNumber: "+15550001111",
@@ -582,16 +590,20 @@ describe("voice agent call endpoints", () => {
           startedAt: minutesAgo(1),
           endedAt: minutesAgo(0),
           batchCallId: null,
+          metadata: { lead_id: "crm_456" },
         },
       })
 
       expect(res.status).toBe(201)
-      const call = await getCall(res.body.callId)
+      expect(res.body.callId).toBe(callId)
+      const call = await getCall(callId)
       expect(call).toMatchObject({
+        id: callId,
         status: "no_answer",
         endReason: "no_answer",
         durationMs: 0,
         totalCost: "0.000000",
+        metadata: { lead_id: "crm_456" },
       })
       expect(await getCreditBalance(org.id)).toBe(balance)
 

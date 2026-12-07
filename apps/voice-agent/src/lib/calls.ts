@@ -28,9 +28,14 @@ export async function startCall(
 
   try {
     if (metadata.direction === "outbound") {
-      if (!metadata.agentId || !metadata.fromNumber || !metadata.toNumber) {
+      if (
+        !metadata.callId ||
+        !metadata.agentId ||
+        !metadata.fromNumber ||
+        !metadata.toNumber
+      ) {
         throw new Error(
-          "Outbound calls require agentId, fromNumber and toNumber in dispatch metadata"
+          "Outbound calls require callId, agentId, fromNumber and toNumber in dispatch metadata"
         )
       }
 
@@ -38,6 +43,7 @@ export async function startCall(
         "/calls/start/outbound",
         {
           body: {
+            callId: metadata.callId,
             agentId: metadata.agentId,
             agentVersionId: metadata.agentVersionId ?? null,
             fromNumber: metadata.fromNumber,
@@ -45,6 +51,7 @@ export async function startCall(
             livekitRoomName,
             startedAt,
             batchCallId: metadata.batchCallId ?? null,
+            metadata: metadata.metadata ?? null,
           },
         }
       )
@@ -102,13 +109,14 @@ export async function recordUnansweredCall(
   const endedAt = new Date().toISOString()
 
   if (
+    !metadata.callId ||
     !metadata.agentId ||
     !metadata.fromNumber ||
     !metadata.toNumber ||
     !metadata.triggeredAt
   ) {
     throw new Error(
-      "Unanswered calls require agentId, fromNumber, toNumber and triggeredAt in dispatch metadata"
+      "Unanswered calls require callId, agentId, fromNumber, toNumber and triggeredAt in dispatch metadata"
     )
   }
 
@@ -116,6 +124,7 @@ export async function recordUnansweredCall(
     "/calls/unanswered",
     {
       body: {
+        callId: metadata.callId,
         agentId: metadata.agentId,
         agentVersionId: metadata.agentVersionId ?? null,
         fromNumber: metadata.fromNumber,
@@ -124,6 +133,7 @@ export async function recordUnansweredCall(
         startedAt: metadata.triggeredAt,
         endedAt,
         batchCallId: metadata.batchCallId ?? null,
+        metadata: metadata.metadata ?? null,
       },
     }
   )

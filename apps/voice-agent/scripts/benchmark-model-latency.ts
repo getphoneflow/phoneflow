@@ -3,172 +3,155 @@ import {
   hasResponse,
   initializeLogger,
   stt as sttNamespace,
+  tts as ttsNamespace,
 } from "@livekit/agents"
+import * as silero from "@livekit/agents-plugin-silero"
+import { AudioFrame } from "@livekit/rtc-node"
 
-import { getModels, pickFirstVoice } from "@workspace/shared/models/helpers"
+import { getModels, getVoices } from "@workspace/shared/models/helpers"
+import { buildModelConfig } from "@workspace/shared/models/parameters"
 import "@/lib/env"
 import { LLM } from "@/providers/llm"
 import { STT } from "@/providers/stt"
 import { TTS } from "@/providers/tts"
 
-const KINDS = ["llm", "tts", "stt"] as const
-const TIMEOUT_MS = 5_000
-const LLM_PROMPT = "Reply with exactly one word: OK"
-const SPEAK_TEXT = "Hello, how can I help you today?"
+const TIMEOUT_MS = 10_000
+const CONN_OPTIONS = { maxRetry: 0, retryIntervalMs: 0, timeoutMs: TIMEOUT_MS }
+const FILTERS = process.argv.slice(2)
 
 initializeLogger({ pretty: false, level: "error" })
 
-function timeout(ms: number): Promise<never> {
-  return new Promise((_, reject) => {
-    setTimeout(() => reject(new Error(`timeout ${ms}ms`)), ms)
-  })
-}
+async function benchLlm(model: string) {
+  const llm = LLM(buildModelConfig("llm", model, {}))
+  const chatCtx = new ChatContext()
+  chatCtx.addMessage({ role: "user", content: "Reply with one word: OK" })
 
-async function benchLlm(modelId: string) {
-  const llm = LLM({ model: modelId, maxTokens: 16 })
-
-  let lastError: Error | undefined
-  const onError = (event: { error: Error }) => {
-    lastError = event.error
-  }
-  llm.on("error", onError)
-
+  const start = performance.now()
   try {
-    const chatCtx = new ChatContext()
-    chatCtx.addMessage({ role: "user", content: LLM_PROMPT })
-
-    const start = performance.now()
-    let ttftMs: number | undefined
-
-    const stream = llm.chat({
+    for await (const chunk of llm.chat({
       chatCtx,
-      connOptions: { maxRetry: 0, retryIntervalMs: 0, timeoutMs: TIMEOUT_MS },
-    })
-
-    for await (const chunk of stream) {
-      if (ttftMs === undefined && hasResponse(chunk)) {
-        ttftMs = performance.now() - start
-      }
+      connOptions: CONN_OPTIONS,
+    })) {
+      if (hasResponse(chunk)) return performance.now() - start
     }
-    stream.close()
-
-    if (ttftMs === undefined) throw lastError ?? new Error("empty response")
-    return ttftMs
+    throw new Error("empty response")
   } finally {
-    llm.off("error", onError)
     await llm.aclose()
   }
 }
 
-async function synthesize(modelId: string, text: string) {
-  const voice = pickFirstVoice(modelId)
-  if (!voice) throw new Error("no voice")
+async function benchTts(model: string) {
+  const voice = getVoices(model).find((voice) =>
+    voice.languages.some((language) => language.startsWith("en"))
+  )?.id
+  const tts = TTS(buildModelConfig("tts", model, { voice }))
+  const text = "Hello, how can I help you today?"
 
-  const tts = TTS({ model: modelId, voice, language: "en" })
-
-  let lastError: Error | undefined
-  const onError = (event: { error: Error }) => {
-    lastError = event.error
-  }
-  tts.on("error", onError)
-
+  const start = performance.now()
+  let latencyMs: number | undefined
+  const frames: AudioFrame[] = []
   try {
-    const start = performance.now()
-    let ttfbMs: number | undefined
-    const frames = []
-
-    for await (const event of tts.synthesize(text, {
-      maxRetry: 0,
-      retryIntervalMs: 0,
-      timeoutMs: TIMEOUT_MS,
-    })) {
-      if (ttfbMs === undefined) ttfbMs = performance.now() - start
+    const stream = tts.capabilities.streaming
+      ? tts.stream({ connOptions: CONN_OPTIONS })
+      : tts.synthesize(text, CONN_OPTIONS)
+    if (stream instanceof ttsNamespace.SynthesizeStream) {
+      stream.pushText(text)
+      stream.endInput()
+    }
+    for await (const event of stream) {
+      if (event === ttsNamespace.SynthesizeStream.END_OF_STREAM) break
+      latencyMs ??= performance.now() - start
       frames.push(event.frame)
     }
-
-    if (ttfbMs === undefined || frames.length === 0) {
-      throw lastError ?? new Error("empty audio")
-    }
-
-    return { ttfbMs, frames }
+    if (latencyMs === undefined) throw new Error("empty audio")
+    return { latencyMs, frames }
   } finally {
-    tts.off("error", onError)
     await tts.close()
   }
 }
 
-async function benchStt(
-  modelId: string,
-  frames: Awaited<ReturnType<typeof synthesize>>["frames"]
-) {
-  const stt = STT({ model: modelId, language: "en" })
-  const stream = stt.stream({
-    connOptions: { maxRetry: 0, retryIntervalMs: 0, timeoutMs: TIMEOUT_MS },
-  })
-
+async function benchStt(model: string, frames: AudioFrame[]) {
+  const provider = STT(buildModelConfig("stt", model, {}))
+  const stt = provider.capabilities.streaming
+    ? provider
+    : new sttNamespace.StreamAdapter(provider, await silero.VAD.load())
+  const stream = stt.stream({ connOptions: CONN_OPTIONS })
   for (const frame of frames) stream.pushFrame(frame)
+  stream.flush()
+
+  const { sampleRate, channels } = frames[0]
+  const samples = sampleRate / 50
+  const silence = new AudioFrame(
+    new Int16Array(samples * channels),
+    sampleRate,
+    channels,
+    samples
+  )
+  const interval = setInterval(() => stream.pushFrame(silence), 20)
 
   const start = performance.now()
-  stream.endInput()
-
-  for await (const event of stream) {
-    if (
-      event.type === sttNamespace.SpeechEventType.FINAL_TRANSCRIPT ||
-      event.type === sttNamespace.SpeechEventType.END_OF_SPEECH
-    ) {
-      return performance.now() - start
+  try {
+    for await (const event of stream) {
+      if (
+        event.type === sttNamespace.SpeechEventType.FINAL_TRANSCRIPT &&
+        event.alternatives?.[0]?.text.trim()
+      ) {
+        return performance.now() - start
+      }
     }
+    throw new Error("no final transcript")
+  } finally {
+    clearInterval(interval)
+    stream.close()
+    await stt.close()
   }
-
-  throw new Error("no final transcript")
 }
 
-process.on("uncaughtException", (error) => {
-  if (
-    error instanceof TypeError &&
-    error.message.includes("WritableStream is")
-  ) {
-    return
+function withTimeout<T>(promise: Promise<T>) {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("timeout")), TIMEOUT_MS)
+    ),
+  ])
+}
+
+function selected(model: string) {
+  return (
+    FILTERS.length === 0 || FILTERS.some((filter) => model.includes(filter))
+  )
+}
+
+async function report(model: string, latency: () => Promise<number>) {
+  try {
+    console.log(`${model}: ${Math.round(await withTimeout(latency()))}ms`)
+  } catch (error) {
+    console.log(`${model}: ${error instanceof Error ? error.message : error}`)
   }
-  console.error(error)
-  process.exit(1)
-})
+}
 
-let sampleFrames: Awaited<ReturnType<typeof synthesize>>["frames"] | undefined
+console.log("=== LLM ===")
+for (const { id } of getModels("llm").filter(({ id }) => selected(id))) {
+  await report(id, () => benchLlm(id))
+}
 
-for (const kind of KINDS) {
-  console.log(`\n=== ${kind.toUpperCase()} ===`)
+let sample: AudioFrame[] | undefined
+console.log("\n=== TTS ===")
+for (const { id } of getModels("tts")) {
+  if (!selected(id) && sample) continue
+  await report(id, async () => {
+    const { latencyMs, frames } = await benchTts(id)
+    sample ??= frames
+    return latencyMs
+  })
+}
 
-  for (const model of getModels(kind)) {
-    try {
-      let latencyMs: number
-
-      if (kind === "llm") {
-        latencyMs = await Promise.race([
-          benchLlm(model.id),
-          timeout(TIMEOUT_MS),
-        ])
-      } else if (kind === "tts") {
-        const result = await Promise.race([
-          synthesize(model.id, SPEAK_TEXT),
-          timeout(TIMEOUT_MS),
-        ])
-        latencyMs = result.ttfbMs
-        sampleFrames ??= result.frames
-      } else {
-        if (!sampleFrames) throw new Error("no sample audio from TTS")
-        latencyMs = await Promise.race([
-          benchStt(model.id, sampleFrames),
-          timeout(TIMEOUT_MS),
-        ])
-      }
-
-      console.log(`${model.id}: ${Math.round(latencyMs)}ms`)
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error)
-      console.log(`${model.id}: ${message}`)
-    }
-  }
+console.log("\n=== STT ===")
+for (const { id } of getModels("stt").filter(({ id }) => selected(id))) {
+  await report(id, () => {
+    if (!sample) throw new Error("no sample audio")
+    return benchStt(id, sample)
+  })
 }
 
 process.exit(0)

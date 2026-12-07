@@ -461,53 +461,56 @@ importers:
         specifier: 'catalog:'
         version: 4.0.122(zod@4.6.7)
       '@livekit/agents':
-        specifier: 1.10.1
-        version: 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+        specifier: 1.11.0
+        version: 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/agents-plugin-anthropic':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-assemblyai':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-cartesia':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(zod@4.6.7)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(zod@4.6.7)
       '@livekit/agents-plugin-cerebras':
-        specifier: 1.10.1
-        version: 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents-plugin-openai@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7))(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)
+        specifier: 1.11.0
+        version: 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents-plugin-openai@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7))(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       '@livekit/agents-plugin-deepgram':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-elevenlabs':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-fishaudio':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-google':
-        specifier: 1.10.1
-        version: 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)
+        specifier: 1.11.0
+        version: 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       '@livekit/agents-plugin-inworld':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-meta':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-mistralai':
-        specifier: 1.10.1
-        version: 1.10.1(@aws-sdk/client-s3@3.1175.0)(@livekit/agents-plugin-silero@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3))(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@msgpack/msgpack@3.1.3)(@opentelemetry/api@1.10.0)(@opentelemetry/exporter-trace-otlp-http@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.1.1(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(livekit-client@2.25.0(@types/dom-mediacapture-record@1.0.22))
+        specifier: 1.11.0
+        version: 1.11.0(@aws-sdk/client-s3@3.1175.0)(@livekit/agents-plugin-silero@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3))(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@msgpack/msgpack@3.1.3)(@opentelemetry/api@1.10.0)(@opentelemetry/exporter-trace-otlp-http@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.1.1(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(livekit-client@2.25.0(@types/dom-mediacapture-record@1.0.22))
       '@livekit/agents-plugin-openai':
-        specifier: 1.10.1
-        version: 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
+        specifier: 1.11.0
+        version: 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
+      '@livekit/agents-plugin-rime':
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-silero':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-soniox':
-        specifier: 1.10.1
-        version: 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+        specifier: 1.11.0
+        version: 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
       '@livekit/agents-plugin-xai':
-        specifier: 1.10.1
-        version: 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents-plugin-openai@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7))(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
+        specifier: 1.11.0
+        version: 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents-plugin-openai@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7))(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
       '@livekit/protocol':
         specifier: 'catalog:'
         version: 1.54.1
@@ -1304,6 +1307,9 @@ packages:
   '@bufbuild/protobuf@1.10.1':
     resolution: {integrity: sha512-wJ8ReQbHxsAfXhrf9ixl0aYbZorRuOWpBNzm8pL8ftmSxQx/wnJD5Eg861NwJU/czy2VXFIebCeZnZrI9rktIQ==}
 
+  '@bufbuild/protobuf@2.17.0':
+    resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
+
   '@datastructures-js/deque@1.0.8':
     resolution: {integrity: sha512-PSBhJ2/SmeRPRHuBv7i/fHWIdSC3JTyq56qb+Rq0wjOagi0/fdV5/B/3Md5zFZus/W6OkSPMaxMKKMNMrSmubg==}
 
@@ -2094,106 +2100,112 @@ packages:
     resolution: {integrity: sha512-hloP58zRVCRSpgDxmqCWJNlizAlUgJFqG2ypq79DCvyv9tHjRYMDOcPFjzfl/A1/YxDvRCZz8wvZvmapQnKwFQ==}
     engines: {node: '>=12'}
 
-  '@livekit/agents-plugin-anthropic@1.10.1':
-    resolution: {integrity: sha512-lJ14vVyzADkTb9/0051J09d7s9BWhwctF5ardD6/GWas6XHZtePsmEUqucxa58g6I9QgWEH1+0t6y5pEbqtvDQ==}
+  '@livekit/agents-plugin-anthropic@1.11.0':
+    resolution: {integrity: sha512-7gYfb8PHTqqEdNku1f1JqUlkHpZN4+X7zdi4slwLZ14OiKiMkQFKMRLuyQVyGcV0WU8mV9jFgVEKbGEwiRdCYg==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-assemblyai@1.10.1':
-    resolution: {integrity: sha512-wM/EoaQEshBgY6Rv/eADtBKKYmL0941FSVXOlKSxNW+AWUIs6hwBy2BXpmsvJ9zcTJH7mUEXdnCE6OxVR0iSSg==}
+  '@livekit/agents-plugin-assemblyai@1.11.0':
+    resolution: {integrity: sha512-U2r0776oPlrUmI3jQQwpdSpLEOzs0UoAWKd7cVM+pu6o3kSLPA0VJaIetriBVhJFUksijV45N/cnTjMhYDvTCg==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-cartesia@1.10.1':
-    resolution: {integrity: sha512-lXUbHOhhPgnPk7Z6Xvp7hYq0OKIsZKWsVUri7M+I4u/3C+OpEsE8Gj0FA7A88Thw19sifd6jp2XOBTIMkJVrlQ==}
+  '@livekit/agents-plugin-cartesia@1.11.0':
+    resolution: {integrity: sha512-YYdVY0BzyFaPiKwAdLB6VFFiwi1SmQdxzOu6I0EMB+k+2rWWLzXbqMaId0zjXfqfdKJvsebLwlzz6kkeqczyGw==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
       zod: ^3.25.76 || ^4.1.8
 
-  '@livekit/agents-plugin-cerebras@1.10.1':
-    resolution: {integrity: sha512-QGYBWGsWnieGPmf1DYJ+7/nb/GCClvWFDrSW7sN9nBwEiMSl4E6v/tGcym5LFUg9KK42eFCzOKQRLt1520s/oQ==}
+  '@livekit/agents-plugin-cerebras@1.11.0':
+    resolution: {integrity: sha512-aX5SFrFgeZvLskp3OVb9dlnY315wRKJJd7vnMFcfnv/EL0CaJRItcNFZa/J6MiBkwPuVuOoTmPolCKzvVWpP5g==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
-      '@livekit/agents-plugin-openai': 1.10.1
+      '@livekit/agents': 1.11.0
+      '@livekit/agents-plugin-openai': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-deepgram@1.10.1':
-    resolution: {integrity: sha512-Hd1Abp5DvjztdEV2YWvGaA3o+DJLR/GXA5EOubX4zd0b/xcFH/xFhTqIsRALxyJzpk3W1gatiwptu4Xyuy2ABQ==}
+  '@livekit/agents-plugin-deepgram@1.11.0':
+    resolution: {integrity: sha512-El805cH84Ry++vrTbWUmE+paq5tOfO16plj2UoNblknWySxDrEG0O3oW3v9vslRWXP2etmJafDWQkh9nIVtUjQ==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-elevenlabs@1.10.1':
-    resolution: {integrity: sha512-myhbF38UWQCgH9rL72FrT342AUSIJuTCk1xrwppV0BxE7Z9drLBilhtZOETT6ErbWrGbL8kdomTt6XskDi0Tlg==}
+  '@livekit/agents-plugin-elevenlabs@1.11.0':
+    resolution: {integrity: sha512-X+VUgwp1j2mmYqzLCKXMtDdWEe7hfoTuxzn8lfewo4KY/pIfkGWavSDOKsKTpX0T6jS60VY6C8XtE6YO/nNd0A==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-fishaudio@1.10.1':
-    resolution: {integrity: sha512-6J6Z2J2CxXH/665lhmAyTrN0uFagAfneIbeP4UT/9FSjVwaZ3e+qfcHOOAq3GdBcbFfvd0hhVqXn78iM2/2kNg==}
+  '@livekit/agents-plugin-fishaudio@1.11.0':
+    resolution: {integrity: sha512-sXjXo91MXGMYjyDHIE/SSk/MkN23JT2zhWvMwQAzZACE/FJdatZzgLtZ2KmAYmSns1jMHDGa1gINokmf94vFWQ==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-google@1.10.1':
-    resolution: {integrity: sha512-s2ZY80Jr9SXYsJa/QqpQoo8n9QW6/v+M6pMyHsVBiPq+pKJEkW7RxQid+B9r7AgRVc4DlQqV3w6v0/Oiufk/lQ==}
+  '@livekit/agents-plugin-google@1.11.0':
+    resolution: {integrity: sha512-zCIdGy8ep1NIeTFBrAaB1oYQDN1QDjovTpKBGmZwAAb+vx1WcVJv/VK7GRdK9UrBHlG5c0HHe4y5kGgtUDiJWQ==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-inworld@1.10.1':
-    resolution: {integrity: sha512-QgSsnITWEswSHXcYWYOlpsKWrhGf0JYtiU3cmSRSkkxoBksf5CO87JJCWqg4P5mgBrNvB0z2vckjTsOg28E33w==}
+  '@livekit/agents-plugin-inworld@1.11.0':
+    resolution: {integrity: sha512-b1jgd5MpdqAMyw8FRsCs/usRhIPZfS4MNtadP9WWdm3PVW0RjM+tldP61T7aFrK3O38QkOVpG+JNGC0qMTUotQ==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-meta@1.10.1':
-    resolution: {integrity: sha512-7u7hiKcjz9UgqPG/rGQHZrFc8xQsN4ncBBlT0dmrSKd3RsKydlL7nMWGuscDJkdEnJGLXQCqIRp2+HebIFLUeQ==}
+  '@livekit/agents-plugin-meta@1.11.0':
+    resolution: {integrity: sha512-c0Ew4iK5UdPYs2fu+pha/9P8Ezz4t0STtaeiSGSyL+tL4AwX4xmdn3EiDBnT7IYM10l4uonAsLTXOvB20l/Ggw==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-mistralai@1.10.1':
-    resolution: {integrity: sha512-M0u4Bku7Iy3oAz7TFAsnSjwjQEL28ESkkmH+8nAP8ssXnsuO2qwMxBwZLV9UhkLOHsYHS/AGdcDld3P7t/E44A==}
+  '@livekit/agents-plugin-mistralai@1.11.0':
+    resolution: {integrity: sha512-TrFoMNRHjMG8dUhO+s3ls3lYY3yDDhfGKfGDNy+8w2lKir7r3TR0cX9P9pDkXDT+32e8GoEW5sw6VWVb6cBAzg==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
-      '@livekit/agents-plugin-silero': 1.10.1
+      '@livekit/agents': 1.11.0
+      '@livekit/agents-plugin-silero': 1.11.0
       '@livekit/rtc-node': ^1.2.2
     peerDependenciesMeta:
       '@livekit/agents-plugin-silero':
         optional: true
 
-  '@livekit/agents-plugin-openai@1.10.1':
-    resolution: {integrity: sha512-/sXtUZjBWRWCEnFyNzIBttueHbfMDpRJGT27XASPSIT2WawGL2jZS53JtYJftjfYJMpHLPvmVlwqUQBEj9ctlg==}
+  '@livekit/agents-plugin-openai@1.11.0':
+    resolution: {integrity: sha512-zEFLzxSbJDEKex0ftWCGOKN2H0vpRfpEgW4eGlPy1UJ/DU7aDTgx2PUdiSVeMhRGSTyQ3A53jQKbVykOfVUS8w==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
       zod: ^3.25.76 || ^4.1.8
 
-  '@livekit/agents-plugin-silero@1.10.1':
-    resolution: {integrity: sha512-o8dGowz0N+C36f9wjdClD5lOjeVMR1CpM2XUMxXMwcAE3dY68GxRec/qWOOZm4zA7VoXt8h0hBaw7hrrNXpBJQ==}
+  '@livekit/agents-plugin-rime@1.11.0':
+    resolution: {integrity: sha512-PkoafB8BDh3gJv99w5XwzHS9KCRhe6atlh6fxcryhV784xI6UV85+QcjYn3DYp6QM+LSFf6b+CIUHPh1JBgxIg==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-soniox@1.10.1':
-    resolution: {integrity: sha512-dSXXlSLhb6ozLZuWtTdlTYNTY4YMIPx+BtqssyEkrDw7X1jU8UPxHsGU/VKu2/7cehh6tvJQPg1OJ5PDzPkDbw==}
+  '@livekit/agents-plugin-silero@1.11.0':
+    resolution: {integrity: sha512-w6HYKz3WpyVa/G4/TvfaEFVfcRULzmYrw3cmDzB3jdq61c/3N6sW0DJxrqopBcROanUNAtkJI9OzUd1lXmuwRw==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents-plugin-xai@1.10.1':
-    resolution: {integrity: sha512-CdlXjdOL0i2nLWN03FZ1qQgGKMV5X/+Pd2Efv5+FvPCoxmuXX4vET5UgaYiidz0OtBu65tlM1FknBGs8JxXUUA==}
+  '@livekit/agents-plugin-soniox@1.11.0':
+    resolution: {integrity: sha512-cWO0Jh4G0PRfgqWFlOT5UbYhDIL6BmThm2bN12q/vSo+TeEUYlbKfdO0IWOkqhRk3YQXzTnWXcxMJzNOM3+1Rg==}
     peerDependencies:
-      '@livekit/agents': 1.10.1
-      '@livekit/agents-plugin-openai': 1.10.1
+      '@livekit/agents': 1.11.0
       '@livekit/rtc-node': ^1.2.2
 
-  '@livekit/agents@1.10.1':
-    resolution: {integrity: sha512-POqIdkXYc4eUR913unmimddGONQ87xfhbQ2eurOmy6uGioFLqABm1RRkZeaw57GsHqRzxfVcqbsP6IDqXwhfiQ==}
+  '@livekit/agents-plugin-xai@1.11.0':
+    resolution: {integrity: sha512-AEHAgfqZ9pcAsc0vKGIwBlO3EBkYpo+iHHH+k7LAxlABXu40j/ySluIqlROJzBpaFPAlxflm0fTd2htla6ClHA==}
+    peerDependencies:
+      '@livekit/agents': 1.11.0
+      '@livekit/agents-plugin-openai': 1.11.0
+      '@livekit/rtc-node': ^1.2.2
+
+  '@livekit/agents@1.11.0':
+    resolution: {integrity: sha512-srv/7SEYPeLwjOqnFQyI+rpLug8XI7Wru5I4DTdRia77zg+4HEIjFoSZ8Ay1BZqTmX5VHBUx5u/hc1zV1h1LyQ==}
     hasBin: true
     peerDependencies:
       '@livekit/rtc-node': ^1.2.2
@@ -3147,6 +3159,9 @@ packages:
         optional: true
       react-redux:
         optional: true
+
+  '@rimelabs/api@0.0.1':
+    resolution: {integrity: sha512-U8cHW3aRyzDWFU9ww4qZFOJyIH+2p7zQBkWwmpcKoOsrdUmsi6qVXVGohipbOxUCmX+qaGGtd/g8MD6LVwTpTg==}
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
@@ -7410,8 +7425,8 @@ packages:
       utf-8-validate:
         optional: true
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -8149,6 +8164,8 @@ snapshots:
 
   '@bufbuild/protobuf@1.10.1': {}
 
+  '@bufbuild/protobuf@2.17.0': {}
+
   '@datastructures-js/deque@1.0.8': {}
 
   '@date-fns/tz@1.5.0': {}
@@ -8527,7 +8544,7 @@ snapshots:
       google-auth-library: 10.9.1
       p-retry: 4.6.2
       protobufjs: 7.6.6
-      ws: 8.23.0
+      ws: 8.23.1
     optionalDependencies:
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
     transitivePeerDependencies:
@@ -8710,40 +8727,40 @@ snapshots:
     dependencies:
       jsbi: 4.3.2
 
-  '@livekit/agents-plugin-anthropic@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-anthropic@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
       '@anthropic-ai/sdk': 0.33.1
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
     transitivePeerDependencies:
       - encoding
 
-  '@livekit/agents-plugin-assemblyai@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-assemblyai@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-cartesia@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(zod@4.6.7)':
+  '@livekit/agents-plugin-cartesia@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(zod@4.6.7)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
-      ws: 8.23.0
+      ws: 8.23.1
       zod: 4.6.7
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-cerebras@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents-plugin-openai@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7))(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)':
+  '@livekit/agents-plugin-cerebras@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents-plugin-openai@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7))(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
-      '@livekit/agents-plugin-openai': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents-plugin-openai': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
       '@msgpack/msgpack': 3.1.3
-      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)
+      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
       - '@smithy/hash-node'
@@ -8751,45 +8768,45 @@ snapshots:
       - ws
       - zod
 
-  '@livekit/agents-plugin-deepgram@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-deepgram@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-elevenlabs@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-elevenlabs@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/mutex': 1.1.1
       '@livekit/rtc-node': 1.2.3
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-fishaudio@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-fishaudio@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
       '@msgpack/msgpack': 3.1.3
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-google@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)':
+  '@livekit/agents-plugin-google@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@google/genai': 2.32.0(@modelcontextprotocol/sdk@1.32.2(zod@4.6.7))
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/mutex': 1.1.1
       '@livekit/rtc-node': 1.2.3
       '@types/json-schema': 7.0.15
       google-auth-library: 10.9.1
       json-schema: 0.4.0
-      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)
+      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
       - '@modelcontextprotocol/sdk'
@@ -8801,31 +8818,31 @@ snapshots:
       - ws
       - zod
 
-  '@livekit/agents-plugin-inworld@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-inworld@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-meta@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-meta@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-mistralai@1.10.1(@aws-sdk/client-s3@3.1175.0)(@livekit/agents-plugin-silero@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3))(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@msgpack/msgpack@3.1.3)(@opentelemetry/api@1.10.0)(@opentelemetry/exporter-trace-otlp-http@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.1.1(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(livekit-client@2.25.0(@types/dom-mediacapture-record@1.0.22))':
+  '@livekit/agents-plugin-mistralai@1.11.0(@aws-sdk/client-s3@3.1175.0)(@livekit/agents-plugin-silero@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3))(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@msgpack/msgpack@3.1.3)(@opentelemetry/api@1.10.0)(@opentelemetry/exporter-trace-otlp-http@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.1.1(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(livekit-client@2.25.0(@types/dom-mediacapture-record@1.0.22))':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
       '@mistralai/mistralai': 3.5.0(@aws-sdk/client-s3@3.1175.0)(@livekit/rtc-node@1.2.3)(@msgpack/msgpack@3.1.3)(@opentelemetry/api@1.10.0)(@opentelemetry/exporter-trace-otlp-http@0.301.2(@opentelemetry/api@1.10.0))(@opentelemetry/resources@3.1.1(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(livekit-client@2.25.0(@types/dom-mediacapture-record@1.0.22))
     optionalDependencies:
-      '@livekit/agents-plugin-silero': 1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+      '@livekit/agents-plugin-silero': 1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
     transitivePeerDependencies:
       - '@aws-sdk/client-s3'
       - '@azure/identity'
@@ -8843,12 +8860,12 @@ snapshots:
       - supports-color
       - utf-8-validate
 
-  '@livekit/agents-plugin-openai@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)':
+  '@livekit/agents-plugin-openai@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
-      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)
-      ws: 8.23.0
+      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
+      ws: 8.23.1
       zod: 4.6.7
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
@@ -8857,32 +8874,44 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-silero@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-rime@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@bufbuild/protobuf': 2.17.0
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/av': 10.1.0
+      '@livekit/rtc-node': 1.2.3
+      '@rimelabs/api': 0.0.1
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
+  '@livekit/agents-plugin-silero@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+    dependencies:
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
       onnxruntime-node: 1.24.3
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-soniox@1.10.1(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
+  '@livekit/agents-plugin-soniox@1.11.0(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
-      ws: 8.23.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
 
-  '@livekit/agents-plugin-xai@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents-plugin-openai@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7))(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)':
+  '@livekit/agents-plugin-xai@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents-plugin-openai@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7))(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)':
     dependencies:
-      '@livekit/agents': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
-      '@livekit/agents-plugin-openai': 1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
+      '@livekit/agents': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)
+      '@livekit/agents-plugin-openai': 1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7))(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(zod@4.6.7)
       '@livekit/rtc-node': 1.2.3
-      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)
-      ws: 8.23.0
+      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@aws-sdk/credential-provider-node'
       - '@smithy/hash-node'
@@ -8891,7 +8920,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@livekit/agents@1.10.1(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)':
+  '@livekit/agents@1.11.0(@aws-sdk/credential-provider-node@3.972.98)(@livekit/rtc-node@1.2.3)(@smithy/signature-v4@5.7.5)(@types/node@26.6.6)(typescript@7.0.2)(zod@4.6.7)':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
       '@livekit/av': 10.1.0
@@ -8925,12 +8954,12 @@ snapshots:
       jsonrepair: 3.15.0
       livekit-server-sdk: 2.20.1
       ofetch: 1.5.1
-      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7)
+      openai: 6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7)
       pidusage: 4.1.0
       pino: 8.21.0
       pino-pretty: 11.3.0
       sharp: 0.35.5(@types/node@26.6.6)
-      ws: 8.23.0
+      ws: 8.23.1
       zod: 4.6.7
       zod-to-json-schema: 3.25.2(zod@4.6.7)
     transitivePeerDependencies:
@@ -9104,7 +9133,7 @@ snapshots:
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(zod@4.6.7)
       '@opentelemetry/semantic-conventions': 1.45.0
-      ws: 8.23.0
+      ws: 8.23.1
       zod: 4.6.7
       zod-to-json-schema: 3.25.2(zod@4.6.7)
     optionalDependencies:
@@ -9861,6 +9890,10 @@ snapshots:
       '@types/react': 19.3.0
       react: 19.3.1
       react-redux: 9.3.1(@types/react@19.3.0)(react@19.3.1)(redux@5.0.1)
+
+  '@rimelabs/api@0.0.1':
+    dependencies:
+      '@bufbuild/protobuf': 2.17.0
 
   '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
@@ -12334,11 +12367,11 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
-  openai@6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.0)(zod@4.6.7):
+  openai@6.49.0(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(ws@8.23.1)(zod@4.6.7):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.98
       '@smithy/signature-v4': 5.7.5
-      ws: 8.23.0
+      ws: 8.23.1
       zod: 4.6.7
 
   openapi-types@12.1.3: {}
@@ -13664,7 +13697,7 @@ snapshots:
 
   ws@8.21.3: {}
 
-  ws@8.23.0: {}
+  ws@8.23.1: {}
 
   wsl-utils@1.0.1:
     dependencies:

@@ -1,35 +1,17 @@
 import type { AgentConfig } from "@workspace/shared/api/agent-config/types"
+import { buildModelConfig } from "@workspace/shared/models/parameters"
 
 export function createDefaultAgentConfig(): AgentConfig {
   return {
-    stt: {
-      model: "assemblyai/universal-3-5-pro",
-      language: "en",
-      keyterms: [],
-      mode: "balanced",
-      vadThreshold: 0.5,
-      minTurnSilence: 0,
-      maxTurnSilence: 3000,
-      endOfTurnConfidenceThreshold: 0.5,
-      voiceFocus: "near-field",
-      voiceFocusThreshold: 0.5,
-      agentContextCarryover: false,
-      diarize: false,
-    },
-    llm: {
-      model: "wafer/GLM-5.3",
-      temperature: 0,
-      maxTokens: 4096,
-      toolChoice: "auto",
-      reasoningEffort: "none",
-    },
-    tts: {
-      model: "fishaudio/s2.1-pro",
+    stt: buildModelConfig(
+      "stt",
+      "assemblyai/assemblyai-stt-3-7-realtime-agent",
+      {}
+    ),
+    llm: buildModelConfig("llm", "hopper/gemma-4-31b", {}),
+    tts: buildModelConfig("tts", "fishaudio/s3-pro", {
       voice: "3b480f554a5b4ab9a6bc62d6ebd7c98a",
-      latencyMode: "balanced",
-      speed: 1,
-      volume: 0,
-    },
+    }),
     turnHandling: {
       turnDetection: "stt",
       endpointing: {

@@ -33,9 +33,8 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         baseURL: "https://inference.baseten.co/v1",
         temperature: config.temperature,
         maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort as openai.ReasoningEffort,
         toolChoice: config.toolChoice,
-        // @ts-expect-error
-        reasoningEffort: config.reasoningEffort,
       })
     case "cerebras":
       return new cerebras.LLM({
@@ -51,9 +50,8 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         baseURL: `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/ai/v1`,
         temperature: config.temperature,
         maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort as openai.ReasoningEffort,
         toolChoice: config.toolChoice,
-        // @ts-expect-error
-        reasoningEffort: config.reasoningEffort,
       })
     case "deepinfra":
       return new openai.LLM({
@@ -62,15 +60,18 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         baseURL: "https://api.deepinfra.com/v1/openai",
         temperature: config.temperature,
         maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort as openai.ReasoningEffort,
         toolChoice: config.toolChoice,
-        // @ts-expect-error
-        reasoningEffort: config.reasoningEffort,
+        serviceTier: "priority",
       })
     case "deepseek":
       return openai.LLM.withDeepSeek({
         model,
         apiKey: env.DEEPSEEK_API_KEY,
         temperature: config.temperature,
+        // @ts-expect-error withDeepSeek forwards every LLMOptions field but types only a few
+        maxCompletionTokens: config.maxTokens,
+        toolChoice: config.toolChoice,
       })
     case "fireworks":
       return openai.LLM.withFireworks({
@@ -78,9 +79,9 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         apiKey: env.FIREWORKS_API_KEY,
         temperature: config.temperature,
         maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort as openai.ReasoningEffort,
         toolChoice: config.toolChoice,
-        // @ts-expect-error
-        reasoningEffort: config.reasoningEffort,
+        serviceTier: "priority",
       })
     case "google":
       return new google.LLM({
@@ -88,6 +89,13 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         apiKey: env.GOOGLE_API_KEY,
         temperature: config.temperature,
         maxOutputTokens: config.maxTokens,
+        thinkingConfig: config.reasoningEffort
+          ? {
+              thinkingLevel: config.reasoningEffort as NonNullable<
+                google.LLMOptions["thinkingConfig"]
+              >["thinkingLevel"],
+            }
+          : undefined,
         toolChoice: config.toolChoice,
       })
     case "groq":
@@ -95,6 +103,20 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         model,
         apiKey: env.GROQ_API_KEY,
         temperature: config.temperature,
+        // @ts-expect-error withGroq forwards every LLMOptions field but types only a few
+        maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort,
+        toolChoice: config.toolChoice,
+      })
+    case "hopper":
+      return new openai.LLM({
+        model,
+        apiKey: env.HOPPER_API_KEY,
+        baseURL: "https://api.withhopper.com/v1",
+        temperature: config.temperature,
+        maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort as openai.ReasoningEffort,
+        toolChoice: config.toolChoice,
       })
     case "meta":
       return new openai.LLM({
@@ -103,49 +125,38 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         baseURL: "https://api.meta.ai/v1",
         temperature: config.temperature,
         maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort as openai.ReasoningEffort,
         toolChoice: config.toolChoice,
-        // @ts-expect-error
-        reasoningEffort: config.reasoningEffort,
       })
     case "mistral":
       return new mistralai.LLM({
         model,
         apiKey: env.MISTRAL_API_KEY,
         temperature: config.temperature,
+        maxCompletionTokens: config.maxTokens,
+        toolChoice: config.toolChoice,
       })
     case "openai":
       return new openai.responses.LLM({
-        model,
+        model: model.split(":")[0],
         apiKey: env.OPENAI_API_KEY,
         temperature: config.temperature,
         maxOutputTokens: config.maxTokens,
-        toolChoice: config.toolChoice,
-        // @ts-expect-error
         reasoning: config.reasoningEffort
-          ? { effort: config.reasoningEffort }
+          ? { effort: config.reasoningEffort as openai.ReasoningEffort }
           : undefined,
-      })
-    case "ovhcloud":
-      return openai.LLM.withOVHcloud({
-        model,
-        apiKey: env.OVHCLOUD_API_KEY,
-        temperature: config.temperature,
-        maxCompletionTokens: config.maxTokens,
         toolChoice: config.toolChoice,
-        // @ts-expect-error
-        reasoningEffort: config.reasoningEffort,
-      })
-    case "perplexity":
-      return openai.LLM.withPerplexity({
-        model,
-        apiKey: env.PERPLEXITY_API_KEY,
-        temperature: config.temperature,
+        serviceTier: model.split(":")[1],
       })
     case "together":
       return openai.LLM.withTogether({
         model,
         apiKey: env.TOGETHER_API_KEY,
         temperature: config.temperature,
+        // @ts-expect-error withTogether forwards every LLMOptions field but types only a few
+        maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort,
+        toolChoice: config.toolChoice,
       })
     case "wafer":
       return new openai.LLM({
@@ -154,15 +165,17 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         baseURL: "https://pass.wafer.ai/v1",
         temperature: config.temperature,
         maxCompletionTokens: config.maxTokens,
+        reasoningEffort: config.reasoningEffort as openai.ReasoningEffort,
         toolChoice: config.toolChoice,
-        // @ts-expect-error
-        reasoningEffort: config.reasoningEffort,
       })
     case "xai":
       return openai.LLM.withXAI({
         model,
         apiKey: env.XAI_API_KEY,
         temperature: config.temperature,
+        // @ts-expect-error withXAI forwards every LLMOptions field but types only a few
+        maxCompletionTokens: config.maxTokens,
+        toolChoice: config.toolChoice,
       })
     default:
       throw new Error(`Unsupported LLM provider: ${provider}`)

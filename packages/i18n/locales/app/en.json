@@ -809,6 +809,18 @@
             },
             "language": {
               "description": "Recognition is optimized for this language"
+            },
+            "prompt": {
+              "label": "Prompt",
+              "description": "Context about the call that helps the model transcribe it correctly"
+            },
+            "max_endpoint_delay": {
+              "label": "Max endpoint delay (ms)",
+              "description": "Longest time to wait before confirming the end of a turn"
+            },
+            "smart_format": {
+              "label": "Smart format",
+              "description": "Format numbers, dates, currencies and other entities for readability"
             }
           },
           "voice_tab": {
@@ -866,6 +878,38 @@
             },
             "volume": {
               "label": "Volume"
+            },
+            "instructions": {
+              "label": "Style instructions",
+              "description": "How the voice should sound, for example tone, pace or accent"
+            },
+            "speed_alpha": {
+              "label": "Speed",
+              "description": "Below 1 speaks faster, above 1 speaks slower"
+            },
+            "stability": {
+              "label": "Stability",
+              "description": "Higher values keep the voice more consistent, lower values more expressive"
+            },
+            "similarity_boost": {
+              "label": "Similarity",
+              "description": "How closely the voice matches the original"
+            },
+            "style": {
+              "label": "Style exaggeration",
+              "description": "Amplifies the style of the original voice. Adds latency"
+            },
+            "speaker_boost": {
+              "label": "Speaker boost",
+              "description": "Boosts similarity to the original voice. Adds latency"
+            },
+            "temperature": {
+              "label": "Temperature",
+              "description": "Higher values make the voice more varied and expressive"
+            },
+            "top_p": {
+              "label": "Top P",
+              "description": "Limits sampling to the most likely tokens. Lower values are more stable"
             }
           },
           "title": "Agent config",

@@ -4,34 +4,37 @@ export type SttConfig = {
   model: string
   language?: string
   keyterms?: string[]
+  prompt?: string
+  mode?: "min_latency" | "balanced" | "max_accuracy"
   endpointingMs?: number
+  maxEndpointDelayMs?: number
+  endpointLatencyAdjustmentLevel?: number
   vadThreshold?: number
-  diarize?: boolean
   eagerEotThreshold?: number
   eotThreshold?: number
   eotTimeoutMs?: number
-  mipOptOut?: boolean
-  mode?: "min_latency" | "balanced" | "max_accuracy"
   minTurnSilence?: number
   maxTurnSilence?: number
   endOfTurnConfidenceThreshold?: number
-  voiceFocus?: "near-field" | "far-field"
-  voiceFocusThreshold?: number
-  agentContextCarryover?: boolean
-  endpointLatencyAdjustmentLevel?: number
-  languageHintsStrict?: boolean
   minEndOfTurnSilenceWhenConfident?: number
-  enableVoiceProfile?: boolean
-  voiceProfileTopN?: number
   smartTurn?: number
   smartTurnTimeout?: number
+  agentContextCarryover?: boolean
+  voiceFocus?: "near-field" | "far-field"
+  voiceFocusThreshold?: number
+  enableVoiceProfile?: boolean
+  voiceProfileTopN?: number
+  diarize?: boolean
+  languageHintsStrict?: boolean
+  smartFormat?: boolean
+  mipOptOut?: boolean
 }
 
 export type LlmConfig = {
   model: string
   temperature?: number
+
   maxTokens?: number
-  toolChoice?: "auto" | "none" | "required"
   reasoningEffort?:
     | "none"
     | "minimal"
@@ -40,17 +43,26 @@ export type LlmConfig = {
     | "high"
     | "xhigh"
     | "max"
+  toolChoice?: "auto" | "none" | "required"
 }
 
 export type TtsConfig = {
   model: string
   voice: string
   language?: string
-  mipOptOut?: boolean
-  latencyMode?: "normal" | "balanced" | "low"
+  instructions?: string
   speed?: number
+  speedAlpha?: number
   volume?: number
   emotion?: string[]
+  stability?: number
+  similarityBoost?: number
+  style?: number
+  speakerBoost?: boolean
+  temperature?: number
+  topP?: number
+  latencyMode?: "normal" | "balanced" | "low"
+  mipOptOut?: boolean
 }
 
 export type ModelConfig = {
@@ -88,11 +100,17 @@ export type StringsParameter = {
   default: readonly string[]
 }
 
+export type TextParameter = {
+  type: "text"
+  default: string
+}
+
 export type Parameter =
   | EnumParameter
   | NumberParameter
   | BooleanParameter
   | StringsParameter
+  | TextParameter
 
 export type CatalogParameters<Config> = {
   [Key in Exclude<keyof Config, "model" | "voice">]?:
@@ -102,7 +120,9 @@ export type CatalogParameters<Config> = {
           ? NumberParameter
           : Config[Key] extends string[] | undefined
             ? StringsParameter
-            : EnumParameter<Exclude<Config[Key], undefined> & string>)
+            : string extends Config[Key]
+              ? EnumParameter | TextParameter
+              : EnumParameter<Exclude<Config[Key], undefined> & string>)
     | null
 }
 

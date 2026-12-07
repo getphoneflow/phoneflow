@@ -83,6 +83,32 @@ export function VoiceTab() {
       />
 
       <ModelParameterField
+        parameter={parameters?.speedAlpha}
+        value={tts.speedAlpha}
+        label={t(
+          "components.flow.sidepanel.config.voice_tab.speed_alpha.label"
+        )}
+        description={t(
+          "components.flow.sidepanel.config.voice_tab.speed_alpha.description"
+        )}
+        readOnly={readOnly}
+        onChange={(speedAlpha) => patchTts({ speedAlpha })}
+      />
+
+      <ModelParameterField
+        parameter={parameters?.instructions}
+        value={tts.instructions}
+        label={t(
+          "components.flow.sidepanel.config.voice_tab.instructions.label"
+        )}
+        description={t(
+          "components.flow.sidepanel.config.voice_tab.instructions.description"
+        )}
+        readOnly={readOnly}
+        onChange={(instructions) => patchTts({ instructions })}
+      />
+
+      <ModelParameterField
         parameter={parameters?.latencyMode}
         value={tts.latencyMode}
         label={t(
@@ -247,6 +273,80 @@ export function VoiceTab() {
         ) : null}
 
         <ModelParameterField
+          parameter={parameters?.stability}
+          value={tts.stability}
+          label={t(
+            "components.flow.sidepanel.config.voice_tab.stability.label"
+          )}
+          description={t(
+            "components.flow.sidepanel.config.voice_tab.stability.description"
+          )}
+          readOnly={readOnly}
+          onChange={(stability) => patchTts({ stability })}
+        />
+
+        <ModelParameterField
+          parameter={parameters?.similarityBoost}
+          value={tts.similarityBoost}
+          label={t(
+            "components.flow.sidepanel.config.voice_tab.similarity_boost.label"
+          )}
+          description={t(
+            "components.flow.sidepanel.config.voice_tab.similarity_boost.description"
+          )}
+          readOnly={readOnly}
+          onChange={(similarityBoost) => patchTts({ similarityBoost })}
+        />
+
+        <ModelParameterField
+          parameter={parameters?.style}
+          value={tts.style}
+          label={t("components.flow.sidepanel.config.voice_tab.style.label")}
+          description={t(
+            "components.flow.sidepanel.config.voice_tab.style.description"
+          )}
+          readOnly={readOnly}
+          onChange={(style) => patchTts({ style })}
+        />
+
+        <ModelParameterField
+          parameter={parameters?.speakerBoost}
+          value={tts.speakerBoost}
+          label={t(
+            "components.flow.sidepanel.config.voice_tab.speaker_boost.label"
+          )}
+          description={t(
+            "components.flow.sidepanel.config.voice_tab.speaker_boost.description"
+          )}
+          readOnly={readOnly}
+          onChange={(speakerBoost) => patchTts({ speakerBoost })}
+        />
+
+        <ModelParameterField
+          parameter={parameters?.temperature}
+          value={tts.temperature}
+          label={t(
+            "components.flow.sidepanel.config.voice_tab.temperature.label"
+          )}
+          description={t(
+            "components.flow.sidepanel.config.voice_tab.temperature.description"
+          )}
+          readOnly={readOnly}
+          onChange={(temperature) => patchTts({ temperature })}
+        />
+
+        <ModelParameterField
+          parameter={parameters?.topP}
+          value={tts.topP}
+          label={t("components.flow.sidepanel.config.voice_tab.top_p.label")}
+          description={t(
+            "components.flow.sidepanel.config.voice_tab.top_p.description"
+          )}
+          readOnly={readOnly}
+          onChange={(topP) => patchTts({ topP })}
+        />
+
+        <ModelParameterField
           parameter={parameters?.volume}
           value={tts.volume}
           label={t(
@@ -262,7 +362,6 @@ export function VoiceTab() {
         <ModelParameterField
           parameter={parameters?.emotion}
           value={tts.emotion}
-          multiline
           placeholder="happiness:0.5"
           label={t("components.flow.sidepanel.config.voice_tab.emotion.label")}
           description={t(

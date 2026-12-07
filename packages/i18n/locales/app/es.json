@@ -809,6 +809,18 @@
             },
             "language": {
               "description": "El reconocimiento está optimizado para este idioma"
+            },
+            "prompt": {
+              "label": "Prompt",
+              "description": "Contexto sobre la llamada que ayuda al modelo a transcribirla correctamente"
+            },
+            "max_endpoint_delay": {
+              "label": "Retraso máximo de fin de turno (ms)",
+              "description": "Tiempo máximo de espera antes de confirmar el fin de un turno"
+            },
+            "smart_format": {
+              "label": "Formato inteligente",
+              "description": "Formatea números, fechas, monedas y otras entidades para que sean legibles"
             }
           },
           "voice_tab": {
@@ -866,6 +878,38 @@
             },
             "volume": {
               "label": "Volumen"
+            },
+            "instructions": {
+              "label": "Instrucciones de estilo",
+              "description": "Cómo debe sonar la voz, por ejemplo tono, ritmo o acento"
+            },
+            "speed_alpha": {
+              "label": "Velocidad",
+              "description": "Por debajo de 1 habla más rápido, por encima de 1 más lento"
+            },
+            "stability": {
+              "label": "Estabilidad",
+              "description": "Valores altos mantienen la voz más constante, valores bajos más expresiva"
+            },
+            "similarity_boost": {
+              "label": "Similitud",
+              "description": "Cuánto se parece la voz a la original"
+            },
+            "style": {
+              "label": "Exageración del estilo",
+              "description": "Amplifica el estilo de la voz original. Añade latencia"
+            },
+            "speaker_boost": {
+              "label": "Refuerzo del hablante",
+              "description": "Aumenta la similitud con la voz original. Añade latencia"
+            },
+            "temperature": {
+              "label": "Temperatura",
+              "description": "Valores altos hacen la voz más variada y expresiva"
+            },
+            "top_p": {
+              "label": "Top P",
+              "description": "Limita el muestreo a los tokens más probables. Valores bajos son más estables"
             }
           },
           "title": "Configuración del agente",

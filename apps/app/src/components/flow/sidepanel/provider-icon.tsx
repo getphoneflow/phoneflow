@@ -15,12 +15,12 @@ import { FireworksIcon } from "@/components/logos/fireworks"
 import { FishAudioIcon } from "@/components/logos/fishaudio"
 import { GeminiIcon } from "@/components/logos/gemini"
 import { GroqIcon } from "@/components/logos/groq"
+import { HopperIcon } from "@/components/logos/hopper"
 import { InworldIcon } from "@/components/logos/inworld"
 import { MetaIcon } from "@/components/logos/meta"
 import { MistralIcon } from "@/components/logos/mistral"
 import { OpenAIIcon } from "@/components/logos/openai"
-import { OvhcloudIcon } from "@/components/logos/ovhcloud"
-import { PerplexityIcon } from "@/components/logos/perplexity"
+import { RimeIcon } from "@/components/logos/rime"
 import { SonioxIcon } from "@/components/logos/sonoix"
 import { TogetherIcon } from "@/components/logos/together"
 import { WaferIcon } from "@/components/logos/wafer"
@@ -41,12 +41,12 @@ const PROVIDER_ICONS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   fishaudio: FishAudioIcon,
   google: GeminiIcon,
   groq: GroqIcon,
+  hopper: HopperIcon,
   inworld: InworldIcon,
   meta: MetaIcon,
   mistral: MistralIcon,
   openai: OpenAIIcon,
-  ovhcloud: OvhcloudIcon,
-  perplexity: PerplexityIcon,
+  rime: RimeIcon,
   soniox: SonioxIcon,
   together: TogetherIcon,
   wafer: WaferIcon,

@@ -234,20 +234,18 @@ export function StringListField({
   )
 }
 
-export function MultilineListField({
+export function TextField({
   label,
   description,
   value,
   onChange,
   readOnly,
-  placeholder,
 }: {
   label: string
   description?: string
-  value: string[]
-  onChange: (value: string[]) => void
+  value: string
+  onChange: (value: string) => void
   readOnly?: boolean
-  placeholder?: string
 }) {
   return (
     <Field>
@@ -256,16 +254,9 @@ export function MultilineListField({
       <Textarea
         readOnly={readOnly}
         disabled={readOnly}
-        placeholder={placeholder}
         rows={3}
-        value={value.join("\n")}
-        onChange={(event) => {
-          const parts = event.target.value
-            .split("\n")
-            .map((part) => part.trim())
-            .filter(Boolean)
-          onChange(parts)
-        }}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
       />
     </Field>
   )
@@ -281,7 +272,6 @@ export function ModelParameterField<
   description,
   readOnly,
   optionLabel,
-  multiline,
   placeholder,
 }: {
   parameter: Parameter | undefined
@@ -291,7 +281,6 @@ export function ModelParameterField<
   description?: string
   readOnly?: boolean
   optionLabel?: (value: string) => string
-  multiline?: boolean
   placeholder?: string
 }) {
   if (!parameter) return null
@@ -326,25 +315,24 @@ export function ModelParameterField<
     )
   }
 
+  if (parameter.type === "text") {
+    return (
+      <TextField
+        label={label}
+        description={description}
+        value={(value as string | undefined) ?? parameter.default}
+        readOnly={readOnly}
+        onChange={(next) => onChange(next as Value)}
+      />
+    )
+  }
+
   if (parameter.type === "strings") {
-    const list = (value as string[] | undefined) ?? [...parameter.default]
-    if (multiline) {
-      return (
-        <MultilineListField
-          label={label}
-          description={description}
-          value={list}
-          readOnly={readOnly}
-          placeholder={placeholder}
-          onChange={(next) => onChange(next as Value)}
-        />
-      )
-    }
     return (
       <StringListField
         label={label}
         description={description}
-        value={list}
+        value={(value as string[] | undefined) ?? [...parameter.default]}
         readOnly={readOnly}
         placeholder={placeholder}
         onChange={(next) => onChange(next as Value)}

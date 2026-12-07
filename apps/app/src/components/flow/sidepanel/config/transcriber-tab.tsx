@@ -93,6 +93,19 @@ export function TranscriberTab() {
         onChange={(mode) => patchStt({ mode })}
       />
 
+      <ModelParameterField
+        parameter={parameters?.prompt}
+        value={stt.prompt}
+        label={t(
+          "components.flow.sidepanel.config.transcriber_tab.prompt.label"
+        )}
+        description={t(
+          "components.flow.sidepanel.config.transcriber_tab.prompt.description"
+        )}
+        readOnly={readOnly}
+        onChange={(prompt) => patchStt({ prompt })}
+      />
+
       {sttParameters?.turnTaking ? (
         <SwitchField
           label={t(
@@ -313,6 +326,19 @@ export function TranscriberTab() {
         />
 
         <ModelParameterField
+          parameter={parameters?.maxEndpointDelayMs}
+          value={stt.maxEndpointDelayMs}
+          label={t(
+            "components.flow.sidepanel.config.transcriber_tab.max_endpoint_delay.label"
+          )}
+          description={t(
+            "components.flow.sidepanel.config.transcriber_tab.max_endpoint_delay.description"
+          )}
+          readOnly={readOnly}
+          onChange={(maxEndpointDelayMs) => patchStt({ maxEndpointDelayMs })}
+        />
+
+        <ModelParameterField
           parameter={parameters?.minEndOfTurnSilenceWhenConfident}
           value={stt.minEndOfTurnSilenceWhenConfident}
           label={t(
@@ -408,6 +434,19 @@ export function TranscriberTab() {
           )}
           readOnly={readOnly}
           onChange={(voiceProfileTopN) => patchStt({ voiceProfileTopN })}
+        />
+
+        <ModelParameterField
+          parameter={parameters?.smartFormat}
+          value={stt.smartFormat}
+          label={t(
+            "components.flow.sidepanel.config.transcriber_tab.smart_format.label"
+          )}
+          description={t(
+            "components.flow.sidepanel.config.transcriber_tab.smart_format.description"
+          )}
+          readOnly={readOnly}
+          onChange={(smartFormat) => patchStt({ smartFormat })}
         />
 
         <ModelParameterField

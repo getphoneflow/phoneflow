@@ -116,6 +116,8 @@ export function parameterSchema(parameter: Parameter): z.ZodType {
       return z.boolean()
     case "strings":
       return z.array(z.string().trim().min(1))
+    case "text":
+      return z.string()
     case "number":
     case "integer": {
       let schema = z.number()
@@ -193,7 +195,7 @@ export function modelConfigSchema<Kind extends ModelKind>(kind: Kind) {
   return schema as unknown as z.ZodType<ModelConfig[Kind], ModelConfig[Kind]>
 }
 
-function buildModelConfig<Kind extends ModelKind>(
+export function buildModelConfig<Kind extends ModelKind>(
   kind: Kind,
   modelId: string,
   current: Record<string, unknown>

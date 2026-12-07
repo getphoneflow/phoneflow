@@ -20,6 +20,7 @@ export const startInboundCallRequestSchema = z
 
 export const startOutboundCallRequestSchema = z
   .object({
+    callId: z.uuid(),
     agentId: z.uuid(),
     agentVersionId: z.uuid().nullable(),
     fromNumber: z.e164(),
@@ -27,11 +28,13 @@ export const startOutboundCallRequestSchema = z
     livekitRoomName: z.string().trim().min(1),
     startedAt: z.iso.datetime(),
     batchCallId: z.uuid().nullable(),
+    metadata: z.record(z.string(), z.string()).nullable().optional(),
   })
   .strict()
 
 export const unansweredCallRequestSchema = z
   .object({
+    callId: z.uuid(),
     agentId: z.uuid(),
     agentVersionId: z.uuid().nullable(),
     fromNumber: z.e164(),
@@ -40,6 +43,7 @@ export const unansweredCallRequestSchema = z
     startedAt: z.iso.datetime(),
     endedAt: z.iso.datetime(),
     batchCallId: z.uuid().nullable(),
+    metadata: z.record(z.string(), z.string()).nullable().optional(),
   })
   .strict()
 

@@ -17,7 +17,11 @@ import {
   type VideoGrant,
 } from "livekit-server-sdk"
 
-import type { CallVariableValues } from "@workspace/shared/api/calls/types"
+import type {
+  CallDispatchMetadata,
+  CallMetadata,
+  CallVariableValues,
+} from "@workspace/shared/api/calls/types"
 import { env } from "@/lib/env"
 import { getPrivateObject, privateConfig, privateS3Configured } from "@/lib/s3"
 
@@ -244,23 +248,27 @@ type OutboundCall = {
   sipUsername: string
   sipPassword: string
   variables: CallVariableValues
+  metadata?: CallMetadata | null
   batchCallId: string | null
 }
 
 export async function placeOutboundCall(call: OutboundCall) {
+  const callId = crypto.randomUUID()
   const roomName = `${ROOM_PREFIX}${crypto.randomUUID()}`
 
   const dispatch = createAgentDispatchClient()
   await dispatch.createDispatch(roomName, env.LIVEKIT_AGENT_NAME, {
     metadata: JSON.stringify({
+      callId,
       direction: "outbound",
       agentId: call.agentId,
       agentVersionId: call.agentVersionId,
       fromNumber: call.fromNumber,
       toNumber: call.toNumber,
       batchCallId: call.batchCallId,
+      metadata: call.metadata ?? null,
       triggeredAt: new Date().toISOString(),
-    }),
+    } satisfies CallDispatchMetadata),
   })
 
   const sip = createSipClient()
@@ -281,4 +289,6 @@ export async function placeOutboundCall(call: OutboundCall) {
       authPassword: call.sipPassword,
     })
   )
+
+  return { callId }
 }

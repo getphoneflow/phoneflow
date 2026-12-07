@@ -42,6 +42,7 @@ describe("public API calls", () => {
       totalCost: "0.123456",
       recordingStartedAt: new Date(),
       variables: { name: "Ada" },
+      metadata: { lead_id: "crm_1" },
     })
     await createCall(org.id, (await createAgent(org.id)).id)
 
@@ -75,6 +76,7 @@ describe("public API calls", () => {
           extractionCost: null,
           totalCost: "0.123456",
           variables: { name: "Ada" },
+          metadata: { lead_id: "crm_1" },
           createdAt: call.createdAt.toISOString(),
           updatedAt: call.updatedAt.toISOString(),
         },
@@ -102,7 +104,10 @@ describe("public API calls", () => {
         createdAt: 0,
       },
     ]
-    const call = await createCall(org.id, agent.id, { transcript })
+    const call = await createCall(org.id, agent.id, {
+      transcript,
+      metadata: { lead_id: "crm_2" },
+    })
 
     const res = await client.get(`/v1/calls/${call.id}`)
     expect(res.status).toBe(200)
@@ -110,6 +115,7 @@ describe("public API calls", () => {
       expect.objectContaining({
         id: call.id,
         transcript,
+        metadata: { lead_id: "crm_2" },
         extractionResults: [],
       })
     )
@@ -136,9 +142,11 @@ describe("public API calls", () => {
     ])
   })
 
-  it("places an outbound call", async () => {
+  it("places an outbound call and returns its id", async () => {
     const agent = await createAgent(org.id)
     const phoneNumber = await createPhoneNumber(org.id)
+    const callId = crypto.randomUUID()
+    vi.mocked(placeOutboundCall).mockResolvedValueOnce({ callId })
 
     const res = await client.post("/v1/calls", {
       body: {
@@ -146,10 +154,11 @@ describe("public API calls", () => {
         agentId: agent.id,
         toNumber: "+15550000301",
         variables: { name: "Grace" },
+        metadata: { lead_id: "crm_48213" },
       },
     })
 
-    expect(res).toEqual({ status: 202, body: { ok: true } })
+    expect(res).toEqual({ status: 202, body: { id: callId } })
     expect(placeOutboundCall).toHaveBeenCalledWith(
       expect.objectContaining({
         agentId: agent.id,
@@ -157,8 +166,47 @@ describe("public API calls", () => {
         toNumber: "+15550000301",
         fromNumber: phoneNumber.number,
         variables: { name: "Grace" },
+        metadata: { lead_id: "crm_48213" },
         batchCallId: null,
       })
+    )
+  })
+
+  it("validates call metadata limits", async () => {
+    const agent = await createAgent(org.id)
+    const phoneNumber = await createPhoneNumber(org.id)
+    const base = {
+      phoneNumberId: phoneNumber.id,
+      agentId: agent.id,
+      toNumber: "+15550000301",
+    }
+
+    const tooManyKeys = Object.fromEntries(
+      Array.from({ length: 51 }, (_, i) => [`key_${i}`, "value"])
+    )
+    const keyTooLong = { ["a".repeat(41)]: "value" }
+    const valueTooLong = { key: "a".repeat(501) }
+
+    for (const metadata of [tooManyKeys, keyTooLong, valueTooLong]) {
+      const res = await client.post("/v1/calls", {
+        body: { ...base, metadata },
+      })
+      expect(res.status).toBe(400)
+    }
+    expect(placeOutboundCall).not.toHaveBeenCalled()
+
+    const maxValid = Object.fromEntries(
+      Array.from({ length: 50 }, (_, i) => [
+        `k${String(i).padStart(39, "0")}`,
+        "v".repeat(500),
+      ])
+    )
+    const ok = await client.post("/v1/calls", {
+      body: { ...base, metadata: maxValid },
+    })
+    expect(ok.status).toBe(202)
+    expect(placeOutboundCall).toHaveBeenCalledWith(
+      expect.objectContaining({ metadata: maxValid })
     )
   })
 

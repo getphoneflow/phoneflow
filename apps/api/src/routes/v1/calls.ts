@@ -27,6 +27,19 @@ const callIdParamsSchema = z.object({
   }),
 })
 
+const callMetadataSchema = z
+  .record(z.string().max(40), z.string().max(500))
+  .refine(
+    (metadata) => Object.keys(metadata).length <= 50,
+    "Metadata can have at most 50 keys"
+  )
+
+const createCallResponseSchema = z
+  .object({
+    id: callIdParamsSchema.shape.id,
+  })
+  .meta({ id: "CreateCallResponse" })
+
 const channelSchema = z.enum(["phone_call", "web_call"]).meta({
   description:
     "`phone_call` over the phone network, `web_call` from a browser test",
@@ -140,6 +153,13 @@ const callFields = {
     .meta({
       description: "Values of the agent's dynamic variables for this call",
       example: { first_name: "Ada" },
+    }),
+  metadata: z
+    .record(z.string(), z.string())
+    .nullable()
+    .meta({
+      description: "Custom key-value pairs attached when the call was placed",
+      example: { lead_id: "crm_48213" },
     }),
   createdAt: z.iso.datetime().meta({
     description: "When the call record was created",
@@ -290,7 +310,7 @@ callRoutes.post(
         description: "Call placed",
         content: {
           "application/json": {
-            schema: resolver(z.object({ ok: z.literal(true) })),
+            schema: resolver(createCallResponseSchema),
           },
         },
       },
@@ -363,6 +383,11 @@ callRoutes.post(
             description: "Values for the agent's dynamic variables",
             example: { first_name: "Ada" },
           }),
+        metadata: callMetadataSchema.optional().meta({
+          description:
+            "Custom key-value pairs stored on the call and included in webhooks. Up to 50 keys, keys up to 40 characters, values up to 500 characters.",
+          example: { lead_id: "crm_48213" },
+        }),
       })
       .strict()
   ),
@@ -412,7 +437,7 @@ callRoutes.post(
       }
     }
 
-    await placeOutboundCall({
+    const { callId } = await placeOutboundCall({
       agentId: payload.agentId,
       agentVersionId: payload.agentVersionId ?? null,
       toNumber: payload.toNumber,
@@ -421,10 +446,11 @@ callRoutes.post(
       sipUsername: phoneNumber.sipUsername,
       sipPassword: decrypt(phoneNumber.sipPassword),
       variables: payload.variables ?? {},
+      metadata: payload.metadata ?? null,
       batchCallId: null,
     })
 
-    return c.json({ ok: true }, 202)
+    return c.json({ id: callId }, 202)
   }
 )
 

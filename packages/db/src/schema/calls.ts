@@ -15,6 +15,7 @@ import { batchCallsTable } from "@workspace/db/schema/batch-calls"
 import { contactsTable } from "@workspace/db/schema/contacts"
 import type {
   CallEndReason,
+  CallMetadata,
   CallTranscript,
   CallVariableValues,
 } from "@workspace/shared/api/calls/types"
@@ -68,6 +69,7 @@ export const callsTable = pgTable(
     livekitRoomName: text("livekit_room_name").notNull(),
     transcript: json().$type<CallTranscript | null>(),
     variables: json().$type<CallVariableValues | null>(),
+    metadata: json().$type<CallMetadata | null>(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "date" })
       .defaultNow()
       .notNull(),

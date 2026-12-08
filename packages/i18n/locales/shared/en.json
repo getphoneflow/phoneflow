@@ -242,6 +242,30 @@
       "range": {
         "invalid": "The end date must be after the start date"
       }
+    },
+    "webhooks": {
+      "name": {
+        "required": "Name is required",
+        "max": "Name must be at most 255 characters"
+      },
+      "url": {
+        "invalid": "Enter a valid http(s) URL with a domain",
+        "max": "URL must be at most 2048 characters"
+      },
+      "events": {
+        "required": "Select at least one event"
+      },
+      "agents": {
+        "max": "Select at most 100 agents"
+      },
+      "headers": {
+        "key": {
+          "required": "Header name is required"
+        },
+        "value": {
+          "required": "Header value is required"
+        }
+      }
     }
   }
 }

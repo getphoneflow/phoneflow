@@ -89,7 +89,8 @@
           "members": "Members",
           "roles": "Roles",
           "api_keys": "API keys",
-          "sso": "Single sign-on"
+          "sso": "Single sign-on",
+          "webhooks": "Webhooks"
         },
         "breadcrumb": "Settings"
       },
@@ -119,6 +120,9 @@
       },
       "api_keys": {
         "page_title": "API keys - Phoneflow"
+      },
+      "webhooks": {
+        "page_title": "Webhooks - Phoneflow"
       }
     },
     "signin": {
@@ -2063,7 +2067,9 @@
             "knowledge_base": "Knowledge base",
             "call_extraction": "Call extraction",
             "api_key": "API keys",
-            "contact": "Contacts"
+            "contact": "Contacts",
+            "analytics": "Analytics",
+            "webhook": "Webhooks"
           },
           "actions": {
             "create": "create",
@@ -2168,6 +2174,90 @@
             "placeholder": "Search API keys..."
           },
           "create": "Create API key"
+        }
+      },
+      "webhooks": {
+        "webhooks_table": {
+          "create": "Create webhook",
+          "columns": {
+            "name": "Name",
+            "events": "Events",
+            "agents": "Agents",
+            "enabled": "Enabled"
+          },
+          "all_agents": "All agents",
+          "empty": "No webhooks yet",
+          "toggle": "Enable {{name}}",
+          "toasts": {
+            "enabled": "{{name}} enabled",
+            "disabled": "{{name}} disabled"
+          },
+          "search": {
+            "placeholder": "Search webhooks..."
+          }
+        },
+        "webhook_row_actions": {
+          "open_actions": "Open actions for {{name}}",
+          "edit": "Edit webhook",
+          "toasts": {
+            "deleted": "{{name}} deleted"
+          },
+          "delete_dialog": {
+            "title": "Delete webhook",
+            "description": "This will permanently delete \"{{name}}\""
+          },
+          "delete": "Delete webhook"
+        },
+        "webhook_dialog": {
+          "create_title": "Create webhook",
+          "edit_title": "Edit webhook",
+          "create_description": "Choose a URL and the events to send",
+          "edit_description": "Update \"{{name}}\" URL and events",
+          "create_submit": "Create webhook",
+          "toasts": {
+            "created": "{{name}} created",
+            "updated": "{{name}} updated"
+          },
+          "created": {
+            "title": "Webhook created",
+            "description": "Copy the signing secret to verify requests",
+            "done": "Done"
+          },
+          "name": {
+            "label": "Name",
+            "placeholder": "My webhook"
+          },
+          "url": {
+            "label": "URL"
+          },
+          "secret": {
+            "label": "Signing secret",
+            "show": "Show secret",
+            "hide": "Hide secret",
+            "rotate": "Rotate secret",
+            "toasts": {
+              "rotated": "Signing secret rotated"
+            },
+            "rotate_dialog": {
+              "title": "Rotate signing secret",
+              "description": "The current secret will stop working immediately"
+            }
+          },
+          "events": {
+            "label": "Events"
+          },
+          "agents": {
+            "label": "Agents",
+            "placeholder": "All agents",
+            "empty": "No agents found"
+          },
+          "headers": {
+            "label": "Custom headers",
+            "key_placeholder": "Authorization",
+            "value_placeholder": "Bearer token",
+            "add": "Add header",
+            "remove": "Remove header"
+          }
         }
       }
     },

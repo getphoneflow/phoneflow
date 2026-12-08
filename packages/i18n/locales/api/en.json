@@ -142,5 +142,15 @@
     "not_found": "Dashboard not found",
     "query_failed": "Failed to run analytics query",
     "too_many_buckets": "The date range is too long for this granularity"
+  },
+  "webhooks": {
+    "list_failed": "Failed to load webhooks",
+    "not_found": "Webhook not found",
+    "agent_not_found": "Agent not found",
+    "create_failed": "Failed to create webhook",
+    "update_failed": "Failed to update webhook",
+    "delete_failed": "Failed to delete webhook",
+    "secret_failed": "Failed to load the signing secret",
+    "target_load_failed": "Failed to load webhook"
   }
 }

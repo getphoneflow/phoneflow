@@ -242,6 +242,30 @@
       "range": {
         "invalid": "La fecha de fin debe ser posterior a la de inicio"
       }
+    },
+    "webhooks": {
+      "name": {
+        "required": "El nombre es obligatorio",
+        "max": "El nombre debe tener como máximo 255 caracteres"
+      },
+      "url": {
+        "invalid": "Introduce una URL http(s) válida con un dominio",
+        "max": "La URL debe tener como máximo 2048 caracteres"
+      },
+      "events": {
+        "required": "Selecciona al menos un evento"
+      },
+      "agents": {
+        "max": "Selecciona como máximo 100 agentes"
+      },
+      "headers": {
+        "key": {
+          "required": "El nombre de la cabecera es obligatorio"
+        },
+        "value": {
+          "required": "El valor de la cabecera es obligatorio"
+        }
+      }
     }
   }
 }

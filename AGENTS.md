@@ -65,6 +65,7 @@ const form = useForm<CreatePhoneNumberRequest>({
   - `routes` — mirror the file-based route hierarchy
   - `components` — reusable UI copy, mirroring the components folder structure
   - `common` — widely reused strings (actions, errors, etc.)
+- Copy should not end with a period by default. Omit it from titles, labels, buttons, dialogs, cards, descriptions, table messages, notifications, placeholders, and empty states.
 - Consumer apps and packages merge the bundles they need.
 
 Usage:

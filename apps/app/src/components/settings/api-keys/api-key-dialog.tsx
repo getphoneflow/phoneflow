@@ -180,10 +180,8 @@ export function ApiKeyDialog({
                 )}
               </DialogDescription>
             </DialogHeader>
-            <div className="flex items-start gap-2">
-              <code className="block min-w-0 flex-1 break-all rounded-md border bg-muted p-3 font-mono text-sm">
-                {secret}
-              </code>
+            <div className="flex gap-2">
+              <Input readOnly value={secret} className="font-mono" />
               <CopyButton value={secret} />
             </div>
             <DialogFooter>

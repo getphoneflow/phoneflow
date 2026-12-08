@@ -18,6 +18,8 @@ const resourceLabels = {
     "components.settings.roles.role_dialog.resources.call_extraction",
   apiKey: "components.settings.roles.role_dialog.resources.api_key",
   contact: "components.settings.roles.role_dialog.resources.contact",
+  analytics: "components.settings.roles.role_dialog.resources.analytics",
+  webhook: "components.settings.roles.role_dialog.resources.webhook",
 } satisfies Record<string, string>
 
 const actionLabels = {

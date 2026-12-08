@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { env } from "@/lib/env"
 import {
@@ -6,25 +6,34 @@ import {
   removeCallParticipants,
   startCallRecording,
 } from "@/lib/livekit"
-import { emailsQueue } from "@/lib/queues"
+import { emailsQueue, webhooksQueue } from "@/lib/queues"
 import { createApi } from "@/tests/api"
 import {
   agentConfig,
   createAgent,
   createAgentVersion,
 } from "@/tests/factories/agents"
+import { createApiKey } from "@/tests/factories/api-keys"
 import {
   createOrganization,
   type TestOrganization,
   type TestUser,
 } from "@/tests/factories/auth"
-import { createCall, getCall } from "@/tests/factories/calls"
+import {
+  createCall,
+  createExtractionResult,
+  getCall,
+} from "@/tests/factories/calls"
 import { getContact } from "@/tests/factories/contacts"
 import { getCreditBalance, setCreditBalance } from "@/tests/factories/credits"
 import {
   createPhoneNumber,
   randomPhoneNumber,
 } from "@/tests/factories/phone-numbers"
+import {
+  createWebhookEndpoint,
+  getQueuedWebhookDeliveries,
+} from "@/tests/factories/webhooks"
 
 const serviceApi = createApi({
   headers: { Authorization: `Bearer ${env.API_TOKEN}` },
@@ -739,5 +748,185 @@ describe("voice agent call endpoints", () => {
 
       expect(await getCreditBalance(org.id)).toBeLessThan(0)
     })
+  })
+})
+
+describe("call webhook events", () => {
+  let org: TestOrganization
+
+  beforeEach(async () => {
+    org = await createOrganization({ creditBalance: 50 })
+  })
+
+  it("emits call.started and call.ended with the call as the public API returns it", async () => {
+    const agent = await createAgent(org.id)
+    const endpoint = await createWebhookEndpoint(org.id)
+
+    const started = await startWebCall({ agentId: agent.id })
+    const callId = started.body.callId as string
+    await completeCall({ callId })
+
+    const deliveries = getQueuedWebhookDeliveries()
+    expect(deliveries.map((delivery) => delivery.endpointId)).toEqual([
+      endpoint.id,
+      endpoint.id,
+    ])
+    const events = deliveries.map((delivery) => delivery.event)
+    expect(events.map((event) => event.type)).toEqual([
+      "call.started",
+      "call.ended",
+    ])
+    expect(events[0].data).toMatchObject({
+      id: callId,
+      agentId: agent.id,
+      status: "in_progress",
+      transcript: null,
+      extractionResults: [],
+    })
+    expect(events[1].data).toMatchObject({
+      id: callId,
+      status: "completed",
+      endReason: "user_hangup",
+      transcript,
+    })
+    expect(events[1].data).not.toHaveProperty("organizationId")
+    expect(events[1].data).not.toHaveProperty("livekitRoomName")
+
+    const publicCall = await createApi({
+      headers: {
+        "x-api-key": await createApiKey(await org.as("owner"), {
+          calls: ["read"],
+        }),
+      },
+    }).get(`/v1/calls/${callId}`)
+    expect(JSON.parse(JSON.stringify(events[1].data))).toEqual(publicCall.body)
+    expect(webhooksQueue.addBulk).toHaveBeenCalledWith([
+      expect.objectContaining({
+        name: "deliver",
+        opts: expect.objectContaining({ attempts: 6, removeOnComplete: true }),
+      }),
+    ])
+  })
+
+  it("emits call.started for inbound and outbound calls and call.ended for unanswered calls", async () => {
+    const agent = await createAgent(org.id)
+    const phoneNumber = await createPhoneNumber(org.id, { agentId: agent.id })
+    await createWebhookEndpoint(org.id)
+
+    await startInboundCall({ toNumber: phoneNumber.number })
+    await serviceApi.post("/api/calls/start/outbound", {
+      body: {
+        callId: crypto.randomUUID(),
+        agentId: agent.id,
+        agentVersionId: null,
+        fromNumber: phoneNumber.number,
+        toNumber: "+15554440000",
+        livekitRoomName: "room-out",
+        startedAt: minutesAgo(1),
+        batchCallId: null,
+      },
+    })
+    await serviceApi.post("/api/calls/unanswered", {
+      body: {
+        callId: crypto.randomUUID(),
+        agentId: agent.id,
+        agentVersionId: null,
+        fromNumber: phoneNumber.number,
+        toNumber: "+15550002222",
+        livekitRoomName: "room",
+        startedAt: minutesAgo(1),
+        endedAt: minutesAgo(0),
+        batchCallId: null,
+      },
+    })
+
+    const events = getQueuedWebhookDeliveries().map(({ event }) => event)
+    expect(events.map((event) => [event.type, event.data.direction])).toEqual([
+      ["call.started", "inbound"],
+      ["call.started", "outbound"],
+      ["call.ended", "outbound"],
+    ])
+    expect(events[2].data).toMatchObject({
+      status: "no_answer",
+      endReason: "no_answer",
+    })
+  })
+
+  it("emits call.extraction_completed once the extraction run finishes", async () => {
+    const agent = await createAgent(org.id)
+    await createWebhookEndpoint(org.id, {
+      events: ["call.extraction_completed"],
+    })
+    const call = await createCall(org.id, agent.id, {
+      status: "completed",
+      endedAt: new Date(),
+      durationMs: 60_000,
+      transcript,
+    })
+    const result = await createExtractionResult(call.id)
+    const path = `/api/calls/${call.id}/extraction-runs/${result.runId}`
+    const body = {
+      results: [{ id: result.id, status: "completed", value: true }],
+    }
+
+    expect((await serviceApi.patch(path, { body })).status).toBe(200)
+    await serviceApi.patch(path, { body })
+
+    const events = getQueuedWebhookDeliveries().map(({ event }) => event)
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      type: "call.extraction_completed",
+      data: {
+        id: call.id,
+        extractionResults: [
+          expect.objectContaining({ status: "completed", value: true }),
+        ],
+      },
+    })
+  })
+
+  it("only delivers to enabled endpoints subscribed to the event and agent", async () => {
+    const agent = await createAgent(org.id)
+    const otherAgent = await createAgent(org.id)
+    const all = await createWebhookEndpoint(org.id)
+    const forAgent = await createWebhookEndpoint(org.id, {
+      agentIds: [agent.id],
+    })
+    await createWebhookEndpoint(org.id, { agentIds: [otherAgent.id] })
+    await createWebhookEndpoint(org.id, { events: ["call.ended"] })
+    await createWebhookEndpoint(org.id, { enabled: false })
+    await createWebhookEndpoint((await createOrganization()).id)
+
+    await startWebCall({ agentId: agent.id })
+
+    const deliveries = getQueuedWebhookDeliveries()
+    expect(deliveries.map((delivery) => delivery.endpointId).sort()).toEqual(
+      [all.id, forAgent.id].sort()
+    )
+    expect(deliveries[0].event).toBe(deliveries[1].event)
+  })
+
+  it("enqueues nothing when no endpoint matches", async () => {
+    const agent = await createAgent(org.id)
+    await createWebhookEndpoint(org.id, {
+      events: ["call.extraction_completed"],
+    })
+
+    const res = await startWebCall({ agentId: agent.id })
+
+    expect(res.status).toBe(201)
+    expect(webhooksQueue.addBulk).not.toHaveBeenCalled()
+  })
+
+  it("never fails the call when the webhook event can't be queued", async () => {
+    const agent = await createAgent(org.id)
+    await createWebhookEndpoint(org.id)
+    vi.mocked(webhooksQueue.addBulk).mockRejectedValueOnce(
+      new Error("Redis down")
+    )
+
+    const res = await startWebCall({ agentId: agent.id })
+
+    expect(res.status).toBe(201)
   })
 })

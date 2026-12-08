@@ -11,17 +11,19 @@ import { contactRoutes } from "@/routes/v1/contacts"
 import { knowledgeBaseRoutes } from "@/routes/v1/knowledge-base"
 import { meRoutes } from "@/routes/v1/me"
 import { phoneNumberRoutes } from "@/routes/v1/phone-numbers"
+import { webhookRoutes } from "@/routes/v1/webhooks"
 
 export const v1Routes = new Hono().basePath("/v1")
 
+v1Routes.route("/me", meRoutes)
 v1Routes.route("/agents", agentRoutes)
 v1Routes.route("/calls", callRoutes)
 v1Routes.route("/batch-calls", batchCallRoutes)
 v1Routes.route("/call-extractions", callExtractionRoutes)
 v1Routes.route("/contacts", contactRoutes)
 v1Routes.route("/knowledge-base", knowledgeBaseRoutes)
-v1Routes.route("/me", meRoutes)
 v1Routes.route("/phone-numbers", phoneNumberRoutes)
+v1Routes.route("/webhooks", webhookRoutes)
 
 const serverErrorResponse = {
   responses: {

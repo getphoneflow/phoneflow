@@ -4,6 +4,7 @@ import { emailsWorker } from "@/emails/worker"
 import { knowledgeBaseWorker } from "@/knowledge-base/worker"
 import { logger } from "@/lib/logger"
 import { connection } from "@/lib/redis"
+import { webhooksWorker } from "@/webhooks/worker"
 import { sdk } from "./instrumentation"
 
 const workers = [
@@ -11,6 +12,7 @@ const workers = [
   batchCallsWorker,
   knowledgeBaseWorker,
   callExtractionWorker,
+  webhooksWorker,
 ]
 
 async function handleShutdown() {

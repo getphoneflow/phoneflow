@@ -89,7 +89,8 @@
           "members": "Miembros",
           "roles": "Roles",
           "api_keys": "Claves de API",
-          "sso": "Inicio de sesión único"
+          "sso": "Inicio de sesión único",
+          "webhooks": "Webhooks"
         },
         "breadcrumb": "Configuración"
       },
@@ -119,6 +120,9 @@
       },
       "api_keys": {
         "page_title": "Claves de API - Phoneflow"
+      },
+      "webhooks": {
+        "page_title": "Webhooks - Phoneflow"
       }
     },
     "signin": {
@@ -2063,7 +2067,9 @@
             "knowledge_base": "Base de conocimiento",
             "call_extraction": "Extracción de llamadas",
             "api_key": "Claves de API",
-            "contact": "Contactos"
+            "contact": "Contactos",
+            "analytics": "Analíticas",
+            "webhook": "Webhooks"
           },
           "actions": {
             "create": "crear",
@@ -2168,6 +2174,90 @@
             "placeholder": "Buscar claves de API..."
           },
           "create": "Crear clave de API"
+        }
+      },
+      "webhooks": {
+        "webhooks_table": {
+          "create": "Crear webhook",
+          "columns": {
+            "name": "Nombre",
+            "events": "Eventos",
+            "agents": "Agentes",
+            "enabled": "Activo"
+          },
+          "all_agents": "Todos los agentes",
+          "empty": "Todavía no hay webhooks",
+          "toggle": "Activar {{name}}",
+          "toasts": {
+            "enabled": "{{name}} activado",
+            "disabled": "{{name}} desactivado"
+          },
+          "search": {
+            "placeholder": "Buscar webhooks..."
+          }
+        },
+        "webhook_row_actions": {
+          "open_actions": "Abrir acciones de {{name}}",
+          "edit": "Editar webhook",
+          "toasts": {
+            "deleted": "{{name}} eliminado"
+          },
+          "delete_dialog": {
+            "title": "Eliminar webhook",
+            "description": "Se eliminará \"{{name}}\" de forma permanente"
+          },
+          "delete": "Eliminar webhook"
+        },
+        "webhook_dialog": {
+          "create_title": "Crear webhook",
+          "edit_title": "Editar webhook",
+          "create_description": "Elige una URL y los eventos que enviar",
+          "edit_description": "Actualiza la URL y los eventos de \"{{name}}\"",
+          "create_submit": "Crear webhook",
+          "toasts": {
+            "created": "{{name}} creado",
+            "updated": "{{name}} actualizado"
+          },
+          "created": {
+            "title": "Webhook creado",
+            "description": "Copia el secreto de firma para verificar las peticiones",
+            "done": "Hecho"
+          },
+          "name": {
+            "label": "Nombre",
+            "placeholder": "Mi webhook"
+          },
+          "url": {
+            "label": "URL"
+          },
+          "secret": {
+            "label": "Secreto de firma",
+            "show": "Mostrar secreto",
+            "hide": "Ocultar secreto",
+            "rotate": "Rotar secreto",
+            "toasts": {
+              "rotated": "Secreto de firma rotado"
+            },
+            "rotate_dialog": {
+              "title": "Rotar secreto de firma",
+              "description": "El secreto actual dejará de funcionar inmediatamente"
+            }
+          },
+          "events": {
+            "label": "Eventos"
+          },
+          "agents": {
+            "label": "Agentes",
+            "placeholder": "Todos los agentes",
+            "empty": "No se encontraron agentes"
+          },
+          "headers": {
+            "label": "Cabeceras personalizadas",
+            "key_placeholder": "Authorization",
+            "value_placeholder": "Bearer token",
+            "add": "Añadir cabecera",
+            "remove": "Eliminar cabecera"
+          }
         }
       }
     },

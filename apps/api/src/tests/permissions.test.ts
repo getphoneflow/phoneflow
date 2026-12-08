@@ -55,6 +55,12 @@ const protectedEndpoints: Endpoint[] = [
   { method: "patch", path: `/api/analytics/dashboards/${someId}` },
   { method: "delete", path: `/api/analytics/dashboards/${someId}` },
   { method: "post", path: "/api/analytics/query" },
+  { method: "get", path: "/api/webhooks" },
+  { method: "post", path: "/api/webhooks" },
+  { method: "patch", path: `/api/webhooks/${someId}` },
+  { method: "delete", path: `/api/webhooks/${someId}` },
+  { method: "get", path: `/api/webhooks/${someId}/secret` },
+  { method: "post", path: `/api/webhooks/${someId}/secret` },
 ]
 
 // Reads every member of the organization can do
@@ -81,6 +87,7 @@ const serviceEndpoints: Endpoint[] = [
   { method: "post", path: `/api/batch-calls/${someId}/trigger` },
   { method: "get", path: `/api/calls/${someId}/extraction-runs/${someId}` },
   { method: "patch", path: `/api/calls/${someId}/extraction-runs/${someId}` },
+  { method: "get", path: `/api/webhooks/${someId}/target` },
 ]
 
 const allOrganizationEndpoints = [

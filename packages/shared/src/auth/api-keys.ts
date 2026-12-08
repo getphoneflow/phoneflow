@@ -5,4 +5,5 @@ export const statement: Record<string, readonly string[]> = {
   knowledgeBase: ["create", "read", "delete"],
   callExtraction: ["create", "read", "update", "delete"],
   contact: ["read"],
+  webhook: ["create", "read", "update", "delete"],
 }

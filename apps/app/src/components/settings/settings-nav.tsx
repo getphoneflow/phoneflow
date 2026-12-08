@@ -6,6 +6,7 @@ import {
   ShieldIcon,
   UserIcon,
   UsersIcon,
+  WebhookIcon,
 } from "lucide-react"
 
 import { env } from "@/lib/env"
@@ -44,6 +45,11 @@ export const settingsNav = [
     title: "routes.settings.layout.nav.api_keys",
     to: "/settings/api-keys",
     icon: <KeyRoundIcon />,
+  },
+  {
+    title: "routes.settings.layout.nav.webhooks",
+    to: "/settings/webhooks",
+    icon: <WebhookIcon />,
   },
   ...(env.IS_CLOUD
     ? [

@@ -142,5 +142,15 @@
     "not_found": "Panel no encontrado",
     "query_failed": "No se pudo ejecutar la consulta de analíticas",
     "too_many_buckets": "El rango de fechas es demasiado largo para esta granularidad"
+  },
+  "webhooks": {
+    "list_failed": "No se pudieron cargar los webhooks",
+    "not_found": "Webhook no encontrado",
+    "agent_not_found": "Agente no encontrado",
+    "create_failed": "No se pudo crear el webhook",
+    "update_failed": "No se pudo actualizar el webhook",
+    "delete_failed": "No se pudo eliminar el webhook",
+    "secret_failed": "No se pudo cargar el secreto de firma",
+    "target_load_failed": "No se pudo cargar el webhook"
   }
 }

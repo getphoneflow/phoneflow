@@ -25,6 +25,7 @@ import { contactsTable } from "@workspace/db/schema/contacts"
 import { creditPurchasesTable } from "@workspace/db/schema/credits"
 import { knowledgeBaseDocumentsTable } from "@workspace/db/schema/knowledge-base"
 import { phoneNumbersTable } from "@workspace/db/schema/phone-numbers"
+import { webhookEndpointsTable } from "@workspace/db/schema/webhooks"
 
 export const relations = defineRelations(
   {
@@ -41,6 +42,7 @@ export const relations = defineRelations(
     knowledgeBaseDocumentsTable,
     creditPurchasesTable,
     phoneNumbersTable,
+    webhookEndpointsTable,
     user,
     session,
     account,

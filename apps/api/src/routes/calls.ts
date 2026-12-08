@@ -70,6 +70,7 @@ import {
 import { logger } from "@/lib/logger"
 import { callExtractionQueue, emailsQueue } from "@/lib/queues"
 import { validator } from "@/lib/validator"
+import { emitCallWebhookEvent } from "@/lib/webhooks"
 
 export const callRoutes = new Hono()
 
@@ -193,6 +194,11 @@ callRoutes.post(
         .returning({ id: callsTable.id })
 
       await startCallRecording(payload.livekitRoomName, call.id)
+      await emitCallWebhookEvent(
+        "call.started",
+        resolved.organizationId,
+        call.id
+      )
 
       return c.json(
         {
@@ -291,6 +297,11 @@ callRoutes.post(
         .returning({ id: callsTable.id })
 
       await startCallRecording(payload.livekitRoomName, call.id)
+      await emitCallWebhookEvent(
+        "call.started",
+        phoneNumber.organizationId,
+        call.id
+      )
 
       return c.json(
         {
@@ -382,6 +393,11 @@ callRoutes.post(
         .returning({ id: callsTable.id })
 
       await startCallRecording(payload.livekitRoomName, call.id)
+      await emitCallWebhookEvent(
+        "call.started",
+        resolved.organizationId,
+        call.id
+      )
 
       return c.json(
         {
@@ -467,6 +483,8 @@ callRoutes.post(
       if (contactId) {
         await recordContactCall(contactId, startedAt, 0)
       }
+
+      await emitCallWebhookEvent("call.ended", resolved.organizationId, call.id)
 
       return c.json({ callId: call.id } satisfies UnansweredCallResponse, 201)
     } catch (error) {
@@ -588,6 +606,12 @@ callRoutes.post(
         } satisfies ExtractCallPayload)
       }
 
+      await emitCallWebhookEvent(
+        "call.ended",
+        updated.organizationId,
+        updated.id
+      )
+
       return c.json({
         id: updated.id,
         durationMs,
@@ -688,7 +712,11 @@ callRoutes.patch(
           )
 
         if (results.length === 0) {
-          return { organizationId: call.organizationId, cost: 0 }
+          return {
+            organizationId: call.organizationId,
+            cost: 0,
+            extractionCompleted: false,
+          }
         }
 
         await tx
@@ -721,7 +749,11 @@ callRoutes.patch(
         }
 
         if (!env.IS_CLOUD) {
-          return { organizationId: call.organizationId, cost: 0 }
+          return {
+            organizationId: call.organizationId,
+            cost: 0,
+            extractionCompleted: true,
+          }
         }
 
         await tx
@@ -733,7 +765,11 @@ callRoutes.patch(
           })
           .where(eq(callsTable.id, callId))
 
-        return { organizationId: call.organizationId, cost }
+        return {
+          organizationId: call.organizationId,
+          cost,
+          extractionCompleted: true,
+        }
       })
 
       if (!charge) {
@@ -741,6 +777,14 @@ callRoutes.patch(
       }
 
       await deductOrganizationCredits(charge.organizationId, charge.cost)
+
+      if (charge.extractionCompleted) {
+        await emitCallWebhookEvent(
+          "call.extraction_completed",
+          charge.organizationId,
+          callId
+        )
+      }
 
       return c.json({ id: runId } satisfies CompleteCallExtractionRunResponse)
     } catch (error) {

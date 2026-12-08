@@ -12,6 +12,10 @@ function queue(name: string) {
       async (jobName, data, opts) =>
         ({ id: crypto.randomUUID(), name: jobName, data, opts }) as never
     ),
+    addBulk: vi.fn<Queue["addBulk"]>(
+      async (jobs) =>
+        jobs.map((job) => ({ id: crypto.randomUUID(), ...job })) as never
+    ),
   }
 }
 
@@ -19,3 +23,4 @@ export const emailsQueue = queue("emails")
 export const batchCallsQueue = queue("batch-calls")
 export const knowledgeBaseQueue = queue("knowledge-base")
 export const callExtractionQueue = queue("call-extraction")
+export const webhooksQueue = queue("webhooks")

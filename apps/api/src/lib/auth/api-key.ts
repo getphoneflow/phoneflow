@@ -13,7 +13,9 @@ export function requireApiKey(permissions: Record<string, string[]>) {
       return c.json({ error: "Missing API key" }, 401)
     }
 
-    const result = await auth.api.verifyApiKey({ body: { key, permissions } })
+    const result = await auth.api.verifyApiKey({
+      body: Object.keys(permissions).length ? { key, permissions } : { key },
+    })
     if (result.valid && result.key?.referenceId) {
       c.set("organizationId", result.key.referenceId)
       return next()

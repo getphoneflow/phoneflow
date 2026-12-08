@@ -1,4 +1,4 @@
-import { PauseIcon, PlayIcon, Search } from "lucide-react"
+import { PauseIcon, PlayIcon, PlusIcon, Search } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 
 import { getVoices, type Voice } from "@workspace/shared/models/helpers"
@@ -19,7 +19,7 @@ import { InputGroupAddon } from "@workspace/ui/components/input-group"
 import { env } from "@/lib/env"
 import { useTranslation } from "@/lib/i18n"
 
-function VoiceRow({ voice }: { voice: Voice }) {
+function VoiceRow({ voice }: { voice: Pick<Voice, "id" | "name" | "tags"> }) {
   return (
     <div className="min-w-0 flex-1 text-left">
       <div className="truncate font-medium">{voice.name}</div>
@@ -63,8 +63,9 @@ export function VoiceSelect({
   const { t } = useTranslation()
   const voices = getVoices(modelId)
   const providerSlug = modelId.slice(0, modelId.indexOf("/"))
-  const selectedVoice =
-    voices.find((voice) => voice.id === voiceId) ?? voices[0]
+  const selectedVoice = voices.find((voice) => voice.id === voiceId) ?? null
+  const [open, setOpen] = useState(false)
+  const [query, setQuery] = useState("")
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [playingId, setPlayingId] = useState<string | null>(null)
@@ -107,10 +108,13 @@ export function VoiceSelect({
         autoHighlight
         items={voices}
         value={selectedVoice}
-        readOnly={readOnly || voices.length === 0}
-        onOpenChange={(open) => {
-          if (!open) stop()
+        readOnly={readOnly}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next)
+          if (!next) stop()
         }}
+        onInputValueChange={setQuery}
         onValueChange={(next) => {
           if (next) onVoiceChange(next.id)
         }}
@@ -120,7 +124,11 @@ export function VoiceSelect({
       >
         <ComboboxTrigger className="pl-3">
           <ComboboxValue>
-            {(value: Voice) => <VoiceRow voice={value} />}
+            {(value: Voice | null) => (
+              <VoiceRow
+                voice={value ?? { id: voiceId, name: voiceId, tags: [] }}
+              />
+            )}
           </ComboboxValue>
         </ComboboxTrigger>
         <ComboboxContent className="w-(--anchor-width) max-w-(--anchor-width) min-w-(--anchor-width)">
@@ -135,8 +143,23 @@ export function VoiceSelect({
               </InputGroupAddon>
             </ComboboxInput>
           </div>
-          <ComboboxEmpty>
-            {t("components.flow.sidepanel.voice_select.empty")}
+          <ComboboxEmpty className="px-0.5 pt-0">
+            {query.trim() && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full justify-start"
+                onClick={() => {
+                  onVoiceChange(query.trim())
+                  setOpen(false)
+                }}
+              >
+                <PlusIcon />
+                {t("components.flow.sidepanel.voice_select.use_custom", {
+                  id: query.trim(),
+                })}
+              </Button>
+            )}
           </ComboboxEmpty>
           <ComboboxList className="pt-0 min-h-80">
             {(voice: Voice) => (

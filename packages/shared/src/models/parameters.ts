@@ -262,10 +262,8 @@ export function withTtsVoice<T extends AgentConfig>(
   config: T,
   voice: string
 ): T {
-  const model = config.tts.model
-  const nextVoice = pickFirstVoice(model, voice) ?? voice
   return {
     ...config,
-    tts: buildModelConfig("tts", model, { ...config.tts, voice: nextVoice }),
+    tts: buildModelConfig("tts", config.tts.model, { ...config.tts, voice }),
   }
 }

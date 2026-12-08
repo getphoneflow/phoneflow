@@ -959,10 +959,10 @@
         },
         "voice_select": {
           "label": "Voz",
-          "search": "Buscar voces...",
-          "empty": "No se han encontrado voces",
+          "search": "Buscar voces o pegar un ID de voz...",
           "play": "Reproducir",
-          "pause": "Pausar"
+          "pause": "Pausar",
+          "use_custom": "Usar ID de voz \"{{id}}\""
         },
         "background_audio_select": {
           "label": "Audio de fondo",

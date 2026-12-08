@@ -684,6 +684,18 @@
             "max_retries": {
               "label": "Max retries",
               "description": "Maximum early-generation attempts for one turn"
+            },
+            "base_url": {
+              "label": "Base URL",
+              "description": "OpenAI-compatible API base URL"
+            },
+            "model_id": {
+              "label": "Model ID",
+              "description": "Model name sent to the endpoint"
+            },
+            "api_key": {
+              "label": "API key",
+              "description": "Sent as a Bearer token"
             }
           },
           "transcriber_tab": {

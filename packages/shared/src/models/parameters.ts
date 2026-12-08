@@ -108,7 +108,10 @@ function listParameters(
   return list
 }
 
-export function parameterSchema(parameter: Parameter): z.ZodType {
+export function parameterSchema(
+  parameter: Parameter,
+  messageKey = "schemas.agent_config.parameter"
+): z.ZodType {
   switch (parameter.type) {
     case "enum":
       return z.enum(parameter.options ?? [])
@@ -117,6 +120,12 @@ export function parameterSchema(parameter: Parameter): z.ZodType {
     case "strings":
       return z.array(z.string().trim().min(1))
     case "text":
+      if (parameter.input === "url") {
+        return z.httpUrl(`${messageKey}.invalid`)
+      }
+      if (parameter.required) {
+        return z.string().trim().min(1, `${messageKey}.required`)
+      }
       return z.string()
     case "number":
     case "integer": {
@@ -153,7 +162,11 @@ function selectionSchema(
     shape.voice = z.string(voiceRequired).trim().min(1, voiceRequired)
   }
   for (const [key, parameter] of listParameters(modelParameters.parameters)) {
-    shape[key] = parameterSchema(parameter)
+    const field = key.replace(/[A-Z]/g, (char) => `_${char.toLowerCase()}`)
+    shape[key] = parameterSchema(
+      parameter,
+      `schemas.agent_config.${kind}_config.${field}`
+    )
   }
 
   return z.strictObject(shape)

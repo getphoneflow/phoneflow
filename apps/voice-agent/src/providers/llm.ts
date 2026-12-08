@@ -53,6 +53,15 @@ export function LLM(config: AgentConfig["llm"]): llm.LLM {
         reasoningEffort: config.reasoningEffort as openai.ReasoningEffort,
         toolChoice: config.toolChoice,
       })
+    case "custom":
+      return new openai.LLM({
+        model: config.modelId,
+        baseURL: config.baseUrl,
+        apiKey: config.apiKey || "none",
+        temperature: config.temperature,
+        maxCompletionTokens: config.maxTokens,
+        toolChoice: config.toolChoice,
+      })
     case "deepinfra":
       return new openai.LLM({
         model,

@@ -2096,6 +2096,41 @@ export const MODELS: ModelsCatalog = {
         },
       },
     },
+    custom: {
+      name: "Custom",
+      parameters: {},
+      models: {
+        openai: {
+          name: "OpenAI compatible",
+          usdPerMinute: 0,
+          latencyMs: 0,
+          score: 0,
+          parameters: {
+            baseUrl: { type: "text", default: "", input: "url" },
+            modelId: {
+              type: "text",
+              default: "",
+              input: "text",
+              required: true,
+            },
+            apiKey: { type: "text", default: "", input: "password" },
+            temperature: {
+              type: "number",
+              default: 0,
+              min: 0,
+              max: 2,
+              step: 0.1,
+            },
+            maxTokens: { type: "integer", default: 4096, min: 1 },
+            toolChoice: {
+              type: "enum",
+              default: "auto",
+              options: ["auto", "none", "required"],
+            },
+          },
+        },
+      },
+    },
   },
   tts: {
     cartesia: {

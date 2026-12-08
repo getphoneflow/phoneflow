@@ -15,6 +15,12 @@
       "llm_config": {
         "model": {
           "required": "Language model is required"
+        },
+        "base_url": {
+          "invalid": "Base URL must be a valid http(s) URL"
+        },
+        "model_id": {
+          "required": "Model ID is required"
         }
       },
       "tts_config": {

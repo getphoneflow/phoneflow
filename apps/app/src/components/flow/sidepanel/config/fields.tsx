@@ -16,6 +16,7 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { PasswordInput } from "@workspace/ui/components/password-input"
 import {
   Select,
   SelectContent,
@@ -234,6 +235,71 @@ export function StringListField({
   )
 }
 
+export function InputField({
+  label,
+  description,
+  value,
+  onChange,
+  type = "text",
+  placeholder,
+  readOnly,
+}: {
+  label: string
+  description?: string
+  value: string
+  onChange: (value: string) => void
+  type?: "text" | "url"
+  placeholder?: string
+  readOnly?: boolean
+}) {
+  return (
+    <Field>
+      <FieldLabel>{label}</FieldLabel>
+      {description ? <FieldDescription>{description}</FieldDescription> : null}
+      <Input
+        type={type}
+        autoComplete="off"
+        placeholder={placeholder}
+        readOnly={readOnly}
+        disabled={readOnly}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </Field>
+  )
+}
+
+export function PasswordField({
+  label,
+  description,
+  value,
+  onChange,
+  placeholder,
+  readOnly,
+}: {
+  label: string
+  description?: string
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  readOnly?: boolean
+}) {
+  return (
+    <Field>
+      <FieldLabel>{label}</FieldLabel>
+      {description ? <FieldDescription>{description}</FieldDescription> : null}
+      <PasswordInput
+        autoComplete="new-password"
+        placeholder={placeholder}
+        readOnly={readOnly}
+        disabled={readOnly}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </Field>
+  )
+}
+
 export function TextField({
   label,
   description,
@@ -311,6 +377,36 @@ export function ModelParameterField<
         checked={(value as boolean | undefined) ?? parameter.default}
         readOnly={readOnly}
         onCheckedChange={(next) => onChange(next as Value)}
+      />
+    )
+  }
+
+  if (parameter.type === "text" && parameter.input === "password") {
+    return (
+      <PasswordField
+        label={label}
+        description={description}
+        value={(value as string | undefined) ?? parameter.default}
+        placeholder={placeholder}
+        readOnly={readOnly}
+        onChange={(next) => onChange(next as Value)}
+      />
+    )
+  }
+
+  if (
+    parameter.type === "text" &&
+    (parameter.input === "text" || parameter.input === "url")
+  ) {
+    return (
+      <InputField
+        label={label}
+        description={description}
+        value={(value as string | undefined) ?? parameter.default}
+        type={parameter.input}
+        placeholder={placeholder}
+        readOnly={readOnly}
+        onChange={(next) => onChange(next as Value)}
       />
     )
   }

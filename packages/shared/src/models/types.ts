@@ -32,6 +32,9 @@ export type SttConfig = {
 
 export type LlmConfig = {
   model: string
+  baseUrl?: string
+  modelId?: string
+  apiKey?: string
   temperature?: number
 
   maxTokens?: number
@@ -103,6 +106,8 @@ export type StringsParameter = {
 export type TextParameter = {
   type: "text"
   default: string
+  input?: "textarea" | "text" | "url" | "password"
+  required?: boolean
 }
 
 export type Parameter =

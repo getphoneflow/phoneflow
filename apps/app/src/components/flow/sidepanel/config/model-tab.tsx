@@ -51,6 +51,40 @@ export function ModelTab() {
       />
 
       <ModelParameterField
+        parameter={parameters?.baseUrl}
+        value={llm.baseUrl}
+        label={t("components.flow.sidepanel.config.model_tab.base_url.label")}
+        description={t(
+          "components.flow.sidepanel.config.model_tab.base_url.description"
+        )}
+        placeholder="https://api.example.com/v1"
+        readOnly={readOnly}
+        onChange={(baseUrl) => patchLlm({ baseUrl })}
+      />
+
+      <ModelParameterField
+        parameter={parameters?.modelId}
+        value={llm.modelId}
+        label={t("components.flow.sidepanel.config.model_tab.model_id.label")}
+        description={t(
+          "components.flow.sidepanel.config.model_tab.model_id.description"
+        )}
+        readOnly={readOnly}
+        onChange={(modelId) => patchLlm({ modelId })}
+      />
+
+      <ModelParameterField
+        parameter={parameters?.apiKey}
+        value={llm.apiKey}
+        label={t("components.flow.sidepanel.config.model_tab.api_key.label")}
+        description={t(
+          "components.flow.sidepanel.config.model_tab.api_key.description"
+        )}
+        readOnly={readOnly}
+        onChange={(apiKey) => patchLlm({ apiKey })}
+      />
+
+      <ModelParameterField
         parameter={parameters?.temperature}
         value={llm.temperature}
         label={t(

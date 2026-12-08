@@ -684,6 +684,18 @@
             "max_retries": {
               "label": "Máximo de reintentos",
               "description": "Número máximo de intentos de generación anticipada por turno"
+            },
+            "base_url": {
+              "label": "URL base",
+              "description": "URL base de la API compatible con OpenAI"
+            },
+            "model_id": {
+              "label": "ID del modelo",
+              "description": "Nombre del modelo enviado al endpoint"
+            },
+            "api_key": {
+              "label": "Clave de API",
+              "description": "Se envía como token Bearer"
             }
           },
           "transcriber_tab": {

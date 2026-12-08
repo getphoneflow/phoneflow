@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest"
 import { createDefaultAgentConfig } from "@workspace/shared/agents/templates/defaults"
 import { agentConfigSchema } from "@workspace/shared/api/agent-config/schemas"
 import type { AgentConfig } from "@workspace/shared/api/agent-config/types"
+import { withLlmModel } from "@workspace/shared/models/parameters"
 
 type Node = AgentConfig["nodes"][number]
 type Edge = AgentConfig["edges"][number]
@@ -68,6 +69,25 @@ function webhook(overrides: Record<string, unknown> = {}) {
 describe("agentConfigSchema", () => {
   it("accepts the default agent template", () => {
     expect(errors(config())).toEqual([])
+  })
+
+  it("validates the custom OpenAI-compatible LLM fields", () => {
+    const custom = withLlmModel(config(), "custom/openai")
+
+    expect(errors(custom)).toEqual([
+      "schemas.agent_config.llm_config.base_url.invalid",
+      "schemas.agent_config.llm_config.model_id.required",
+    ])
+    expect(
+      errors({
+        ...custom,
+        llm: {
+          ...custom.llm,
+          baseUrl: "https://llm.example.com/v1",
+          modelId: "my-model",
+        },
+      })
+    ).toEqual([])
   })
 
   describe("flow graph", () => {

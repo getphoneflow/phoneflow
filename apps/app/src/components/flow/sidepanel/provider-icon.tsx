@@ -1,4 +1,5 @@
 import { cn } from "cn"
+import { ServerIcon } from "lucide-react"
 import type { ComponentType, SVGProps } from "react"
 
 import { AnthropicIcon } from "@/components/logos/anthropic"
@@ -33,6 +34,7 @@ const PROVIDER_ICONS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   cartesia: CartesiaIcon,
   cerebras: CerebrasIcon,
   cloudflare: CloudflareIcon,
+  custom: ServerIcon,
   deepgram: DeepgramIcon,
   deepinfra: DeepinfraIcon,
   deepseek: DeepSeekIcon,

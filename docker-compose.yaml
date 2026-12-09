@@ -4,6 +4,7 @@ configs:
       {$$FRONTEND_URL} {
         root * /srv
         encode
+        header /env.js Cache-Control no-store
         try_files {path} /index.html
         file_server
       }

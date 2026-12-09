@@ -1,5 +1,7 @@
 import { vi } from "vitest"
 
+export const isStripeConfigured = true
+
 export const stripe = {
   customers: {
     create: vi.fn(async () => ({ id: `cus_${crypto.randomUUID()}` })),

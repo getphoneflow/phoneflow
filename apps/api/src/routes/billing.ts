@@ -26,14 +26,10 @@ import {
 import { env } from "@/lib/env"
 import { t } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
-import { stripe } from "@/lib/stripe"
+import { isStripeConfigured, stripe } from "@/lib/stripe"
 import { validator } from "@/lib/validator"
 
 export const billingRoutes = new Hono()
-
-function isStripeConfigured() {
-  return Boolean(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET)
-}
 
 billingRoutes.get("/", requireOrganization, async (c) => {
   const organizationId = c.get("organizationId")
@@ -72,7 +68,7 @@ billingRoutes.get("/invoices", requireOrganization, async (c) => {
       },
     })
 
-    if (!org?.stripeCustomerId || !isStripeConfigured()) {
+    if (!org?.stripeCustomerId || !isStripeConfigured) {
       return c.json([] satisfies BillingInvoicesResponse)
     }
 
@@ -116,7 +112,7 @@ billingRoutes.post(
       )
     }
 
-    if (!isStripeConfigured()) {
+    if (!isStripeConfigured) {
       return c.json({ error: t(locale, "billing.not_configured") }, 503)
     }
 
@@ -194,7 +190,7 @@ billingRoutes.post(
     const organizationId = c.get("organizationId")
     const { sessionId } = c.req.valid("json")
 
-    if (!isStripeConfigured()) {
+    if (!isStripeConfigured) {
       return c.json({ error: t(locale, "billing.not_configured") }, 503)
     }
 
@@ -273,7 +269,7 @@ billingRoutes.put(
     const organizationId = c.get("organizationId")
     const { enabled, amount, threshold } = c.req.valid("json")
 
-    if (!isStripeConfigured()) {
+    if (!isStripeConfigured) {
       return c.json({ error: t(locale, "billing.not_configured") }, 503)
     }
 
@@ -338,7 +334,7 @@ billingRoutes.post(
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
 
-    if (!isStripeConfigured()) {
+    if (!isStripeConfigured) {
       return c.json({ error: t(locale, "billing.not_configured") }, 503)
     }
 

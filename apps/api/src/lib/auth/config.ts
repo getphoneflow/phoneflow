@@ -29,7 +29,7 @@ import { env } from "@/lib/env"
 import { resolveLocale } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
 import { emailsQueue } from "@/lib/queues"
-import { stripe as stripeClient } from "@/lib/stripe"
+import { isStripeConfigured, stripe as stripeClient } from "@/lib/stripe"
 
 const cookiePrefix =
   env.NODE_ENV === "development" ? `phoneflow-${env.PORT}` : "phoneflow"
@@ -143,7 +143,7 @@ export const auth = betterAuth({
       },
       organizationHooks: {
         async beforeCreateOrganization({ organization: org, user }) {
-          if (!env.IS_CLOUD) {
+          if (!env.IS_CLOUD || !isStripeConfigured) {
             return
           }
 

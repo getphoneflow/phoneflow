@@ -18,7 +18,8 @@ Build voice agents by connecting nodes, deploy them to handle inbound and outbou
 ## Self-Hosting
 
 ```bash
-cp .env.example .env    # fill in the required values
+curl -fsSLO https://raw.githubusercontent.com/getphoneflow/phoneflow/main/docker-compose.yaml
+nano .env    # fill in the variables from .env.example
 docker compose up -d
 ```
 

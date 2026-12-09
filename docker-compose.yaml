@@ -32,9 +32,7 @@ configs:
 
 services:
   caddy:
-    build:
-      context: .
-      dockerfile: apps/app/Dockerfile
+    image: phoneflow/app:latest
     restart: unless-stopped
     environment:
       FRONTEND_URL: ${FRONTEND_URL}
@@ -112,12 +110,10 @@ services:
           for bucket in phoneflow-private phoneflow-public; do
             echo "s3.bucket.create -name $$bucket" | weed shell >/dev/null 2>&1 || true
           done
-          weed filer.copy /background/*.mp3 http://localhost:8888/buckets/phoneflow-public/background/ >/dev/null
         ) &
         exec /entrypoint.sh server -dir=/data -s3 -s3.port=8333 -s3.config=/etc/seaweedfs/s3.json
     volumes:
       - seaweedfs-data:/data
-      - ./apps/voice-agent/background:/background:ro
     healthcheck:
       test:
         ["CMD-SHELL", "curl -sf 127.0.0.1:9333/cluster/status | grep -q true"]
@@ -198,9 +194,7 @@ services:
       - livekit
 
   migrate:
-    build:
-      context: .
-      dockerfile: packages/db/Dockerfile
+    image: phoneflow/migrate:latest
     environment:
       DATABASE_URL: postgres://phoneflow:${POSTGRES_PASSWORD}@postgres:5432/phoneflow
     depends_on:
@@ -208,9 +202,7 @@ services:
         condition: service_healthy
 
   api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
+    image: phoneflow/api:latest
     restart: unless-stopped
     network_mode: service:livekit
     environment:
@@ -258,9 +250,7 @@ services:
         condition: service_started
 
   worker:
-    build:
-      context: .
-      dockerfile: apps/worker/Dockerfile
+    image: phoneflow/worker:latest
     restart: unless-stopped
     environment:
       REDIS_URL: redis://redis:6379
@@ -286,9 +276,7 @@ services:
         condition: service_healthy
 
   voice-agent:
-    build:
-      context: .
-      dockerfile: apps/voice-agent/Dockerfile
+    image: phoneflow/voice-agent:latest
     restart: unless-stopped
     env_file: .env
     environment:

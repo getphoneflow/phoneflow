@@ -1,7 +1,7 @@
 configs:
   caddyfile:
     content: |
-      {$$APP_URL} {
+      {$$FRONTEND_URL} {
         root * /srv
         encode
         try_files {path} /index.html
@@ -35,16 +35,13 @@ services:
     build:
       context: .
       dockerfile: apps/app/Dockerfile
-      args:
-        VITE_FRONTEND_URL: ${APP_URL}
-        VITE_API_URL: ${API_URL}
-        VITE_PUBLIC_S3_URL: ${STORAGE_URL}/phoneflow-public
     restart: unless-stopped
     environment:
-      APP_URL: ${APP_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
       API_URL: ${API_URL}
       LIVEKIT_URL: ${LIVEKIT_URL}
       STORAGE_URL: ${STORAGE_URL}
+      PUBLIC_S3_URL: ${STORAGE_URL}/phoneflow-public
     configs:
       - source: caddyfile
         target: /etc/caddy/Caddyfile
@@ -218,7 +215,7 @@ services:
     network_mode: service:livekit
     environment:
       IS_CLOUD: "false"
-      FRONTEND_URL: ${APP_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
       API_URL: ${API_URL}
       LIVEKIT_URL: ${LIVEKIT_URL}
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}

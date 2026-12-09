@@ -25,6 +25,10 @@ docker compose up -d
 
 Then open http://localhost
 
+## Deploy on Railway
+
+[![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/phoneflow?referralCode=iN2gGs)
+
 ## Local Development
 
 ```bash

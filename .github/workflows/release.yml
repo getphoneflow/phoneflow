@@ -5,12 +5,8 @@ on:
     types:
       - published
 
-permissions:
-  contents: read
-
 jobs:
   release:
-    runs-on: ubuntu-latest
     strategy:
       matrix:
         include:
@@ -24,28 +20,27 @@ jobs:
             dockerfile: apps/voice-agent/Dockerfile
           - image: migrate
             dockerfile: packages/db/Dockerfile
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: docker/setup-buildx-action@v3
+    uses: docker/github-builder/.github/workflows/build.yml@v1
 
-      - uses: docker/login-action@v3
-        with:
+    permissions:
+      contents: read
+      id-token: write
+
+    with:
+      file: ${{ matrix.dockerfile }}
+      platforms: linux/amd64,linux/arm64
+      build-args: GIT_SHA=${{ github.sha }}
+      output: image
+      push: true
+      meta-images: ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.image }}
+      meta-tags: type=semver,pattern={{version}}
+      cache: true
+      cache-mode: max
+      cache-scope: ${{ matrix.image }}
+
+    secrets:
+      registry-auths: |
+        - registry: docker.io
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.image }}
-          tags: type=semver,pattern={{version}}
-
-      - uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: ${{ matrix.dockerfile }}
-          build-args: GIT_SHA=${{ github.sha }}
-          tags: ${{ steps.meta.outputs.tags }}
-          push: true
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.image }}

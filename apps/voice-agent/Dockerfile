@@ -24,6 +24,8 @@ RUN pnpm --filter voice-agent build
 FROM node:26-slim
 WORKDIR /app
 
+RUN apt-get update -qq && apt-get install --no-install-recommends -y ca-certificates && rm -rf /var/lib/apt/lists/*
+
 COPY --from=prod-deps /app ./
 COPY --from=build /app/apps/voice-agent/dist ./apps/voice-agent/dist
 COPY apps/voice-agent/background ./background

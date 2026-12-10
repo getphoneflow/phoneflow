@@ -26,6 +26,7 @@ import { env } from "@/lib/env"
 import { getPrivateObject, privateConfig, privateS3Configured } from "@/lib/s3"
 
 const ROOM_PREFIX = "call-"
+const EGRESS_STARTUP_DELAY_NS = 500_000_000n
 export const MONITOR_IDENTITY_PREFIX = "monitor-"
 
 type CreateAccessTokenOptions = {
@@ -167,7 +168,9 @@ export async function stopCallRecording(roomName: string) {
   const active = await egress.listEgress({ roomName, active: true })
   await Promise.all(active.map((item) => egress.stopEgress(item.egressId)))
 
-  const startedAtNs = active[0].fileResults[0].startedAt
+  const startedAtNs =
+    active[0].fileResults[0]?.startedAt ??
+    active[0].startedAt + EGRESS_STARTUP_DELAY_NS
   const startedAt = Number(startedAtNs / 1_000_000n)
   return new Date(startedAt)
 }

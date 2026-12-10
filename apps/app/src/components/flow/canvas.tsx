@@ -59,6 +59,7 @@ export default function Canvas() {
         animated: true,
       }}
       fitView
+      panOnScroll
       forceColorMode={theme === "system" ? undefined : theme}
       selectNodesOnDrag={false}
       proOptions={{ hideAttribution: true }}

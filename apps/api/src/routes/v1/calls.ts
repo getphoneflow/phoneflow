@@ -1,8 +1,4 @@
-import {
-  type AnyRelationsFilter,
-  count,
-  relationsFilterToSQL,
-} from "drizzle-orm"
+import { EmptyFilter } from "drizzle-orm"
 import { Hono } from "hono"
 import { describeRoute, resolver, validator } from "hono-openapi"
 import { z } from "zod"
@@ -257,25 +253,24 @@ callRoutes.get(
       Parameters<typeof db.query.callsTable.findMany>[0]
     >["where"] = {
       organizationId: c.get("organizationId"),
-      agentId: query.agentId,
-      batchCallId: query.batchCallId,
-      contactId: query.contactId,
-      channel: query.channel,
-      direction: query.direction,
-      status: query.status,
+      agentId: query.agentId ?? EmptyFilter,
+      batchCallId: query.batchCallId ?? EmptyFilter,
+      contactId: query.contactId ?? EmptyFilter,
+      channel: query.channel ?? EmptyFilter,
+      direction: query.direction ?? EmptyFilter,
+      status: query.status ?? EmptyFilter,
     }
 
     if (query.startedAfter || query.startedBefore) {
       where.startedAt = {
-        gte: query.startedAfter ? new Date(query.startedAfter) : undefined,
-        lte: query.startedBefore ? new Date(query.startedBefore) : undefined,
+        gte: query.startedAfter ? new Date(query.startedAfter) : EmptyFilter,
+        lte: query.startedBefore ? new Date(query.startedBefore) : EmptyFilter,
       }
     }
 
-    const [{ total }] = await db
-      .select({ total: count() })
-      .from(callsTable)
-      .where(relationsFilterToSQL(callsTable, where as AnyRelationsFilter))
+    const total = await db.$count(
+      db.query.callsTable.findMany({ where, columns: { id: true } })
+    )
 
     const items = await db.query.callsTable.findMany({
       where,

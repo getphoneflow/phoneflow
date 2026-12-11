@@ -1,28 +1,44 @@
 {
+  "type": "base",
+  "version": "10",
+  "dialect": "postgres",
   "id": "0d31a8b1-27c7-4c76-a1cf-3fac60ce79e3",
   "prevIds": [
     "00000000-0000-0000-0000-000000000000"
   ],
-  "version": "8",
-  "dialect": "postgres",
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "users"
+      ],
+      "writes": [
+        "s|tbl|public.users",
+        "n|tbl|public.users",
+        "e|tbl|public.users",
+        "n|rel|public.users",
+        "n|type|public.users",
+        "n|rel|public.users_pkey",
+        "n|rel|public.users_email_unique"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    }
+  ],
   "ddl": [
     {
-      "isRlsEnabled": false,
-      "name": "users",
       "schema": "public",
+      "name": "users",
+      "isRlsEnabled": false,
       "entityType": "tables"
     },
     {
-      "columns": [
-        "id"
-      ],
-      "nameExplicit": false,
-      "name": "users_pkey",
       "schema": "public",
       "table": "users",
-      "entityType": "pks"
-    },
-    {
+      "name": "id",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -39,12 +55,12 @@
         "cache": 1,
         "cycle": false
       },
-      "name": "id",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "name",
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
@@ -52,12 +68,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "name",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "age",
       "type": "integer",
       "typeSchema": null,
       "notNull": true,
@@ -65,12 +81,12 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "age",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "email",
       "type": "varchar(255)",
       "typeSchema": null,
       "notNull": true,
@@ -78,22 +94,28 @@
       "default": null,
       "generated": null,
       "identity": null,
-      "name": "email",
-      "schema": "public",
-      "table": "users",
       "entityType": "columns"
     },
     {
+      "schema": "public",
+      "table": "users",
+      "name": "users_pkey",
+      "columns": [
+        "id"
+      ],
+      "nameExplicit": false,
+      "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "users",
+      "name": "users_email_unique",
       "nameExplicit": false,
       "columns": [
         "email"
       ],
       "nullsNotDistinct": false,
-      "name": "users_email_unique",
-      "schema": "public",
-      "table": "users",
       "entityType": "uniques"
     }
-  ],
-  "renames": []
+  ]
 }

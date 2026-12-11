@@ -27,7 +27,7 @@
     "@electric-sql/pglite": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "^8.23.1",
-    "drizzle-kit": "1.0.0-rc.4",
+    "drizzle-kit": "catalog:",
     "tsx": "catalog:"
   }
 }

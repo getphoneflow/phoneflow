@@ -1,11 +1,4 @@
-import {
-  type AnyRelationsFilter,
-  and,
-  count,
-  eq,
-  isNull,
-  relationsFilterToSQL,
-} from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import { Hono } from "hono"
 
 import { db } from "@workspace/db/client"
@@ -1186,10 +1179,9 @@ callRoutes.get(
         }
       }
 
-      const [{ total }] = await db
-        .select({ total: count() })
-        .from(callsTable)
-        .where(relationsFilterToSQL(callsTable, where as AnyRelationsFilter))
+      const total = await db.$count(
+        db.query.callsTable.findMany({ where, columns: { id: true } })
+      )
 
       const items = await db.query.callsTable.findMany({
         where,

@@ -1,8 +1,4 @@
-import {
-  type AnyRelationsFilter,
-  count,
-  relationsFilterToSQL,
-} from "drizzle-orm"
+import { EmptyFilter } from "drizzle-orm"
 import { Hono } from "hono"
 import { describeRoute, resolver, validator } from "hono-openapi"
 import { z } from "zod"
@@ -119,14 +115,13 @@ contactRoutes.get(
       Parameters<typeof db.query.contactsTable.findMany>[0]
     >["where"] = {
       organizationId: c.get("organizationId"),
-      phoneNumber: query.phoneNumber,
-      externalId: query.externalId,
+      phoneNumber: query.phoneNumber ?? EmptyFilter,
+      externalId: query.externalId ?? EmptyFilter,
     }
 
-    const [{ total }] = await db
-      .select({ total: count() })
-      .from(contactsTable)
-      .where(relationsFilterToSQL(contactsTable, where as AnyRelationsFilter))
+    const total = await db.$count(
+      db.query.contactsTable.findMany({ where, columns: { id: true } })
+    )
 
     const items = await db.query.contactsTable.findMany({
       where,

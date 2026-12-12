@@ -17,10 +17,6 @@ Phoneflow is a platform to build voice agents by connecting nodes on a canvas, d
 - `packages/i18n` — All user-facing strings as key-value JSON tree for every supported locale.
 - `packages/email` — React Email templates + nodemailer transport.
 
-### Infra
-
-- `infra/` — VPS deploy (LiveKit, SIP, egress, OTEL, voice-agent).
-
 ## Patterns
 
 ### Shared schemas and types

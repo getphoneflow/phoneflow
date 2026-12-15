@@ -31,11 +31,6 @@
           "required": "Voice is required"
         }
       },
-      "flow_node_instructions": {
-        "text": {
-          "required": "Conversation instructions are required"
-        }
-      },
       "variable_key": {
         "required": "Variable key is required",
         "format": "Variable key must be lowercase letters, numbers, or underscores",
@@ -114,11 +109,31 @@
         }
       },
       "flow_node_config": {
-        "conversation_name": {
-          "required": "Conversation node name is required"
+        "name": {
+          "required": "Node name is required"
         },
-        "end_name": {
-          "required": "End node name is required"
+        "conversation_prompt": {
+          "required": "Conversation prompt is required"
+        },
+        "say_text": {
+          "required": "Say text is required"
+        },
+        "tool_id": {
+          "required": "Select a tool"
+        },
+        "transfer_call_destination": {
+          "required": "Destination is required",
+          "invalid": "Enter a valid phone number or variable"
+        },
+        "transfer_call_timeout": {
+          "invalid": "Timeout must be between 1 and 120s"
+        },
+        "press_digit_digits": {
+          "required": "Digits are required",
+          "invalid": "Use only 0-9, *, #, or variables"
+        },
+        "press_digit_delay": {
+          "invalid": "Delay must be between 0 and 10000ms"
         }
       },
       "expression_condition": {
@@ -149,7 +164,9 @@
         "edges": {
           "duplicate": "Duplicate transition",
           "disconnected": "Transition is disconnected",
-          "always_alone": "Always transition must be the only transition on that node"
+          "always_alone": "Always transition must be the only transition on that node",
+          "transfer_failed_alone": "Only one transfer failed transition is allowed",
+          "condition_not_allowed": "This transition type is not supported on this node"
         },
         "tools": {
           "duplicate": "Duplicate tool",

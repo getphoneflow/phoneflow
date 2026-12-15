@@ -21,6 +21,15 @@ function errors(value: AgentConfig) {
   return result.success ? [] : result.error.issues.map((issue) => issue.message)
 }
 
+function startNode(id = "start-2"): Node {
+  return {
+    id,
+    type: "start",
+    position: { x: 0, y: 0 },
+    data: { name: "Start", startSpeaker: "agent" },
+  }
+}
+
 function conversation(
   id: string,
   data: Partial<Extract<Node, { type: "conversation" }>["data"]> = {}
@@ -29,7 +38,66 @@ function conversation(
     id,
     type: "conversation",
     position: { x: 0, y: 0 },
-    data: { name: id, instructions: { type: "prompt", text: "Talk" }, ...data },
+    data: { name: id, prompt: "Talk", ...data },
+  }
+}
+
+function sayNode(id: string, text = "Hello there"): Node {
+  return {
+    id,
+    type: "say",
+    position: { x: 0, y: 0 },
+    data: { name: id, text },
+  }
+}
+
+function toolNode(
+  id: string,
+  data: Partial<Extract<Node, { type: "tool" }>["data"]> = {}
+): Node {
+  return {
+    id,
+    type: "tool",
+    position: { x: 0, y: 0 },
+    data: {
+      name: id,
+      toolId: "tool-1",
+      ...data,
+    },
+  }
+}
+
+function transferCall(
+  id: string,
+  data: Partial<Extract<Node, { type: "transfer_call" }>["data"]> = {}
+): Node {
+  return {
+    id,
+    type: "transfer_call",
+    position: { x: 0, y: 0 },
+    data: {
+      name: id,
+      destination: "+14155551234",
+      timeoutSec: 30,
+      ...data,
+    },
+  }
+}
+
+function pressDigit(
+  id: string,
+  data: Partial<Extract<Node, { type: "press_digit" }>["data"]> = {}
+): Node {
+  return {
+    id,
+    type: "press_digit",
+    position: { x: 0, y: 0 },
+    data: {
+      name: id,
+      digits: "123#",
+      delayMs: 0,
+      ...data,
+    },
   }
 }
 
@@ -95,8 +163,8 @@ describe("agentConfigSchema", () => {
       expect(
         errors(
           config((c) => {
-            c.nodes = [conversation("a"), c.nodes[1]]
-            c.edges = []
+            c.nodes = c.nodes.filter((node) => node.type !== "start")
+            c.edges = c.edges.filter((entry) => entry.source !== "start")
           })
         )
       ).toContain("schemas.agent_config.agent_config.nodes.start_required")
@@ -104,10 +172,67 @@ describe("agentConfigSchema", () => {
       expect(
         errors(
           config((c) => {
-            c.nodes.push(conversation("second", { isStart: true }))
+            c.nodes.push(startNode("start-2"))
+            c.edges.push(edge("e2", "start-2", "end", { type: "always" }))
           })
         )
       ).toContain("schemas.agent_config.agent_config.nodes.start_only_one")
+    })
+
+    it("allows branching directly from start with expression edges", () => {
+      const valid = config((c) => {
+        c.nodes.push(conversation("outbound"))
+        c.edges = [
+          edge("e-out", "start", "outbound", {
+            type: "expression",
+            match: "all",
+            conditions: [
+              {
+                variable: "direction",
+                operator: "equals",
+                value: "outbound",
+              },
+            ],
+          }),
+          edge("e-in", "start", "conversation", {
+            type: "expression",
+            match: "all",
+            conditions: [
+              {
+                variable: "direction",
+                operator: "not_equals",
+                value: "outbound",
+              },
+            ],
+          }),
+          edge("edge", "conversation", "end"),
+        ]
+      })
+      expect(errors(valid)).toEqual([])
+
+      const withPrompt = config((c) => {
+        c.edges = [
+          edge("start-edge", "start", "conversation", {
+            type: "prompt",
+            prompt: "Never allowed on start",
+          }),
+        ]
+      })
+      expect(errors(withPrompt)).toContain(
+        "schemas.agent_config.agent_config.edges.condition_not_allowed"
+      )
+    })
+
+    it("rejects outgoing edges from end", () => {
+      expect(
+        errors(
+          config((c) => {
+            c.edges.push(edge("from-end", "end", "conversation"))
+          })
+        )
+      ).toContain(
+        "schemas.agent_config.agent_config.edges.condition_not_allowed"
+      )
     })
 
     it("rejects duplicate node ids", () => {
@@ -144,6 +269,7 @@ describe("agentConfigSchema", () => {
       const withAlways = config((c) => {
         c.nodes.push(conversation("other"))
         c.edges = [
+          c.edges[0],
           edge("e1", "conversation", "end", { type: "always" }),
           edge("e2", "conversation", "other"),
         ]
@@ -153,9 +279,23 @@ describe("agentConfigSchema", () => {
       )
 
       const alone = config((c) => {
-        c.edges = [edge("e1", "conversation", "end", { type: "always" })]
+        c.edges = [
+          c.edges[0],
+          edge("e1", "conversation", "end", { type: "always" }),
+        ]
       })
       expect(errors(alone)).toEqual([])
+
+      const multipleTransferFailed = config((c) => {
+        c.nodes.push(transferCall("tx"))
+        c.edges.push(
+          edge("tx-1", "tx", "end", { type: "always" }),
+          edge("tx-2", "tx", "conversation", { type: "always" })
+        )
+      })
+      expect(errors(multipleTransferFailed)).toContain(
+        "schemas.agent_config.agent_config.edges.transfer_failed_alone"
+      )
     })
 
     it("requires a value for comparison operators but not for exists", () => {
@@ -163,6 +303,7 @@ describe("agentConfigSchema", () => {
         return config((c) => {
           c.dynamicVariables = [{ key: "age" }]
           c.edges = [
+            c.edges[0],
             edge("e1", "conversation", "end", {
               type: "expression",
               match: "all",
@@ -177,6 +318,181 @@ describe("agentConfigSchema", () => {
       )
       expect(errors(withCondition("greater_than", "18"))).toEqual([])
       expect(errors(withCondition("exists"))).toEqual([])
+    })
+  })
+
+  describe("action nodes", () => {
+    it("validates say nodes with always or expression branching", () => {
+      const linear = config((c) => {
+        c.dynamicVariables = [{ key: "customer_name" }]
+        c.nodes.push(sayNode("greet", "Hi {{customer_name}}"))
+        c.edges = [
+          edge("start-edge", "start", "greet", { type: "always" }),
+          edge("e1", "greet", "conversation", { type: "always" }),
+          edge("edge", "conversation", "end"),
+        ]
+      })
+      expect(errors(linear)).toEqual([])
+
+      const branching = config((c) => {
+        c.dynamicVariables = [{ key: "tier" }]
+        c.nodes.push(sayNode("intro", "Welcome"))
+        c.edges = [
+          edge("start-edge", "start", "intro", { type: "always" }),
+          edge("e1", "intro", "conversation", {
+            type: "expression",
+            match: "all",
+            conditions: [
+              { variable: "tier", operator: "equals", value: "vip" },
+            ],
+          }),
+          edge("e2", "intro", "end", {
+            type: "expression",
+            match: "all",
+            conditions: [
+              { variable: "tier", operator: "not_equals", value: "vip" },
+            ],
+          }),
+        ]
+      })
+      expect(errors(branching)).toEqual([])
+    })
+
+    it("validates tool nodes with deterministic-only branching", () => {
+      const valid = config((c) => {
+        c.tools = [
+          webhook({
+            responseVariables: [{ name: "order_status", path: "status" }],
+          }),
+        ]
+        c.nodes.push(toolNode("fn", { toolId: "tool-1" }))
+        c.edges = [
+          edge("start-edge", "start", "fn", { type: "always" }),
+          edge("e-ok", "fn", "conversation", {
+            type: "expression",
+            match: "all",
+            conditions: [
+              {
+                variable: "order_status",
+                operator: "equals",
+                value: "found",
+              },
+            ],
+          }),
+          edge("e-fail", "fn", "end", {
+            type: "expression",
+            match: "all",
+            conditions: [
+              {
+                variable: "order_status",
+                operator: "not_equals",
+                value: "found",
+              },
+            ],
+          }),
+        ]
+      })
+      expect(errors(valid)).toEqual([])
+
+      const withPrompt = config((c) => {
+        c.tools = [webhook()]
+        c.nodes.push(toolNode("fn"))
+        c.edges = [
+          edge("start-edge", "start", "fn", { type: "always" }),
+          edge("e1", "fn", "conversation", {
+            type: "prompt",
+            prompt: "Order found",
+          }),
+        ]
+      })
+      expect(errors(withPrompt)).toContain(
+        "schemas.agent_config.agent_config.edges.condition_not_allowed"
+      )
+
+      const unknownTool = config((c) => {
+        c.nodes.push(toolNode("fn", { toolId: "missing" }))
+        c.edges = [
+          edge("start-edge", "start", "fn", { type: "always" }),
+          edge("e1", "fn", "conversation", { type: "always" }),
+        ]
+      })
+      expect(errors(unknownTool)).toContain(
+        "schemas.agent_config.agent_config.nodes.unknown_tool"
+      )
+    })
+
+    it("validates transfer_call destination, variable interpolation, and fallback edge", () => {
+      const withE164 = config((c) => {
+        c.nodes.push(transferCall("tx"))
+        c.edges = [
+          edge("start-edge", "start", "conversation", { type: "always" }),
+          edge("e1", "conversation", "tx"),
+          edge("e2", "tx", "end", { type: "always" }),
+        ]
+      })
+      expect(errors(withE164)).toEqual([])
+
+      const withVariable = config((c) => {
+        c.dynamicVariables = [{ key: "support_number" }]
+        c.nodes.push(transferCall("tx", { destination: "{{support_number}}" }))
+        c.edges = [edge("start-edge", "start", "tx", { type: "always" })]
+      })
+      expect(errors(withVariable)).toEqual([])
+
+      const invalidNumber = config((c) => {
+        c.nodes.push(transferCall("tx", { destination: "555-1234" }))
+        c.edges = [edge("start-edge", "start", "tx", { type: "always" })]
+      })
+      expect(errors(invalidNumber)).toContain(
+        "schemas.agent_config.flow_node_config.transfer_call_destination.invalid"
+      )
+    })
+
+    it("validates press_digit digits, variable interpolation, and deterministic edges", () => {
+      const valid = config((c) => {
+        c.dynamicVariables = [{ key: "ext" }]
+        c.nodes.push(
+          pressDigit("dtmf", {
+            digits: "{{ext}}#",
+            delayMs: 500,
+          })
+        )
+        c.edges = [
+          edge("start-edge", "start", "dtmf", { type: "always" }),
+          edge("e1", "dtmf", "conversation", { type: "always" }),
+        ]
+      })
+      expect(errors(valid)).toEqual([])
+
+      const invalidDigits = config((c) => {
+        c.nodes.push(
+          pressDigit("dtmf", {
+            digits: "abc",
+            delayMs: 0,
+          })
+        )
+        c.edges = [
+          edge("start-edge", "start", "dtmf", { type: "always" }),
+          edge("e1", "dtmf", "conversation", { type: "always" }),
+        ]
+      })
+      expect(errors(invalidDigits)).toContain(
+        "schemas.agent_config.flow_node_config.press_digit_digits.invalid"
+      )
+
+      const withPrompt = config((c) => {
+        c.nodes.push(pressDigit("dtmf"))
+        c.edges = [
+          edge("start-edge", "start", "dtmf", { type: "always" }),
+          edge("e1", "dtmf", "conversation", {
+            type: "prompt",
+            prompt: "Never allowed on press_digit",
+          }),
+        ]
+      })
+      expect(errors(withPrompt)).toContain(
+        "schemas.agent_config.agent_config.edges.condition_not_allowed"
+      )
     })
   })
 
@@ -198,8 +514,7 @@ describe("agentConfigSchema", () => {
             responseVariables: [{ name: "order_status", path: "status" }],
           }),
         ]
-        c.nodes[0] = conversation("conversation", {
-          isStart: true,
+        c.nodes[1] = conversation("conversation", {
           toolIds: ["tool-1"],
           extractVariables: {
             variables: [
@@ -272,8 +587,7 @@ describe("agentConfigSchema", () => {
       expect(
         errors(
           config((c) => {
-            c.nodes[0] = conversation("conversation", {
-              isStart: true,
+            c.nodes[1] = conversation("conversation", {
               toolIds: ["missing"],
             })
           })
@@ -297,7 +611,7 @@ describe("agentConfigSchema", () => {
       expect(
         errors(
           config((c) => {
-            const node = c.nodes[0]
+            const node = c.nodes[1]
             if (node?.type === "conversation") {
               node.data.skipTurn = { description: "   " }
             }
@@ -308,7 +622,7 @@ describe("agentConfigSchema", () => {
       expect(
         errors(
           config((c) => {
-            const node = c.nodes[0]
+            const node = c.nodes[1]
             if (node?.type === "conversation") {
               node.data.skipTurn = {
                 description: "When {{customer_name}} needs a moment",

@@ -3,20 +3,24 @@ import type {
   EndCallTool,
   ExtractVariablesTool,
   FlowEdgeCondition,
-  FlowNodeInstructions,
   IvrNavigationTool,
   SkipTurnTool,
   TransferCallTool,
 } from "@workspace/shared/api/agent-config/types"
 
-// Runtime flow
+export interface FlowStartNode {
+  id: string
+  type: "start"
+  name: string
+  startSpeaker: "agent" | "user"
+  outgoingEdges: FlowEdge[]
+}
+
 export interface FlowConversationNode {
   id: string
   type: "conversation"
   name: string
-  isStart?: true
-  startSpeaker?: "agent" | "user"
-  instructions: FlowNodeInstructions
+  prompt: string
   endCall?: EndCallTool
   extractVariables?: ExtractVariablesTool
   ivrNavigation?: IvrNavigationTool
@@ -27,13 +31,54 @@ export interface FlowConversationNode {
   outgoingEdges: FlowEdge[]
 }
 
+export interface FlowSayNode {
+  id: string
+  type: "say"
+  name: string
+  text: string
+  outgoingEdges: FlowEdge[]
+}
+
+export interface FlowToolNode {
+  id: string
+  type: "tool"
+  name: string
+  toolId: string
+  outgoingEdges: FlowEdge[]
+}
+
+export interface FlowTransferCallNode {
+  id: string
+  type: "transfer_call"
+  name: string
+  destination: string
+  timeoutSec: number
+  outgoingEdges: FlowEdge[]
+}
+
+export interface FlowPressDigitNode {
+  id: string
+  type: "press_digit"
+  name: string
+  digits: string
+  delayMs: number
+  outgoingEdges: FlowEdge[]
+}
+
 export interface FlowEndNode {
   id: string
   type: "end"
   name: string
 }
 
-export type FlowNode = FlowConversationNode | FlowEndNode
+export type FlowNode =
+  | FlowStartNode
+  | FlowConversationNode
+  | FlowSayNode
+  | FlowToolNode
+  | FlowTransferCallNode
+  | FlowPressDigitNode
+  | FlowEndNode
 
 export interface FlowEdge {
   condition: FlowEdgeCondition
@@ -42,6 +87,6 @@ export interface FlowEdge {
 
 export interface FlowGraph {
   globalPrompt: string
-  startNode: FlowConversationNode
+  startNode: FlowStartNode
   tools: AgentTool[]
 }

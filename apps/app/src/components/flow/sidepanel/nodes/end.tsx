@@ -19,10 +19,11 @@ export function EndNodePanel({ node }: EndNodePanelProps) {
       <FieldGroup>
         <Field>
           <FieldLabel>
-            {t("components.flow.sidepanel.nodes.end.name.label")}
+            {t("components.flow.sidepanel.nodes.name.label")}
           </FieldLabel>
           <Input
-            value={node.data.name}
+            placeholder={t("components.flow.sidepanel.nodes.name.placeholder")}
+            value={node.data.name ?? ""}
             readOnly={readOnly}
             onChange={(event) =>
               setNode({

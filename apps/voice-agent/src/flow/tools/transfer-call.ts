@@ -1,12 +1,10 @@
 import { getJobContext, tool } from "@livekit/agents"
-import { SIPOutboundConfig } from "@livekit/protocol"
-import { SipClient } from "livekit-server-sdk"
 import { z } from "zod"
 
 import type { TransferCallTool } from "@workspace/shared/api/agent-config/types"
 import type { CallSipConnection } from "@workspace/shared/api/calls/types"
 import type { Variables } from "@/flow/variables"
-import { env } from "@/lib/env"
+import { transferCall } from "@/lib/transfer"
 
 export function createTransferCallTool(
   config: TransferCallTool,
@@ -38,31 +36,7 @@ ${destinations}`,
       const roomName = getJobContext().room.name!
 
       await ctx.waitForPlayout()
-
-      const sipClient = new SipClient(
-        env.LIVEKIT_URL,
-        env.LIVEKIT_API_KEY,
-        env.LIVEKIT_API_SECRET
-      )
-
-      await sipClient.createSipParticipant(
-        "",
-        transfer_number,
-        roomName,
-        {
-          fromNumber: sip.number,
-          participantIdentity: transfer_number,
-          waitUntilAnswered: true,
-          playDialtone: true,
-          ringingTimeout: 30,
-        },
-        new SIPOutboundConfig({
-          hostname: sip.address,
-          authUsername: sip.username,
-          authPassword: sip.password,
-        })
-      )
-
+      await transferCall(sip, roomName, transfer_number)
       ctx.session.shutdown({ reason: "transferred" })
     },
   })

@@ -7,6 +7,11 @@ import { useAgentStore } from "@/stores/agent"
 import { ConditionEdge } from "./edges/condition"
 import { ConversationNode } from "./nodes/conversation"
 import { EndNode } from "./nodes/end"
+import { PressDigitNode } from "./nodes/press-digit"
+import { SayNode } from "./nodes/say"
+import { StartNode } from "./nodes/start"
+import { ToolNode } from "./nodes/tool"
+import { TransferCallNode } from "./nodes/transfer-call"
 import { FlowToolbar } from "./toolbar"
 import "./canvas.css"
 
@@ -21,6 +26,20 @@ const selector = (state: ReturnType<typeof useAgentStore.getState>) => ({
   selectEdge: state.selectEdge,
   setSidePanel: state.setSidePanel,
 })
+
+const nodeTypes = {
+  start: StartNode,
+  conversation: ConversationNode,
+  say: SayNode,
+  tool: ToolNode,
+  transfer_call: TransferCallNode,
+  press_digit: PressDigitNode,
+  end: EndNode,
+}
+
+const edgeTypes = {
+  default: ConditionEdge,
+}
 
 export default function Canvas() {
   const {
@@ -48,13 +67,8 @@ export default function Canvas() {
       onNodeClick={(_, node) => selectNode(node)}
       onEdgeClick={(_, edge) => selectEdge(edge)}
       onPaneClick={() => setSidePanel({ kind: "closed" })}
-      nodeTypes={{
-        conversation: ConversationNode,
-        end: EndNode,
-      }}
-      edgeTypes={{
-        default: ConditionEdge,
-      }}
+      nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
       defaultEdgeOptions={{
         animated: true,
       }}

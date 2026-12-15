@@ -1,5 +1,6 @@
 import { Plus, Trash2 } from "lucide-react"
 
+import { allowedEdgeConditionsForNode } from "@workspace/shared/api/agent-config/schemas"
 import type {
   ExpressionCondition,
   ExpressionOperator,
@@ -82,8 +83,17 @@ export function EdgePanel({ edge }: EdgePanelProps) {
   const { t } = useTranslation()
   const readOnly = useAgentStore((state) => state.readOnly)
   const setEdge = useAgentStore((state) => state.setEdge)
+  const sourceNode = useAgentStore((state) =>
+    state.config.nodes.find((node) => node.id === edge.source)
+  )
 
   const condition = edge.data.condition
+  const allowedTypes = sourceNode
+    ? allowedEdgeConditionsForNode(sourceNode)
+    : conditionTypes.map((type) => type.value)
+  const visibleConditionTypes = conditionTypes.filter(
+    (type) => allowedTypes.includes(type.value) || type.value === condition.type
+  )
 
   function updateCondition(next: FlowEdgeCondition) {
     setEdge({ ...edge, data: { ...edge.data, condition: next } })
@@ -107,38 +117,44 @@ export function EdgePanel({ edge }: EdgePanelProps) {
     )
   }
 
+  if (sourceNode?.type === "transfer_call") {
+    return null
+  }
+
   return (
     <FlowSidePanelBase
       title={t("components.flow.sidepanel.edges.condition.title")}
     >
       <FieldGroup>
-        <Field>
-          <FieldLabel>
-            {t(
-              "components.flow.sidepanel.edges.condition.condition_type.label"
-            )}
-          </FieldLabel>
-          <Tabs
-            value={condition.type}
-            onValueChange={(value) =>
-              updateCondition(
-                defaultCondition(value as FlowEdgeCondition["type"])
-              )
-            }
-          >
-            <TabsList>
-              {conditionTypes.map((type) => (
-                <TabsTrigger
-                  key={type.value}
-                  value={type.value}
-                  disabled={readOnly}
-                >
-                  {t(type.label)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-        </Field>
+        {visibleConditionTypes.length > 1 && (
+          <Field>
+            <FieldLabel>
+              {t(
+                "components.flow.sidepanel.edges.condition.condition_type.label"
+              )}
+            </FieldLabel>
+            <Tabs
+              value={condition.type}
+              onValueChange={(value) =>
+                updateCondition(
+                  defaultCondition(value as FlowEdgeCondition["type"])
+                )
+              }
+            >
+              <TabsList>
+                {visibleConditionTypes.map((type) => (
+                  <TabsTrigger
+                    key={type.value}
+                    value={type.value}
+                    disabled={readOnly}
+                  >
+                    {t(type.label)}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </Field>
+        )}
 
         {condition.type === "prompt" && (
           <Field>

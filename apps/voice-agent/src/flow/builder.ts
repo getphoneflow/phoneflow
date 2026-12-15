@@ -1,24 +1,28 @@
 import type { AgentConfig } from "@workspace/shared/api/agent-config/types"
-import type {
-  FlowConversationNode,
-  FlowEdge,
-  FlowGraph,
-  FlowNode,
-} from "@/flow/types"
+import type { FlowEdge, FlowGraph, FlowNode, FlowStartNode } from "@/flow/types"
 
 export function buildFlowGraph(config: AgentConfig) {
   const nodesById = new Map<string, FlowNode>()
-  let startNode: FlowConversationNode | undefined
+  let startNode: FlowStartNode | undefined
 
   for (const node of config.nodes) {
     let flowNode: FlowNode
 
-    if (node.type === "conversation") {
+    if (node.type === "start") {
       flowNode = {
         id: node.id,
         type: node.type,
         name: node.data.name,
-        instructions: node.data.instructions,
+        startSpeaker: node.data.startSpeaker,
+        outgoingEdges: [],
+      }
+      startNode = flowNode
+    } else if (node.type === "conversation") {
+      flowNode = {
+        id: node.id,
+        type: node.type,
+        name: node.data.name,
+        prompt: node.data.prompt,
         outgoingEdges: [],
       }
 
@@ -49,14 +53,39 @@ export function buildFlowGraph(config: AgentConfig) {
       if (node.data.documentIds?.length) {
         flowNode.documentIds = node.data.documentIds
       }
-
-      if (node.data.startSpeaker) {
-        flowNode.startSpeaker = node.data.startSpeaker
+    } else if (node.type === "say") {
+      flowNode = {
+        id: node.id,
+        type: node.type,
+        name: node.data.name,
+        text: node.data.text,
+        outgoingEdges: [],
       }
-
-      if (node.data.isStart) {
-        flowNode.isStart = true
-        startNode = flowNode
+    } else if (node.type === "tool") {
+      flowNode = {
+        id: node.id,
+        type: node.type,
+        name: node.data.name,
+        toolId: node.data.toolId,
+        outgoingEdges: [],
+      }
+    } else if (node.type === "transfer_call") {
+      flowNode = {
+        id: node.id,
+        type: node.type,
+        name: node.data.name,
+        destination: node.data.destination,
+        timeoutSec: node.data.timeoutSec,
+        outgoingEdges: [],
+      }
+    } else if (node.type === "press_digit") {
+      flowNode = {
+        id: node.id,
+        type: node.type,
+        name: node.data.name,
+        digits: node.data.digits,
+        delayMs: node.data.delayMs,
+        outgoingEdges: [],
       }
     } else if (node.type === "end") {
       flowNode = {
@@ -80,7 +109,7 @@ export function buildFlowGraph(config: AgentConfig) {
     }
 
     const sourceNode = nodesById.get(edge.source)!
-    if (sourceNode.type === "conversation") {
+    if (sourceNode.type !== "end") {
       sourceNode.outgoingEdges.push(flowEdge)
     }
   }

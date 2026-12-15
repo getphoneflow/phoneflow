@@ -4,10 +4,7 @@ import { act, cleanup, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { createDefaultAgentConfig } from "@workspace/shared/agents/templates/defaults"
-import type {
-  AgentConfig,
-  FlowNodeConfig,
-} from "@workspace/shared/api/agent-config/types"
+import type { AgentConfig } from "@workspace/shared/api/agent-config/types"
 import type {
   AgentDetailResponse,
   UpdateAgentConfigRequest,
@@ -51,10 +48,13 @@ function load(
   })
 }
 
-function renameFirstNode(name: string) {
+function editConversationPrompt(prompt: string) {
   act(() => {
-    const [node] = store().config.nodes
-    store().setNode({ ...node, data: { ...node.data, name } } as FlowNodeConfig)
+    const node = store().config.nodes.find(
+      (entry) => entry.type === "conversation"
+    )
+    if (node?.type !== "conversation") throw new Error("unexpected fixture")
+    store().setNode({ ...node, data: { ...node.data, prompt } })
   })
 }
 
@@ -94,14 +94,17 @@ describe("AgentAutoSave", () => {
     load()
     renderAutoSave()
 
-    renameFirstNode("Welcome")
+    editConversationPrompt("Welcome")
     await wait(999)
     expect(patch).not.toHaveBeenCalled()
 
     await wait(1)
     expect(patch).toHaveBeenCalledTimes(1)
     expect(patch.mock.calls[0][0]).toBe(`/agents/${AGENT_ID}/config`)
-    expect(sentConfig().nodes[0].data.name).toBe("Welcome")
+    const saved = sentConfig().nodes.find(
+      (entry) => entry.type === "conversation"
+    )
+    expect(saved?.type === "conversation" && saved.data.prompt).toBe("Welcome")
 
     await wait(10)
     expect(hasUnsavedChanges()).toBe(false)
@@ -112,15 +115,18 @@ describe("AgentAutoSave", () => {
     load()
     renderAutoSave()
 
-    renameFirstNode("W")
+    editConversationPrompt("W")
     await wait(500)
-    renameFirstNode("We")
+    editConversationPrompt("We")
     await wait(500)
-    renameFirstNode("Welcome")
+    editConversationPrompt("Welcome")
     await wait(1000)
 
     expect(patch).toHaveBeenCalledTimes(1)
-    expect(sentConfig().nodes[0].data.name).toBe("Welcome")
+    const saved = sentConfig().nodes.find(
+      (entry) => entry.type === "conversation"
+    )
+    expect(saved?.type === "conversation" && saved.data.prompt).toBe("Welcome")
   })
 
   it("does not save when nothing changed", async () => {
@@ -136,7 +142,7 @@ describe("AgentAutoSave", () => {
     load(createDefaultAgentConfig(), true)
     const { container } = renderAutoSave()
 
-    renameFirstNode("Changed")
+    editConversationPrompt("Changed")
     await wait(5000)
 
     expect(patch).not.toHaveBeenCalled()
@@ -163,7 +169,7 @@ describe("AgentAutoSave", () => {
     load()
     renderAutoSave()
 
-    renameFirstNode("Welcome")
+    editConversationPrompt("Welcome")
     await wait(1010)
 
     expect(patch).toHaveBeenCalledTimes(1)

@@ -2,6 +2,7 @@ import {
   Agent,
   ChatContext,
   type JobContext,
+  log,
   type ModelSettings,
   type ToolContext,
   tool,
@@ -21,10 +22,19 @@ import { createSendDtmfTool } from "@/flow/tools/dtmf"
 import { createKnowledgeBaseTool } from "@/flow/tools/knowledge-base"
 import { createSkipTurnTool } from "@/flow/tools/skip-turn"
 import { createTransferCallTool } from "@/flow/tools/transfer-call"
-import { createWebhookTool } from "@/flow/tools/webhook"
-import type { FlowConversationNode, FlowGraph, FlowNode } from "@/flow/types"
+import { createWebhookTool, runWebhookTool } from "@/flow/tools/webhook"
+import type {
+  FlowConversationNode,
+  FlowEdge,
+  FlowGraph,
+  FlowNode,
+} from "@/flow/types"
 import type { Variables } from "@/flow/variables"
+import { sendDtmf } from "@/lib/dtmf"
 import type { Transcript } from "@/lib/transcript"
+import { transferCall } from "@/lib/transfer"
+
+const E164_PATTERN = /^\+[1-9]\d{1,14}$/
 
 function buildNodeInstructions(
   graph: FlowGraph,
@@ -37,9 +47,7 @@ function buildNodeInstructions(
     parts.push(variables.replace(graph.globalPrompt))
   }
 
-  if (node.instructions.type === "prompt") {
-    parts.push(variables.replace(node.instructions.text))
-  }
+  parts.push(variables.replace(node.prompt))
 
   if (node.documentIds?.length) {
     parts.push(KNOWLEDGE_INSTRUCTIONS)
@@ -72,9 +80,7 @@ export class FlowAgent extends Agent {
     organizationId: string,
     transcript: Transcript
   ) {
-    super({
-      instructions: buildNodeInstructions(graph, graph.startNode, variables),
-    })
+    super({ instructions: PLATFORM_INSTRUCTIONS })
 
     this.graph = graph
     this.variables = variables
@@ -202,7 +208,9 @@ export class FlowAgent extends Agent {
     })
   }
 
-  private matchedTarget(node: FlowConversationNode): FlowNode | undefined {
+  private matchedTarget(node: {
+    outgoingEdges: FlowEdge[]
+  }): FlowNode | undefined {
     const edge = node.outgoingEdges.find(
       (candidate) =>
         candidate.condition.type === "always" ||
@@ -212,7 +220,7 @@ export class FlowAgent extends Agent {
     return edge?.targetNode
   }
 
-  private async transitionTo(node: FlowNode) {
+  private async transitionTo(node: FlowNode, speak = true) {
     this.transcript.transition(node)
     await this.publishActiveNode(node)
 
@@ -221,18 +229,70 @@ export class FlowAgent extends Agent {
       return
     }
 
-    await this.updateInstructions(
-      buildNodeInstructions(this.graph, node, this.variables)
-    )
-    await this.updateTools(this.buildNodeTools(node))
-    await this.enterNode(node)
+    if (node.type === "conversation") {
+      await this.updateInstructions(
+        buildNodeInstructions(this.graph, node, this.variables)
+      )
+      await this.updateTools(this.buildNodeTools(node))
+      if (speak) {
+        await this.enterNode(node)
+      }
+      return
+    }
+
+    if (node.type === "say") {
+      await this.session.say(this.variables.replace(node.text)).waitForPlayout()
+    } else if (node.type === "tool") {
+      const definition = this.graph.tools.find(
+        (entry) => entry.id === node.toolId
+      )
+      if (definition?.type === "webhook") {
+        await runWebhookTool(
+          definition,
+          this.variables,
+          this.session.llm,
+          this.chatCtx
+        )
+      }
+    } else if (node.type === "transfer_call") {
+      const destination = this.variables.replace(node.destination).trim()
+      if (this.sip && E164_PATTERN.test(destination)) {
+        try {
+          await transferCall(
+            this.sip,
+            this.room.name!,
+            destination,
+            node.timeoutSec
+          )
+          this.session.shutdown({ reason: "transferred" })
+          return
+        } catch (error) {
+          log().warn({ error, destination }, "Transfer call node failed")
+        }
+      }
+    } else if (node.type === "press_digit") {
+      if (node.delayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, node.delayMs))
+      }
+      const digits = this.variables.replace(node.digits).trim()
+      if (/^[0-9*#]+$/.test(digits)) {
+        await sendDtmf(this.room, digits)
+      }
+    }
+
+    const target = this.matchedTarget(node)
+    if (target) {
+      await this.transitionTo(
+        target,
+        node.type === "say" && target.type === "conversation" ? false : speak
+      )
+    } else {
+      this.session.shutdown({ reason: "error" })
+    }
   }
 
   private async enterNode(node: FlowConversationNode) {
-    const speech =
-      node.instructions.type === "say"
-        ? this.session.say(this.variables.replace(node.instructions.text))
-        : this.session.generateReply()
+    const speech = this.session.generateReply()
 
     const target = this.matchedTarget(node)
     if (target) {
@@ -244,10 +304,10 @@ export class FlowAgent extends Agent {
   override async onEnter() {
     const startNode = this.graph.startNode
     await this.publishActiveNode(startNode)
-    await this.updateTools(this.buildNodeTools(startNode))
 
-    if (startNode.startSpeaker === "agent") {
-      await this.enterNode(startNode)
+    const target = this.matchedTarget(startNode)
+    if (target) {
+      await this.transitionTo(target, startNode.startSpeaker !== "user")
     }
   }
 

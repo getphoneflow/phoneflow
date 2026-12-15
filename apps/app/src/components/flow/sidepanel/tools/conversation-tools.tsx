@@ -64,17 +64,9 @@ const builtInTools: {
   label: string
   description: string
   icon: LucideIcon
+  iconClassName: string
   summary: (node: FlowConversationNode) => string | undefined
 }[] = [
-  {
-    kind: "endCall",
-    label:
-      "components.flow.sidepanel.tools.conversation_tools.built_in.end_call.label",
-    description:
-      "components.flow.sidepanel.tools.conversation_tools.built_in.end_call.description",
-    icon: PhoneOff,
-    summary: (node) => node.data.endCall?.description,
-  },
   {
     kind: "extractVariables",
     label:
@@ -82,19 +74,11 @@ const builtInTools: {
     description:
       "components.flow.sidepanel.tools.conversation_tools.built_in.extract_variables.description",
     icon: Braces,
+    iconClassName: "text-amber-600",
     summary: (node) =>
       node.data.extractVariables?.variables
         .map((variable) => `{{${variable.key}}}`)
         .join(", "),
-  },
-  {
-    kind: "ivrNavigation",
-    label:
-      "components.flow.sidepanel.tools.conversation_tools.built_in.ivr_navigation.label",
-    description:
-      "components.flow.sidepanel.tools.conversation_tools.built_in.ivr_navigation.description",
-    icon: Keyboard,
-    summary: (node) => node.data.ivrNavigation?.description,
   },
   {
     kind: "skipTurn",
@@ -103,6 +87,7 @@ const builtInTools: {
     description:
       "components.flow.sidepanel.tools.conversation_tools.built_in.skip_turn.description",
     icon: Pause,
+    iconClassName: "text-muted-foreground",
     summary: (node) => node.data.skipTurn?.description,
   },
   {
@@ -112,10 +97,31 @@ const builtInTools: {
     description:
       "components.flow.sidepanel.tools.conversation_tools.built_in.transfer_call.description",
     icon: PhoneForwarded,
+    iconClassName: "text-pink-500",
     summary: (node) =>
       node.data.transferCall?.destinations
         .map((destination) => destination.number)
         .join(", "),
+  },
+  {
+    kind: "ivrNavigation",
+    label:
+      "components.flow.sidepanel.tools.conversation_tools.built_in.ivr_navigation.label",
+    description:
+      "components.flow.sidepanel.tools.conversation_tools.built_in.ivr_navigation.description",
+    icon: Keyboard,
+    iconClassName: "text-orange-500",
+    summary: (node) => node.data.ivrNavigation?.description,
+  },
+  {
+    kind: "endCall",
+    label:
+      "components.flow.sidepanel.tools.conversation_tools.built_in.end_call.label",
+    description:
+      "components.flow.sidepanel.tools.conversation_tools.built_in.end_call.description",
+    icon: PhoneOff,
+    iconClassName: "text-red-600",
+    summary: (node) => node.data.endCall?.description,
   },
 ]
 
@@ -123,6 +129,7 @@ const additionalTools: {
   type: AgentTool["type"]
   newLabel: string
   icon: LucideIcon
+  iconClassName: string
   createDraft: () => AgentTool
 }[] = [
   {
@@ -130,6 +137,7 @@ const additionalTools: {
     newLabel:
       "components.flow.sidepanel.tools.conversation_tools.additional.new_webhook",
     icon: Webhook,
+    iconClassName: "text-violet-600",
     createDraft: createWebhookToolDraft,
   },
 ]
@@ -236,6 +244,7 @@ export function ConversationTools({ node }: ConversationToolsProps) {
           <ToolRow
             key={entry.kind}
             icon={entry.icon}
+            iconClassName={entry.iconClassName}
             title={t(entry.label)}
             summary={entry.summary(node)}
             editLabel={t(
@@ -273,6 +282,7 @@ export function ConversationTools({ node }: ConversationToolsProps) {
               <ToolPickerItem
                 key={entry.kind}
                 icon={entry.icon}
+                iconClassName={entry.iconClassName}
                 title={t(entry.label)}
                 description={t(entry.description)}
                 onSelect={() => {
@@ -297,6 +307,9 @@ export function ConversationTools({ node }: ConversationToolsProps) {
             <ToolRow
               key={id}
               icon={definition?.icon ?? additionalTools[0].icon}
+              iconClassName={
+                definition?.iconClassName ?? additionalTools[0].iconClassName
+              }
               title={tool?.name ?? id}
               summary={tool?.description}
               editLabel={t(
@@ -371,6 +384,10 @@ export function ConversationTools({ node }: ConversationToolsProps) {
                     icon={
                       additionalToolByType(tool.type)?.icon ??
                       additionalTools[0].icon
+                    }
+                    iconClassName={
+                      additionalToolByType(tool.type)?.iconClassName ??
+                      additionalTools[0].iconClassName
                     }
                     title={tool.name}
                     description={tool.description}

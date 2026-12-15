@@ -35,6 +35,9 @@ export function ConditionEdge({
 
   const { t } = useTranslation()
   const selectEdge = useAgentStore((state) => state.selectEdge)
+  const sourceNodeType = useAgentStore(
+    (state) => state.config.nodes.find((node) => node.id === source)?.type
+  )
   const errors = useAgentStore((state) => {
     const messages = state.flowErrors.byEdgeId[id]
     return messages?.length ? messages.join(", ") : null
@@ -64,7 +67,9 @@ export function ConditionEdge({
               selectEdge({ id, source, target, data })
             }}
           >
-            {data ? formatConditionLabel(data.condition, t) : ""}
+            {data
+              ? formatConditionLabel(data.condition, t, sourceNodeType)
+              : ""}
           </button>
           {selected && <FlowEdgeActions id={id} />}
           {hasError && (

@@ -426,8 +426,11 @@
     "agents": {
       "add_node_button": {
         "trigger": "Añadir nodo",
-        "start": "Inicio",
         "conversation": "Conversación",
+        "say": "Decir",
+        "tool": "Herramienta",
+        "transfer_call": "Transferir llamada",
+        "press_digit": "Marcar dígitos",
         "end": "Final"
       },
       "agent_auto_save": {
@@ -556,11 +559,12 @@
         "fit_view": "Ajustar vista"
       },
       "nodes": {
+        "start": {
+          "title": "Inicio"
+        },
         "conversation": {
-          "instruction_types": {
-            "prompt": "prompt:",
-            "say": "decir:"
-          },
+          "title": "Conversación",
+          "no_prompt": "Sin prompt",
           "tools": "Herramientas:",
           "knowledge_base": "Base de conocimiento:",
           "tool_names": {
@@ -570,6 +574,25 @@
             "skip_turn": "Saltar turno",
             "transfer_call": "Transferir llamada"
           }
+        },
+        "say": {
+          "title": "Decir",
+          "no_message": "Sin mensaje"
+        },
+        "tool": {
+          "title": "Herramienta",
+          "no_tool": "Sin herramienta"
+        },
+        "transfer_call": {
+          "title": "Transferir llamada",
+          "no_destination": "Sin destino"
+        },
+        "press_digit": {
+          "title": "Marcar dígitos",
+          "no_digits": "Sin dígitos"
+        },
+        "end": {
+          "title": "Final"
         }
       },
       "edges": {
@@ -590,7 +613,8 @@
             "all": " Y ",
             "any": " O "
           },
-          "always": "Siempre"
+          "always": "Siempre",
+          "transfer_failed": "Transferencia fallida"
         }
       },
       "variables": {
@@ -1026,20 +1050,23 @@
           }
         },
         "nodes": {
-          "conversation": {
-            "title": "Nodo de conversación",
-            "title_start": "Nodo de inicio",
-            "name": {
-              "label": "Nombre"
-            },
+          "name": {
+            "label": "Nombre",
+            "placeholder": "Introduce un nombre"
+          },
+          "start": {
+            "title": "Inicio",
             "first_speaker": {
-              "label": "Primero en hablar",
+              "label": "Primer hablante",
               "agent": "Agente",
               "user": "Usuario"
-            },
-            "instructions": {
-              "prompt": "Prompt",
-              "say": "Decir"
+            }
+          },
+          "conversation": {
+            "title": "Conversación",
+            "prompt": {
+              "label": "Prompt",
+              "placeholder": "Describe qué debe decir o hacer el agente"
             },
             "knowledge": {
               "label": "Base de conocimiento",
@@ -1052,11 +1079,41 @@
               "remove": "Quitar {{name}}"
             }
           },
-          "end": {
-            "title": "Nodo final",
-            "name": {
-              "label": "Nombre"
+          "say": {
+            "title": "Decir",
+            "text": {
+              "label": "Mensaje",
+              "placeholder": "Introduce el texto exacto a decir"
             }
+          },
+          "tool": {
+            "title": "Herramienta",
+            "tool": {
+              "label": "Herramienta"
+            }
+          },
+          "transfer_call": {
+            "title": "Transferir llamada",
+            "destination": {
+              "label": "Destino",
+              "placeholder": "+14155551234 o {{transfer_number}}"
+            },
+            "timeout": {
+              "label": "Tiempo de espera (s)"
+            }
+          },
+          "press_digit": {
+            "title": "Marcar dígitos",
+            "digits": {
+              "label": "Dígitos",
+              "placeholder": "123# o {{extension}}"
+            },
+            "delay": {
+              "label": "Retraso antes de marcar (ms)"
+            }
+          },
+          "end": {
+            "title": "Final"
           }
         },
         "edges": {
@@ -1081,7 +1138,7 @@
               "placeholder": "valor"
             },
             "add_condition": "Añadir condición",
-            "always_description": "Siempre pasa al siguiente nodo en el turno siguiente. Debe ser la única transición del nodo."
+            "always_description": "Siempre pasa al siguiente nodo sin evaluar condiciones. Debe ser la única transición del nodo"
           }
         },
         "tools": {

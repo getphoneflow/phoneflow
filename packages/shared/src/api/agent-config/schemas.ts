@@ -3,6 +3,10 @@ import { z } from "zod"
 import { BACKGROUND_AUDIO_IDS } from "@workspace/shared/constants/background-audio"
 import { modelConfigSchema } from "@workspace/shared/models/parameters"
 
+const E164_PATTERN = /^\+[1-9]\d{1,14}$/
+const VARIABLE_PLACEHOLDER_PATTERN = /\{\{\s*([a-z0-9_]+)\s*\}\}/g
+const HAS_VARIABLE_PLACEHOLDER_PATTERN = /\{\{\s*[a-z0-9_]+\s*\}\}/
+
 const reservedVariableKeys = new Set([
   "date",
   "time",
@@ -78,13 +82,6 @@ export const callSettingsSchema = z
     endOnSilenceSec: z.number().int().positive(),
   })
   .strict()
-
-export const flowNodeInstructionsSchema = z.object({
-  type: z.enum(["prompt", "say"]),
-  text: requiredString(
-    "schemas.agent_config.flow_node_instructions.text.required"
-  ),
-})
 
 const variableKeySchema = requiredString(
   "schemas.agent_config.variable_key.required"
@@ -265,19 +262,52 @@ export const webhookToolSchema = z
 
 export const agentToolSchema = z.discriminatedUnion("type", [webhookToolSchema])
 
+const nodePositionSchema = z.object({ x: z.number(), y: z.number() })
+
+const transferDestinationSchema = requiredString(
+  "schemas.agent_config.flow_node_config.transfer_call_destination.required"
+).refine(
+  (value) =>
+    value.length === 0 ||
+    E164_PATTERN.test(value) ||
+    HAS_VARIABLE_PLACEHOLDER_PATTERN.test(value),
+  "schemas.agent_config.flow_node_config.transfer_call_destination.invalid"
+)
+
+const pressDigitsSchema = requiredString(
+  "schemas.agent_config.flow_node_config.press_digit_digits.required"
+).refine((value) => {
+  if (value.length === 0) return true
+  const stripped = value.replace(VARIABLE_PLACEHOLDER_PATTERN, "")
+  return /^[0-9*#]*$/.test(stripped)
+}, "schemas.agent_config.flow_node_config.press_digit_digits.invalid")
+
+const nodeNameSchema = requiredString(
+  "schemas.agent_config.flow_node_config.name.required"
+)
+
 export const flowNodeConfigSchema = z.discriminatedUnion("type", [
   z.object({
     id: z.string().trim().min(1),
-    type: z.literal("conversation"),
-    position: z.object({ x: z.number(), y: z.number() }),
+    type: z.literal("start"),
+    position: nodePositionSchema,
     data: z
       .object({
-        name: requiredString(
-          "schemas.agent_config.flow_node_config.conversation_name.required"
+        name: nodeNameSchema,
+        startSpeaker: z.enum(["agent", "user"]),
+      })
+      .strict(),
+  }),
+  z.object({
+    id: z.string().trim().min(1),
+    type: z.literal("conversation"),
+    position: nodePositionSchema,
+    data: z
+      .object({
+        name: nodeNameSchema,
+        prompt: requiredString(
+          "schemas.agent_config.flow_node_config.conversation_prompt.required"
         ),
-        isStart: z.literal(true).optional(),
-        startSpeaker: z.enum(["agent", "user"]).optional(),
-        instructions: flowNodeInstructionsSchema,
         endCall: endCallToolSchema.optional(),
         extractVariables: extractVariablesToolSchema.optional(),
         ivrNavigation: ivrNavigationToolSchema.optional(),
@@ -290,13 +320,89 @@ export const flowNodeConfigSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     id: z.string().trim().min(1),
-    type: z.literal("end"),
-    position: z.object({ x: z.number(), y: z.number() }),
+    type: z.literal("say"),
+    position: nodePositionSchema,
     data: z
       .object({
-        name: requiredString(
-          "schemas.agent_config.flow_node_config.end_name.required"
+        name: nodeNameSchema,
+        text: requiredString(
+          "schemas.agent_config.flow_node_config.say_text.required"
         ),
+      })
+      .strict(),
+  }),
+  z.object({
+    id: z.string().trim().min(1),
+    type: z.literal("tool"),
+    position: nodePositionSchema,
+    data: z
+      .object({
+        name: nodeNameSchema,
+        toolId: requiredString(
+          "schemas.agent_config.flow_node_config.tool_id.required"
+        ),
+      })
+      .strict(),
+  }),
+  z.object({
+    id: z.string().trim().min(1),
+    type: z.literal("transfer_call"),
+    position: nodePositionSchema,
+    data: z
+      .object({
+        name: nodeNameSchema,
+        destination: transferDestinationSchema,
+        timeoutSec: z
+          .number(
+            "schemas.agent_config.flow_node_config.transfer_call_timeout.invalid"
+          )
+          .int(
+            "schemas.agent_config.flow_node_config.transfer_call_timeout.invalid"
+          )
+          .min(
+            1,
+            "schemas.agent_config.flow_node_config.transfer_call_timeout.invalid"
+          )
+          .max(
+            120,
+            "schemas.agent_config.flow_node_config.transfer_call_timeout.invalid"
+          ),
+      })
+      .strict(),
+  }),
+  z.object({
+    id: z.string().trim().min(1),
+    type: z.literal("press_digit"),
+    position: nodePositionSchema,
+    data: z
+      .object({
+        name: nodeNameSchema,
+        digits: pressDigitsSchema,
+        delayMs: z
+          .number(
+            "schemas.agent_config.flow_node_config.press_digit_delay.invalid"
+          )
+          .int(
+            "schemas.agent_config.flow_node_config.press_digit_delay.invalid"
+          )
+          .min(
+            0,
+            "schemas.agent_config.flow_node_config.press_digit_delay.invalid"
+          )
+          .max(
+            10_000,
+            "schemas.agent_config.flow_node_config.press_digit_delay.invalid"
+          ),
+      })
+      .strict(),
+  }),
+  z.object({
+    id: z.string().trim().min(1),
+    type: z.literal("end"),
+    position: nodePositionSchema,
+    data: z
+      .object({
+        name: nodeNameSchema,
       })
       .strict(),
   }),
@@ -369,6 +475,53 @@ export const flowEdgeConfigSchema = z.object({
   }),
 })
 
+type FlowNodeLike = z.infer<typeof flowNodeConfigSchema>
+type FlowEdgeConditionLike = z.infer<typeof flowEdgeConditionSchema>
+
+function isDeterministicNode(node: FlowNodeLike) {
+  return (
+    node.type === "start" ||
+    node.type === "say" ||
+    node.type === "tool" ||
+    node.type === "press_digit"
+  )
+}
+
+export function allowedEdgeConditionsForNode(
+  node: FlowNodeLike
+): FlowEdgeConditionLike["type"][] {
+  if (isDeterministicNode(node)) {
+    return ["always", "expression"]
+  }
+  if (node.type === "conversation") {
+    return ["prompt", "expression", "always"]
+  }
+  if (node.type === "transfer_call") {
+    return ["always"]
+  }
+  return []
+}
+
+export function defaultEdgeConditionForNode(
+  node: FlowNodeLike,
+  existingOutgoingCount = 0
+): FlowEdgeConditionLike {
+  if (node.type === "transfer_call") {
+    return { type: "always" }
+  }
+  if (isDeterministicNode(node)) {
+    if (existingOutgoingCount === 0) {
+      return { type: "always" }
+    }
+    return {
+      type: "expression",
+      match: "all",
+      conditions: [{ variable: "", operator: "equals", value: "" }],
+    }
+  }
+  return { type: "prompt", prompt: "Transition condition" }
+}
+
 export const agentConfigSchema = z
   .object({
     stt: modelConfigSchema("stt"),
@@ -440,20 +593,20 @@ export const agentConfigSchema = z
       })
     })
 
-    const nodeIds = new Set<string>()
+    const nodesById = new Map<string, FlowNodeLike>()
     let startCount = 0
 
     config.nodes.forEach((node, index) => {
-      if (nodeIds.has(node.id)) {
+      if (nodesById.has(node.id)) {
         ctx.addIssue({
           code: "custom",
           path: ["nodes", index],
           message: "schemas.agent_config.agent_config.nodes.duplicate",
         })
       }
-      nodeIds.add(node.id)
+      nodesById.set(node.id, node)
 
-      if (node.type === "conversation" && node.data.isStart === true) {
+      if (node.type === "start") {
         startCount += 1
       }
 
@@ -477,6 +630,14 @@ export const agentConfigSchema = z
           seenToolIds.add(toolId)
         })
       }
+
+      if (node.type === "tool" && !toolIds.has(node.data.toolId)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["nodes", index, "data", "toolId"],
+          message: "schemas.agent_config.agent_config.nodes.unknown_tool",
+        })
+      }
     })
 
     if (startCount === 0) {
@@ -487,7 +648,7 @@ export const agentConfigSchema = z
       })
     } else if (startCount > 1) {
       config.nodes.forEach((node, index) => {
-        if (node.type === "conversation" && node.data.isStart === true) {
+        if (node.type === "start") {
           ctx.addIssue({
             code: "custom",
             path: ["nodes", index],
@@ -511,11 +672,23 @@ export const agentConfigSchema = z
       }
       edgeIds.add(edge.id)
 
-      if (!nodeIds.has(edge.source) || !nodeIds.has(edge.target)) {
+      const sourceNode = nodesById.get(edge.source)
+      if (!sourceNode || !nodesById.has(edge.target)) {
         ctx.addIssue({
           code: "custom",
           path: ["edges", index],
           message: "schemas.agent_config.agent_config.edges.disconnected",
+        })
+      } else if (
+        !allowedEdgeConditionsForNode(sourceNode).includes(
+          edge.data.condition.type
+        )
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["edges", index],
+          message:
+            "schemas.agent_config.agent_config.edges.condition_not_allowed",
         })
       }
 
@@ -539,7 +712,10 @@ export const agentConfigSchema = z
         ctx.addIssue({
           code: "custom",
           path: ["edges", index],
-          message: "schemas.agent_config.agent_config.edges.always_alone",
+          message:
+            nodesById.get(edge.source)?.type === "transfer_call"
+              ? "schemas.agent_config.agent_config.edges.transfer_failed_alone"
+              : "schemas.agent_config.agent_config.edges.always_alone",
         })
       }
     })
@@ -564,28 +740,34 @@ export const agentConfigSchema = z
     const webhookRequests: { parameters: string[]; texts: string[] }[] = []
 
     for (const node of config.nodes) {
-      if (node.type !== "conversation") {
-        continue
-      }
-      const data = node.data
-      texts.push(data.instructions.text)
-      if (data.endCall) {
-        texts.push(data.endCall.description)
-      }
-      for (const variable of data.extractVariables?.variables ?? []) {
-        knownVariables.add(variable.key)
-        texts.push(variable.description)
-      }
-      if (data.ivrNavigation) {
-        texts.push(data.ivrNavigation.description)
-      }
-      if (data.skipTurn) {
-        texts.push(data.skipTurn.description)
-      }
-      for (const destination of data.transferCall?.destinations ?? []) {
-        texts.push(destination.condition)
+      if (node.type === "conversation") {
+        const data = node.data
+        texts.push(data.prompt)
+        if (data.endCall) {
+          texts.push(data.endCall.description)
+        }
+        for (const variable of data.extractVariables?.variables ?? []) {
+          knownVariables.add(variable.key)
+          texts.push(variable.description)
+        }
+        if (data.ivrNavigation) {
+          texts.push(data.ivrNavigation.description)
+        }
+        if (data.skipTurn) {
+          texts.push(data.skipTurn.description)
+        }
+        for (const destination of data.transferCall?.destinations ?? []) {
+          texts.push(destination.condition)
+        }
+      } else if (node.type === "say") {
+        texts.push(node.data.text)
+      } else if (node.type === "transfer_call") {
+        texts.push(node.data.destination)
+      } else if (node.type === "press_digit") {
+        texts.push(node.data.digits)
       }
     }
+
     for (const edge of config.edges) {
       const condition = edge.data.condition
       if (condition.type === "prompt") {
@@ -624,7 +806,7 @@ export const agentConfigSchema = z
 
     const reported = new Set<string>()
     const reportUnknown = (text: string, keys: Set<string>) => {
-      for (const match of text.matchAll(/\{\{\s*([a-z0-9_]+)\s*\}\}/g)) {
+      for (const match of text.matchAll(VARIABLE_PLACEHOLDER_PATTERN)) {
         const key = match[1]
         if (!key || keys.has(key) || reported.has(key)) {
           continue

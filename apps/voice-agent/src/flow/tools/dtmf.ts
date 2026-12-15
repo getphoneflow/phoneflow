@@ -3,18 +3,7 @@ import { z } from "zod"
 
 import type { IvrNavigationTool } from "@workspace/shared/api/agent-config/types"
 import type { Variables } from "@/flow/variables"
-
-const DTMF_GAP_MS = 300
-
-function codeFor(digit: string) {
-  if (digit === "*") {
-    return 10
-  }
-  if (digit === "#") {
-    return 11
-  }
-  return Number(digit)
-}
+import { sendDtmf } from "@/lib/dtmf"
 
 export function createSendDtmfTool(
   config: IvrNavigationTool,
@@ -30,13 +19,7 @@ export function createSendDtmfTool(
         .describe("The keypad digits to send, such as 1 or 123#"),
     }),
     execute: async ({ digits }) => {
-      const participant = getJobContext().room.localParticipant
-
-      for (const digit of digits) {
-        await participant?.publishDtmf(codeFor(digit), digit)
-        await new Promise((resolve) => setTimeout(resolve, DTMF_GAP_MS))
-      }
-
+      await sendDtmf(getJobContext().room, digits)
       return "Sent the keypad tones"
     },
   })

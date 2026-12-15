@@ -27,6 +27,10 @@ export function FlowNodeActions({ id }: FlowNodeActionsProps) {
   const addNode = useAgentStore((state) => state.addNode)
   const original = nodes.find((entry) => entry.id === id)
 
+  if (original?.type === "start") {
+    return null
+  }
+
   function handleDuplicate(event: React.MouseEvent) {
     event.stopPropagation()
     if (!original) {

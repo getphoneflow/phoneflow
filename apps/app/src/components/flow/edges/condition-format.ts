@@ -1,6 +1,7 @@
 import type {
   ExpressionOperator,
   FlowEdgeCondition,
+  FlowNodeConfig,
 } from "@workspace/shared/api/agent-config/types"
 import type { TFunction } from "@/lib/i18n"
 
@@ -27,7 +28,8 @@ export function operatorNeedsValue(operator: ExpressionOperator) {
 
 export function formatConditionLabel(
   condition: FlowEdgeCondition,
-  t: TFunction
+  t: TFunction,
+  sourceNodeType?: FlowNodeConfig["type"]
 ): string {
   switch (condition.type) {
     case "prompt":
@@ -46,6 +48,8 @@ export function formatConditionLabel(
         .join(joiner)
     }
     case "always":
-      return t("components.flow.edges.condition_format.always")
+      return sourceNodeType === "transfer_call"
+        ? t("components.flow.edges.condition_format.transfer_failed")
+        : t("components.flow.edges.condition_format.always")
   }
 }

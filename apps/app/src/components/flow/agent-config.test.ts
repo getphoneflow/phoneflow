@@ -43,9 +43,9 @@ describe("validateAgentConfig", () => {
 
   it("attaches node errors to the node, translated", () => {
     const config = editorConfig()
-    const greeting = config.nodes[0]
-    if (greeting.type !== "conversation") throw new Error("unexpected fixture")
-    greeting.data.name = ""
+    const greeting = config.nodes.find((node) => node.type === "conversation")
+    if (greeting?.type !== "conversation") throw new Error("unexpected fixture")
+    greeting.data.prompt = ""
 
     const { flowErrors } = validateAgentConfig(config)
 
@@ -56,7 +56,9 @@ describe("validateAgentConfig", () => {
 
   it("attaches edge errors to the edge", () => {
     const config = editorConfig()
-    config.edges[0].target = "nowhere"
+    const edge = config.edges.find((entry) => entry.id === "edge")
+    if (!edge) throw new Error("unexpected fixture")
+    edge.target = "nowhere"
 
     const { flowErrors } = validateAgentConfig(config)
 

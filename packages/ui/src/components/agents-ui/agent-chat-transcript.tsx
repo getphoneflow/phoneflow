@@ -10,7 +10,7 @@ import {
   PhoneForwardedIcon,
   PhoneOffIcon,
   SearchIcon,
-  WrenchIcon,
+  WebhookIcon,
 } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import { type ComponentProps, useCallback } from "react"
@@ -23,13 +23,40 @@ import type {
 import { AgentChatIndicator } from "@workspace/ui/components/agents-ui/agent-chat-indicator"
 import { Button } from "@workspace/ui/components/button"
 
-const BUILT_IN_TOOLS: Record<string, { label: string; icon: LucideIcon }> = {
-  end_call: { label: "End call", icon: PhoneOffIcon },
-  extract_variables: { label: "Extract variables", icon: BracesIcon },
-  send_dtmf: { label: "IVR navigation", icon: KeyboardIcon },
-  skip_turn: { label: "Skip turn", icon: PauseIcon },
-  transfer_call: { label: "Transfer call", icon: PhoneForwardedIcon },
-  knowledge_base: { label: "Knowledge base", icon: SearchIcon },
+const BUILT_IN_TOOLS: Record<
+  string,
+  { label: string; icon: LucideIcon; iconClassName: string }
+> = {
+  end_call: {
+    label: "End call",
+    icon: PhoneOffIcon,
+    iconClassName: "text-red-600",
+  },
+  extract_variables: {
+    label: "Extract variables",
+    icon: BracesIcon,
+    iconClassName: "text-amber-600",
+  },
+  send_dtmf: {
+    label: "Press digit",
+    icon: KeyboardIcon,
+    iconClassName: "text-orange-500",
+  },
+  skip_turn: {
+    label: "Skip turn",
+    icon: PauseIcon,
+    iconClassName: "text-muted-foreground",
+  },
+  transfer_call: {
+    label: "Transfer call",
+    icon: PhoneForwardedIcon,
+    iconClassName: "text-pink-500",
+  },
+  knowledge_base: {
+    label: "Knowledge base",
+    icon: SearchIcon,
+    iconClassName: "text-muted-foreground",
+  },
 }
 
 function formatElapsed(timestamp: number, startedAt: number) {
@@ -80,14 +107,15 @@ function ToolCallCard({
   item: Extract<CallTranscriptItem, { type: "tool_call" }>
 }) {
   const builtIn = BUILT_IN_TOOLS[item.name]
-  const Icon = builtIn?.icon ?? WrenchIcon
+  const Icon = builtIn?.icon ?? WebhookIcon
+  const iconClassName = builtIn?.iconClassName ?? "text-violet-600"
   const label = builtIn?.label ?? item.name
   const args = formatArgs(item.args)
 
   return (
     <div className="w-full rounded-lg border border-border bg-muted/40 px-3 py-2">
       <div className="flex min-w-0 items-center gap-1.5">
-        <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+        <Icon className={cn("size-3.5 shrink-0", iconClassName)} />
         <span
           className={cn(
             "truncate text-xs",

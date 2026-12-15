@@ -1,5 +1,13 @@
 import { useReactFlow } from "@xyflow/react"
-import { Phone, PhoneOff, Play, Plus } from "lucide-react"
+import {
+  Keyboard,
+  MessageSquare,
+  Phone,
+  PhoneForwarded,
+  PhoneOff,
+  Plus,
+  Webhook,
+} from "lucide-react"
 
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -20,39 +28,72 @@ export function AddNodeButton() {
   const readOnly = useAgentStore((state) => state.readOnly)
   const addNode = useAgentStore((state) => state.addNode)
   const nodes = useAgentStore((state) => state.config.nodes)
+  const tools = useAgentStore((state) => state.config.tools)
   const flow = useReactFlow()
   const { t } = useTranslation()
 
-  function handleAdd(type: "start" | "conversation" | "end") {
+  function handleAdd(
+    type:
+      | "conversation"
+      | "say"
+      | "tool"
+      | "transfer_call"
+      | "press_digit"
+      | "end"
+  ) {
     const id = `${type}-${Date.now()}`
     const position = getNextNodePosition(nodes)
 
-    if (type === "start") {
+    if (type === "conversation") {
       addNode({
         id,
         type: "conversation",
         position,
         data: {
-          name: "Start Conversation",
-          isStart: true,
-          startSpeaker: "agent",
-          instructions: {
-            type: "prompt",
-            text: "Greet the user and ask how you can help",
-          },
+          name: "Conversation",
+          prompt: "Enter instructions here",
         },
       })
-    } else if (type === "conversation") {
+    } else if (type === "say") {
       addNode({
         id,
-        type: "conversation",
+        type: "say",
         position,
         data: {
-          name: "New Conversation",
-          instructions: {
-            type: "prompt",
-            text: "Enter instructions here",
-          },
+          name: "Say",
+          text: "Enter message here",
+        },
+      })
+    } else if (type === "tool") {
+      addNode({
+        id,
+        type: "tool",
+        position,
+        data: {
+          name: "Tool",
+          toolId: tools[0]?.id ?? "",
+        },
+      })
+    } else if (type === "transfer_call") {
+      addNode({
+        id,
+        type: "transfer_call",
+        position,
+        data: {
+          name: "Transfer call",
+          destination: "",
+          timeoutSec: 30,
+        },
+      })
+    } else if (type === "press_digit") {
+      addNode({
+        id,
+        type: "press_digit",
+        position,
+        data: {
+          name: "Press digit",
+          digits: "1",
+          delayMs: 0,
         },
       })
     } else if (type === "end") {
@@ -60,7 +101,9 @@ export function AddNodeButton() {
         id,
         type: "end",
         position,
-        data: { name: "End Call" },
+        data: {
+          name: "End",
+        },
       })
     }
 
@@ -78,18 +121,36 @@ export function AddNodeButton() {
           {t("components.agents.add_node_button.trigger")}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-48 font-medium" sideOffset={8}>
-        <DropdownMenuItem onClick={() => handleAdd("start")}>
-          <span className="flex h-6 w-6 items-center justify-center rounded border border-border">
-            <Play className="h-4 w-4 text-green-600" />
-          </span>
-          {t("components.agents.add_node_button.start")}
-        </DropdownMenuItem>
+      <DropdownMenuContent className="w-52 font-medium" sideOffset={8}>
         <DropdownMenuItem onClick={() => handleAdd("conversation")}>
           <span className="flex h-6 w-6 items-center justify-center rounded border border-border">
             <Phone className="h-4 w-4 text-blue-600" />
           </span>
           {t("components.agents.add_node_button.conversation")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => handleAdd("say")}>
+          <span className="flex h-6 w-6 items-center justify-center rounded border border-border">
+            <MessageSquare className="h-4 w-4 text-yellow-500" />
+          </span>
+          {t("components.agents.add_node_button.say")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => handleAdd("tool")}>
+          <span className="flex h-6 w-6 items-center justify-center rounded border border-border">
+            <Webhook className="h-4 w-4 text-violet-600" />
+          </span>
+          {t("components.agents.add_node_button.tool")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => handleAdd("transfer_call")}>
+          <span className="flex h-6 w-6 items-center justify-center rounded border border-border">
+            <PhoneForwarded className="h-4 w-4 text-pink-500" />
+          </span>
+          {t("components.agents.add_node_button.transfer_call")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => handleAdd("press_digit")}>
+          <span className="flex h-6 w-6 items-center justify-center rounded border border-border">
+            <Keyboard className="h-4 w-4 text-orange-500" />
+          </span>
+          {t("components.agents.add_node_button.press_digit")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => handleAdd("end")}>
           <span className="flex h-6 w-6 items-center justify-center rounded border border-border">

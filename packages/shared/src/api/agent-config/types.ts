@@ -13,7 +13,6 @@ import type {
   flowEdgeConditionSchema,
   flowEdgeConfigSchema,
   flowNodeConfigSchema,
-  flowNodeInstructionsSchema,
   ivrNavigationToolSchema,
   skipTurnToolSchema,
   transferCallToolSchema,
@@ -28,7 +27,6 @@ export type ToolParameter = WebhookTool["parameters"][number]
 export type ToolKeyValue = WebhookTool["headers"][number]
 export type ResponseVariable = WebhookTool["responseVariables"][number]
 export type BackgroundAudio = z.infer<typeof backgroundAudioSchema>
-export type FlowNodeInstructions = z.infer<typeof flowNodeInstructionsSchema>
 export type EndCallTool = z.infer<typeof endCallToolSchema>
 export type ExtractVariable = z.infer<typeof extractVariableSchema>
 export type ExtractVariablesTool = z.infer<typeof extractVariablesToolSchema>
@@ -36,9 +34,20 @@ export type IvrNavigationTool = z.infer<typeof ivrNavigationToolSchema>
 export type SkipTurnTool = z.infer<typeof skipTurnToolSchema>
 export type TransferCallTool = z.infer<typeof transferCallToolSchema>
 export type FlowNodeConfig = z.infer<typeof flowNodeConfigSchema>
+export type FlowStartNode = Extract<FlowNodeConfig, { type: "start" }>
 export type FlowConversationNode = Extract<
   FlowNodeConfig,
   { type: "conversation" }
+>
+export type FlowSayNode = Extract<FlowNodeConfig, { type: "say" }>
+export type FlowToolNode = Extract<FlowNodeConfig, { type: "tool" }>
+export type FlowTransferCallNode = Extract<
+  FlowNodeConfig,
+  { type: "transfer_call" }
+>
+export type FlowPressDigitNode = Extract<
+  FlowNodeConfig,
+  { type: "press_digit" }
 >
 export type FlowEndNode = Extract<FlowNodeConfig, { type: "end" }>
 export type FlowEdgeConfig = z.infer<typeof flowEdgeConfigSchema>

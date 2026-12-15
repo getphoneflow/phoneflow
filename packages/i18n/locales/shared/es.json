@@ -31,11 +31,6 @@
           "required": "La voz es obligatoria"
         }
       },
-      "flow_node_instructions": {
-        "text": {
-          "required": "Las instrucciones de conversación son obligatorias"
-        }
-      },
       "variable_key": {
         "required": "La clave de variable es obligatoria",
         "format": "La clave de variable solo puede contener minúsculas, números o guiones bajos",
@@ -114,11 +109,31 @@
         }
       },
       "flow_node_config": {
-        "conversation_name": {
-          "required": "El nombre del nodo de conversación es obligatorio"
+        "name": {
+          "required": "El nombre del nodo es obligatorio"
         },
-        "end_name": {
-          "required": "El nombre del nodo final es obligatorio"
+        "conversation_prompt": {
+          "required": "El prompt de conversación es obligatorio"
+        },
+        "say_text": {
+          "required": "El texto a decir es obligatorio"
+        },
+        "tool_id": {
+          "required": "Selecciona una herramienta"
+        },
+        "transfer_call_destination": {
+          "required": "El destino es obligatorio",
+          "invalid": "Introduce un número válido o una variable"
+        },
+        "transfer_call_timeout": {
+          "invalid": "El tiempo de espera debe estar entre 1 y 120 s"
+        },
+        "press_digit_digits": {
+          "required": "Los dígitos son obligatorios",
+          "invalid": "Usa solo 0-9, *, # o variables"
+        },
+        "press_digit_delay": {
+          "invalid": "El retraso debe estar entre 0 y 10000 ms"
         }
       },
       "expression_condition": {
@@ -149,7 +164,9 @@
         "edges": {
           "duplicate": "Transición duplicada",
           "disconnected": "La transición está desconectada",
-          "always_alone": "La transición «siempre» debe ser la única transición de ese nodo"
+          "always_alone": "La transición «siempre» debe ser la única transición de ese nodo",
+          "transfer_failed_alone": "Solo se permite una transición de transferencia fallida",
+          "condition_not_allowed": "Este tipo de transición no es compatible con este nodo"
         },
         "tools": {
           "duplicate": "Herramienta duplicada",

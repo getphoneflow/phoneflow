@@ -46,29 +46,43 @@ export function createDefaultAgentConfig(): AgentConfig {
     tools: [],
     nodes: [
       {
-        id: "conversation",
-        type: "conversation",
+        id: "start",
+        type: "start",
         position: { x: 0, y: 0 },
         data: {
-          name: "Greeting",
-          isStart: true,
+          name: "Start",
           startSpeaker: "agent",
-          instructions: {
-            type: "prompt",
-            text: "Greet the user and ask how you can help",
-          },
+        },
+      },
+      {
+        id: "conversation",
+        type: "conversation",
+        position: { x: 0, y: 150 },
+        data: {
+          name: "Conversation",
+          prompt: "Greet the user and ask how you can help",
         },
       },
       {
         id: "end",
         type: "end",
-        position: { x: 0, y: 250 },
+        position: { x: 0, y: 370 },
         data: {
-          name: "End Call",
+          name: "End",
         },
       },
     ],
     edges: [
+      {
+        id: "start-edge",
+        source: "start",
+        target: "conversation",
+        data: {
+          condition: {
+            type: "always",
+          },
+        },
+      },
       {
         id: "edge",
         source: "conversation",

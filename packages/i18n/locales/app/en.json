@@ -426,8 +426,11 @@
     "agents": {
       "add_node_button": {
         "trigger": "Add node",
-        "start": "Start",
         "conversation": "Conversation",
+        "say": "Say",
+        "tool": "Tool",
+        "transfer_call": "Transfer call",
+        "press_digit": "Press digit",
         "end": "End"
       },
       "agent_auto_save": {
@@ -556,11 +559,12 @@
         "fit_view": "Fit view"
       },
       "nodes": {
+        "start": {
+          "title": "Start"
+        },
         "conversation": {
-          "instruction_types": {
-            "prompt": "prompt:",
-            "say": "say:"
-          },
+          "title": "Conversation",
+          "no_prompt": "No prompt set",
           "tools": "Tools:",
           "knowledge_base": "Knowledge base:",
           "tool_names": {
@@ -570,6 +574,25 @@
             "skip_turn": "Skip turn",
             "transfer_call": "Transfer call"
           }
+        },
+        "say": {
+          "title": "Say",
+          "no_message": "No message set"
+        },
+        "tool": {
+          "title": "Tool",
+          "no_tool": "No tool selected"
+        },
+        "transfer_call": {
+          "title": "Transfer call",
+          "no_destination": "No destination set"
+        },
+        "press_digit": {
+          "title": "Press digit",
+          "no_digits": "No digits set"
+        },
+        "end": {
+          "title": "End"
         }
       },
       "edges": {
@@ -590,7 +613,8 @@
             "all": " AND ",
             "any": " OR "
           },
-          "always": "Always"
+          "always": "Always",
+          "transfer_failed": "Transfer failed"
         }
       },
       "variables": {
@@ -1026,20 +1050,23 @@
           }
         },
         "nodes": {
-          "conversation": {
-            "title": "Conversation node",
-            "title_start": "Start node",
-            "name": {
-              "label": "Name"
-            },
+          "name": {
+            "label": "Name",
+            "placeholder": "Enter node name"
+          },
+          "start": {
+            "title": "Start",
             "first_speaker": {
               "label": "First speaker",
               "agent": "Agent",
               "user": "User"
-            },
-            "instructions": {
-              "prompt": "Prompt",
-              "say": "Say"
+            }
+          },
+          "conversation": {
+            "title": "Conversation",
+            "prompt": {
+              "label": "Prompt",
+              "placeholder": "Describe what the agent should say or do"
             },
             "knowledge": {
               "label": "Knowledge base",
@@ -1052,11 +1079,41 @@
               "remove": "Remove {{name}}"
             }
           },
-          "end": {
-            "title": "End node",
-            "name": {
-              "label": "Name"
+          "say": {
+            "title": "Say",
+            "text": {
+              "label": "Message",
+              "placeholder": "Enter the exact text to speak"
             }
+          },
+          "tool": {
+            "title": "Tool",
+            "tool": {
+              "label": "Tool"
+            }
+          },
+          "transfer_call": {
+            "title": "Transfer call",
+            "destination": {
+              "label": "Destination",
+              "placeholder": "+14155551234 or {{transfer_number}}"
+            },
+            "timeout": {
+              "label": "Timeout (s)"
+            }
+          },
+          "press_digit": {
+            "title": "Press digit",
+            "digits": {
+              "label": "Digits",
+              "placeholder": "123# or {{extension}}"
+            },
+            "delay": {
+              "label": "Delay before pressing (ms)"
+            }
+          },
+          "end": {
+            "title": "End"
           }
         },
         "edges": {
@@ -1081,7 +1138,7 @@
               "placeholder": "value"
             },
             "add_condition": "Add condition",
-            "always_description": "Always transitions to the next node on the following turn. Must be the only transition on the node."
+            "always_description": "Always transitions to the next node without evaluating conditions. Must be the only transition on the node"
           }
         },
         "tools": {

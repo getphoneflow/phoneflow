@@ -9,6 +9,7 @@ import {
 import { create } from "zustand"
 
 import { createDefaultAgentConfig } from "@workspace/shared/agents/templates/defaults"
+import { defaultEdgeConditionForNode } from "@workspace/shared/api/agent-config/schemas"
 import type {
   AgentConfig,
   AgentTool,
@@ -308,21 +309,31 @@ export const useAgentStore = create<AgentEditorStore>((set) => ({
   createTool: (tool, nodeId) =>
     set((state) => {
       const nodes = state.config.nodes.map((node) => {
-        if (
-          node.id !== nodeId ||
-          node.type !== "conversation" ||
-          node.data.toolIds?.includes(tool.id)
-        ) {
+        if (node.id !== nodeId) {
           return node
         }
-
-        return {
-          ...node,
-          data: {
-            ...node.data,
-            toolIds: [...(node.data.toolIds ?? []), tool.id],
-          },
+        if (node.type === "conversation") {
+          if (node.data.toolIds?.includes(tool.id)) {
+            return node
+          }
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              toolIds: [...(node.data.toolIds ?? []), tool.id],
+            },
+          }
         }
+        if (node.type === "tool") {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              toolId: tool.id,
+            },
+          }
+        }
+        return node
       })
 
       return commitTools(state, [...state.config.tools, tool], nodes)
@@ -340,21 +351,36 @@ export const useAgentStore = create<AgentEditorStore>((set) => ({
   removeTool: (nodeId, toolId) =>
     set((state) => {
       const nodes = state.config.nodes.map((node) => {
-        if (node.id !== nodeId || node.type !== "conversation") {
+        if (node.id !== nodeId) {
           return node
         }
-        const toolIds = node.data.toolIds?.filter((id) => id !== toolId)
-        return {
-          ...node,
-          data: {
-            ...node.data,
-            toolIds: toolIds && toolIds.length > 0 ? toolIds : undefined,
-          },
+        if (node.type === "conversation") {
+          const toolIds = node.data.toolIds?.filter((id) => id !== toolId)
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              toolIds: toolIds && toolIds.length > 0 ? toolIds : undefined,
+            },
+          }
         }
+        if (node.type === "tool" && node.data.toolId === toolId) {
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              toolId: "",
+            },
+          }
+        }
+        return node
       })
+
       const referenced = nodes.some(
         (node) =>
-          node.type === "conversation" && node.data.toolIds?.includes(toolId)
+          (node.type === "conversation" &&
+            node.data.toolIds?.includes(toolId)) ||
+          (node.type === "tool" && node.data.toolId === toolId)
       )
 
       return commitTools(
@@ -376,13 +402,21 @@ export const useAgentStore = create<AgentEditorStore>((set) => ({
         { sidePanel: { kind: "node", node } }
       )
     ),
-  onNodesChange: (changes) => {
-    const filtered = [...changes].filter((change) => change.type !== "select")
-    if (filtered.length === 0) {
-      return
-    }
-
+  onNodesChange: (changes) =>
     set((state) => {
+      const filtered = [...changes].filter(
+        (change) =>
+          change.type !== "select" &&
+          !(
+            change.type === "remove" &&
+            state.config.nodes.find((node) => node.id === change.id)?.type ===
+              "start"
+          )
+      )
+      if (filtered.length === 0) {
+        return state
+      }
+
       if (state.readOnly) {
         const dimensions = filtered.filter(
           (change) => change.type === "dimensions"
@@ -419,8 +453,7 @@ export const useAgentStore = create<AgentEditorStore>((set) => ({
         ),
         { sidePanel }
       )
-    })
-  },
+    }),
   onEdgesChange: (changes) => {
     const filtered = [...changes].filter(
       (change) => change.type !== "select" && change.type !== "add"
@@ -456,16 +489,24 @@ export const useAgentStore = create<AgentEditorStore>((set) => ({
   },
   onConnect: (connection) => {
     lastConnectAt = Date.now()
-    const edge: FlowEdgeConfig = {
-      id: crypto.randomUUID(),
-      source: connection.source,
-      target: connection.target,
-      data: {
-        condition: { type: "prompt", prompt: "Transition condition" },
-      },
-    }
 
     set((state) => {
+      const sourceNode = state.config.nodes.find(
+        (node) => node.id === connection.source
+      )
+      const existingOutgoing = state.config.edges.filter(
+        (edge) => edge.source === connection.source
+      ).length
+      const edge: FlowEdgeConfig = {
+        id: crypto.randomUUID(),
+        source: connection.source,
+        target: connection.target,
+        data: {
+          condition: sourceNode
+            ? defaultEdgeConditionForNode(sourceNode, existingOutgoing)
+            : { type: "prompt", prompt: "Transition condition" },
+        },
+      }
       const edges = addEdge(edge, state.config.edges)
       if (edges.length === state.config.edges.length) {
         return state

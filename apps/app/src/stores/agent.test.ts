@@ -36,18 +36,36 @@ function nextStep() {
 
 function conversationNode(
   id: string,
-  overrides: Partial<FlowNodeConfig["data"]> = {}
+  overrides: Partial<
+    Extract<FlowNodeConfig, { type: "conversation" }>["data"]
+  > = {}
 ): FlowNodeConfig {
   return {
     id,
     type: "conversation",
     position: { x: 0, y: 500 },
     data: {
-      name: `Node ${id}`,
-      instructions: { type: "prompt", text: "Ask for the order number" },
+      name: "Order lookup",
+      prompt: "Ask for the order number",
       ...overrides,
     },
-  } as FlowNodeConfig
+  }
+}
+
+function toolNode(
+  id: string,
+  overrides: Partial<Extract<FlowNodeConfig, { type: "tool" }>["data"]> = {}
+): FlowNodeConfig {
+  return {
+    id,
+    type: "tool",
+    position: { x: 0, y: 300 },
+    data: {
+      name: "Lookup tool",
+      toolId: "",
+      ...overrides,
+    },
+  }
 }
 
 function webhookTool(id: string, name = `tool_${id}`): AgentTool {
@@ -101,7 +119,7 @@ describe("loading", () => {
 
   it("reports flow errors of an invalid saved config without crashing", () => {
     const config = createDefaultAgentConfig()
-    config.edges[0].target = "missing-node"
+    config.edges[1].target = "missing-node"
     load(config)
 
     expect(store().validation.success).toBe(false)
@@ -113,7 +131,7 @@ describe("editing the flow", () => {
   it("adds a node, selects it and opens it in the side panel", () => {
     store().addNode(conversationNode("n2"))
 
-    expect(nodeIds()).toEqual(["conversation", "end", "n2"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end", "n2"])
     expect(store().config.nodes.find((n) => n.id === "n2")?.selected).toBe(true)
     expect(store().sidePanel).toMatchObject({
       kind: "node",
@@ -122,7 +140,7 @@ describe("editing the flow", () => {
     expect(hasUnsavedChanges()).toBe(true)
   })
 
-  it("connects two nodes with a default prompt condition", () => {
+  it("connects two conversation nodes with a default prompt condition", () => {
     store().addNode(conversationNode("n2"))
     nextStep()
     store().onConnect({
@@ -145,6 +163,57 @@ describe("editing the flow", () => {
     expect(store().validation.success).toBe(true)
   })
 
+  it("allows connecting multiple branching edges out of start", () => {
+    store().addNode(conversationNode("n2"))
+    nextStep()
+    store().onConnect({
+      source: "start",
+      target: "n2",
+      sourceHandle: null,
+      targetHandle: null,
+    })
+
+    const startEdges = store().config.edges.filter((e) => e.source === "start")
+    expect(startEdges).toHaveLength(2)
+    expect(startEdges.map((e) => e.data.condition.type)).toEqual([
+      "always",
+      "expression",
+    ])
+    expect(store().sidePanel).toMatchObject({
+      kind: "edge",
+      edge: { id: startEdges[1].id },
+    })
+  })
+
+  it("creates smart defaults when connecting say node edges", () => {
+    store().addNode({
+      id: "say-1",
+      type: "say",
+      position: { x: 0, y: 200 },
+      data: { name: "Say", text: "Hello" },
+    })
+    nextStep()
+    store().onConnect({
+      source: "say-1",
+      target: "conversation",
+      sourceHandle: null,
+      targetHandle: null,
+    })
+    nextStep()
+    store().onConnect({
+      source: "say-1",
+      target: "end",
+      sourceHandle: null,
+      targetHandle: null,
+    })
+
+    const sayEdges = store().config.edges.filter((e) => e.source === "say-1")
+    expect(sayEdges.map((e) => e.data.condition.type)).toEqual([
+      "always",
+      "expression",
+    ])
+  })
+
   it("does not create duplicate connections", () => {
     const connection = {
       source: "conversation",
@@ -153,11 +222,11 @@ describe("editing the flow", () => {
       targetHandle: null,
     }
     store().onConnect(connection)
-    expect(edgeIds()).toEqual(["edge"])
+    expect(edgeIds()).toEqual(["start-edge", "edge"])
   })
 
   it("updates an edge condition and surfaces validation errors on that edge", () => {
-    const [edge] = store().config.edges
+    const edge = store().config.edges.find((entry) => entry.id === "edge")!
     store().setEdge({
       ...edge,
       data: { condition: { type: "prompt", prompt: "  " } },
@@ -168,12 +237,23 @@ describe("editing the flow", () => {
     expect(hasUnsavedChanges()).toBe(false) // invalid configs are never auto-saved
   })
 
+  it("protects the start node from deletion", () => {
+    store().onNodesChange([{ type: "remove", id: "start" }])
+
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
+  })
+
   it("flags every start node when there is more than one", () => {
-    store().addNode(conversationNode("n2", { isStart: true }))
+    store().addNode({
+      id: "start-2",
+      type: "start",
+      position: { x: 100, y: 0 },
+      data: { name: "Start 2", startSpeaker: "agent" },
+    })
 
     expect(Object.keys(store().flowErrors.byNodeId).sort()).toEqual([
-      "conversation",
-      "n2",
+      "start",
+      "start-2",
     ])
   })
 
@@ -181,7 +261,7 @@ describe("editing the flow", () => {
     store().addNode(conversationNode("n2"))
     store().onNodesChange([{ type: "remove", id: "n2" }])
 
-    expect(nodeIds()).toEqual(["conversation", "end"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
     expect(store().sidePanel).toEqual({ kind: "closed" })
   })
 
@@ -193,7 +273,7 @@ describe("editing the flow", () => {
     expect(store().flowErrors.byEdgeId.edge).toBeDefined()
 
     store().onEdgesChange([{ type: "remove", id: "edge" }])
-    expect(edgeIds()).toEqual([])
+    expect(edgeIds()).toEqual(["start-edge"])
   })
 
   it("does not record history for layout-only changes", () => {
@@ -208,7 +288,9 @@ describe("editing the flow", () => {
     store().onNodesChange([
       { type: "position", id: "end", position: { x: 10, y: 999 } },
     ])
-    expect(store().validation.data?.nodes[1].position).toEqual({
+    expect(
+      store().validation.data?.nodes.find((n) => n.id === "end")?.position
+    ).toEqual({
       x: 10,
       y: 999,
     })
@@ -216,12 +298,12 @@ describe("editing the flow", () => {
   })
 
   it("strips editor-only fields from what gets saved", () => {
-    store().selectNode(store().config.nodes[0])
+    store().selectNode(store().config.nodes[1])
     store().onNodesChange([
       { type: "dimensions", id: "end", dimensions: { width: 100, height: 40 } },
     ])
 
-    expect(store().config.nodes[0].selected).toBe(true)
+    expect(store().config.nodes[1].selected).toBe(true)
     const saved = store().validation.data?.nodes ?? []
     for (const node of saved) {
       expect(node).not.toHaveProperty("selected")
@@ -246,8 +328,8 @@ describe("read-only mode", () => {
     store().onNodesChange([{ type: "remove", id: "end" }])
     store().onEdgesChange([{ type: "remove", id: "edge" }])
 
-    expect(nodeIds()).toEqual(["conversation", "end"])
-    expect(edgeIds()).toEqual(["edge"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
+    expect(edgeIds()).toEqual(["start-edge", "edge"])
     expect(store().validation.data).toEqual(before)
   })
 
@@ -263,7 +345,7 @@ describe("read-only mode", () => {
 
   it("cannot undo", () => {
     store().undo()
-    expect(nodeIds()).toEqual(["conversation", "end"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
   })
 })
 
@@ -272,11 +354,11 @@ describe("undo / redo", () => {
     store().addNode(conversationNode("n2"))
 
     store().undo()
-    expect(nodeIds()).toEqual(["conversation", "end"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
     expect(store().sidePanel).toEqual({ kind: "closed" })
 
     store().redo()
-    expect(nodeIds()).toEqual(["conversation", "end", "n2"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end", "n2"])
   })
 
   it("steps back one edit at a time", () => {
@@ -285,23 +367,30 @@ describe("undo / redo", () => {
     store().addNode(conversationNode("n3"))
 
     store().undo()
-    expect(nodeIds()).toEqual(["conversation", "end", "n2"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end", "n2"])
     store().undo()
-    expect(nodeIds()).toEqual(["conversation", "end"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
   })
 
   it("coalesces rapid edits (e.g. typing) into a single step", () => {
-    const [start] = store().config.nodes
-    for (const name of ["W", "We", "Wel", "Welcome"]) {
+    const greeting = store().config.nodes.find(
+      (node) => node.type === "conversation"
+    )!
+    for (const prompt of ["W", "We", "Wel", "Welcome"]) {
       store().setNode({
-        ...start,
-        data: { ...start.data, name },
+        ...greeting,
+        data: { ...greeting.data, prompt },
       } as FlowNodeConfig)
       vi.advanceTimersByTime(100)
     }
 
     store().undo()
-    expect(store().config.nodes[0].data.name).toBe("Greeting")
+    const restored = store().config.nodes.find(
+      (node) => node.type === "conversation"
+    )
+    expect(restored?.type === "conversation" && restored.data.prompt).toBe(
+      "Greet the user and ask how you can help"
+    )
   })
 
   it("drops the redo stack after a new edit", () => {
@@ -311,7 +400,7 @@ describe("undo / redo", () => {
 
     expect(store().future).toEqual([])
     store().redo()
-    expect(nodeIds()).toEqual(["conversation", "end", "n3"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end", "n3"])
   })
 
   it("starts a fresh history when another config is loaded", () => {
@@ -319,23 +408,35 @@ describe("undo / redo", () => {
     load()
     expect(store().past).toEqual([])
     store().undo()
-    expect(nodeIds()).toEqual(["conversation", "end"])
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
   })
 })
 
 describe("tools", () => {
-  it("creates a tool and attaches it to the node", () => {
-    store().selectNode(store().config.nodes[0])
+  it("creates a tool and attaches it to a conversation node", () => {
+    const greeting = store().config.nodes.find(
+      (node) => node.id === "conversation"
+    )!
+    store().selectNode(greeting)
     store().createTool(webhookTool("t1"), "conversation")
 
     expect(store().config.tools.map((t) => t.id)).toEqual(["t1"])
-    const node = store().config.nodes[0]
-    expect(node.type === "conversation" && node.data.toolIds).toEqual(["t1"])
+    const node = store().config.nodes.find((n) => n.id === "conversation")
+    expect(node?.type === "conversation" && node.data.toolIds).toEqual(["t1"])
     expect(store().sidePanel).toMatchObject({
       kind: "node",
       node: { id: "conversation" },
     })
     expect(store().validation.success).toBe(true)
+  })
+
+  it("creates a tool and attaches it to a tool node", () => {
+    store().addNode(toolNode("tool-node"))
+    nextStep()
+    store().createTool(webhookTool("t1"), "tool-node")
+
+    const node = store().config.nodes.find((n) => n.id === "tool-node")
+    expect(node?.type === "tool" && node.data.toolId).toBe("t1")
   })
 
   it("edits a tool in place", () => {
@@ -346,26 +447,28 @@ describe("tools", () => {
     expect(store().config.tools[0].description).toBe("Updated")
   })
 
-  it("deletes a tool once no node uses it", () => {
+  it("prunes a tool when the last node referencing it detaches it", () => {
     store().createTool(webhookTool("t1"), "conversation")
     store().removeTool("conversation", "t1")
 
     expect(store().config.tools).toEqual([])
-    const node = store().config.nodes[0]
-    expect(node.type === "conversation" && node.data.toolIds).toBeUndefined()
+    const node = store().config.nodes.find((n) => n.id === "conversation")
+    expect(node?.type === "conversation" && node.data.toolIds).toBeUndefined()
     expect(store().validation.success).toBe(true)
   })
 
-  it("keeps a shared tool when it is removed from only one node", () => {
-    store().addNode(conversationNode("n2"))
+  it("keeps a tool when another tool node still references it", () => {
+    store().addNode(toolNode("tool-node"))
+    nextStep()
     store().createTool(webhookTool("t1"), "conversation")
-    store().setNode(conversationNode("n2", { toolIds: ["t1"] }))
-    expect(store().validation.success).toBe(true)
-
+    store().setNode(toolNode("tool-node", { toolId: "t1" }))
+    nextStep()
     store().removeTool("conversation", "t1")
 
-    expect(store().config.tools.some((t) => t.id === "t1")).toBe(true)
-    const n2 = store().config.nodes.find((n) => n.id === "n2")
-    expect(n2?.type === "conversation" && n2.data.toolIds).toEqual(["t1"])
+    expect(store().config.tools.map((t) => t.id)).toEqual(["t1"])
+    const conv = store().config.nodes.find((n) => n.id === "conversation")
+    const node = store().config.nodes.find((n) => n.id === "tool-node")
+    expect(conv?.type === "conversation" && conv.data.toolIds).toBeUndefined()
+    expect(node?.type === "tool" && node.data.toolId).toBe("t1")
   })
 })

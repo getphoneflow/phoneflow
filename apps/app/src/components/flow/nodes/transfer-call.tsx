@@ -3,6 +3,7 @@ import { PhoneForwarded } from "lucide-react"
 
 import type { FlowTransferCallNode } from "@workspace/shared/api/agent-config/types"
 import { useTranslation } from "@/lib/i18n"
+import { FlowNodeAddButton } from "./add-button"
 import { FlowNodeBase } from "./base"
 
 type TransferCallNodeType = Node<FlowTransferCallNode["data"], "transfer_call">
@@ -41,6 +42,7 @@ export function TransferCallNode({
         position={Position.Bottom}
         className="size-2! rounded-full! border-2! border-muted-foreground! bg-popover!"
       />
+      <FlowNodeAddButton nodeId={id} />
     </FlowNodeBase>
   )
 }

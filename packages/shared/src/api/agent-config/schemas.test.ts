@@ -296,6 +296,21 @@ describe("agentConfigSchema", () => {
       expect(errors(multipleTransferFailed)).toContain(
         "schemas.agent_config.agent_config.edges.transfer_failed_alone"
       )
+
+      const startWithAlwaysAndInvalidModel = config((c) => {
+        c.stt = { model: "invalid/model" } as AgentConfig["stt"]
+        c.nodes.push(conversation("other"))
+        c.edges.push(
+          edge("e-other", "start", "other", {
+            type: "expression",
+            match: "all",
+            conditions: [{ variable: "", operator: "equals", value: "" }],
+          })
+        )
+      })
+      expect(errors(startWithAlwaysAndInvalidModel)).toContain(
+        "schemas.agent_config.agent_config.edges.always_alone"
+      )
     })
 
     it("requires a value for comparison operators but not for exists", () => {

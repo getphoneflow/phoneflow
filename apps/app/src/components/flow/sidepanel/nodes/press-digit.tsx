@@ -1,6 +1,7 @@
 import type { FlowPressDigitNode } from "@workspace/shared/api/agent-config/types"
 import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { NumberField } from "@/components/flow/sidepanel/config/fields"
 import { VariableTextField } from "@/components/flow/variables/variable-text-field"
 import { useTranslation } from "@/lib/i18n"
 import { useAgentStore } from "@/stores/agent"
@@ -53,26 +54,15 @@ export function PressDigitNodePanel({ node }: PressDigitNodePanelProps) {
           />
         </Field>
 
-        <Field>
-          <FieldLabel>
-            {t("components.flow.sidepanel.nodes.press_digit.delay.label")}
-          </FieldLabel>
-          <Input
-            type="number"
-            min={0}
-            max={10000}
-            step={100}
-            placeholder="0"
-            value={Number.isFinite(node.data.delayMs) ? node.data.delayMs : ""}
-            readOnly={readOnly}
-            onChange={(event) =>
-              updateData({
-                ...node.data,
-                delayMs: event.target.valueAsNumber,
-              })
-            }
-          />
-        </Field>
+        <NumberField
+          label={t("components.flow.sidepanel.nodes.press_digit.delay.label")}
+          min={0}
+          max={10000}
+          step={100}
+          value={node.data.delayMs}
+          readOnly={readOnly}
+          onChange={(delayMs) => updateData({ ...node.data, delayMs })}
+        />
       </FieldGroup>
     </FlowSidePanelBase>
   )

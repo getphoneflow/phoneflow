@@ -177,7 +177,7 @@ export function modelConfigSchema<Kind extends ModelKind>(kind: Kind) {
 
   const schema = z
     .looseObject({ model: z.string(modelRequired) })
-    .transform((section, ctx) => {
+    .superRefine((section, ctx) => {
       const voiceId =
         typeof section.voice === "string" ? section.voice : undefined
       const sectionSchema = selectionSchema(kind, section.model, voiceId)
@@ -187,7 +187,7 @@ export function modelConfigSchema<Kind extends ModelKind>(kind: Kind) {
           path: ["model"],
           message: modelRequired,
         })
-        return z.NEVER
+        return
       }
 
       const result = sectionSchema.safeParse(section)
@@ -199,10 +199,7 @@ export function modelConfigSchema<Kind extends ModelKind>(kind: Kind) {
             message: issue.message,
           })
         }
-        return z.NEVER
       }
-
-      return result.data
     })
 
   return schema as unknown as z.ZodType<ModelConfig[Kind], ModelConfig[Kind]>

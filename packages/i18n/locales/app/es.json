@@ -426,6 +426,8 @@
     "agents": {
       "add_node_button": {
         "trigger": "Añadir nodo",
+        "search": "Buscar nodos...",
+        "no_matches": "No hay nodos que coincidan",
         "conversation": "Conversación",
         "say": "Decir",
         "tool": "Herramienta",

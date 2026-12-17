@@ -18,7 +18,7 @@ export function FlowNodeBase({ id, selected, children }: FlowNodeBaseProps) {
   const hasError = errors !== null
 
   return (
-    <div className="relative">
+    <div className="group/node relative">
       <div
         className={cn(
           "w-64 rounded-lg border bg-popover",

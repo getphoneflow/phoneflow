@@ -3,6 +3,7 @@ import { Keyboard } from "lucide-react"
 
 import type { FlowPressDigitNode } from "@workspace/shared/api/agent-config/types"
 import { useTranslation } from "@/lib/i18n"
+import { FlowNodeAddButton } from "./add-button"
 import { FlowNodeBase } from "./base"
 
 type PressDigitNodeType = Node<FlowPressDigitNode["data"], "press_digit">
@@ -41,6 +42,7 @@ export function PressDigitNode({
         position={Position.Bottom}
         className="size-2! rounded-full! border-2! border-muted-foreground! bg-popover!"
       />
+      <FlowNodeAddButton nodeId={id} />
     </FlowNodeBase>
   )
 }

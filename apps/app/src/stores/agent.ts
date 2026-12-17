@@ -68,6 +68,7 @@ type AgentEditorStore = AgentEditorState & {
   editTool: (tool: AgentTool) => void
   removeTool: (nodeId: string, toolId: string) => void
   addNode: (node: FlowNodeConfig) => void
+  addConnectedNode: (sourceNodeId: string, node: FlowNodeConfig) => void
   onNodesChange: (changes: Iterable<NodeChange<EditorFlowNode>>) => void
   onEdgesChange: (changes: Iterable<EdgeChange<EditorFlowEdge>>) => void
   onConnect: (connection: Connection) => void
@@ -402,6 +403,40 @@ export const useAgentStore = create<AgentEditorStore>((set) => ({
         { sidePanel: { kind: "node", node } }
       )
     ),
+  addConnectedNode: (sourceNodeId, node) =>
+    set((state) => {
+      const sourceNode = state.config.nodes.find(
+        (entry) => entry.id === sourceNodeId
+      )
+      if (state.readOnly || !sourceNode) {
+        return state
+      }
+
+      const existingOutgoing = state.config.edges.filter(
+        (edge) => edge.source === sourceNodeId
+      ).length
+      const edge: FlowEdgeConfig = {
+        id: crypto.randomUUID(),
+        source: sourceNodeId,
+        target: node.id,
+        data: {
+          condition: defaultEdgeConditionForNode(sourceNode, existingOutgoing),
+        },
+      }
+
+      return commitEditorConfig(
+        state,
+        applyFlowSelection(
+          {
+            ...state.config,
+            nodes: [...state.config.nodes, node],
+            edges: [...state.config.edges, edge],
+          },
+          { nodeId: node.id }
+        ),
+        { sidePanel: { kind: "node", node } }
+      )
+    }),
   onNodesChange: (changes) =>
     set((state) => {
       const filtered = [...changes].filter(

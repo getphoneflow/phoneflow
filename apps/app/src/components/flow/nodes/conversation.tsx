@@ -6,6 +6,7 @@ import type { FlowConversationNode } from "@workspace/shared/api/agent-config/ty
 import { knowledgeBaseDocumentsQueryOptions } from "@/components/knowledge-base/documents"
 import { useTranslation } from "@/lib/i18n"
 import { useAgentStore } from "@/stores/agent"
+import { FlowNodeAddButton } from "./add-button"
 import { FlowNodeBase } from "./base"
 
 type ConversationNodeType = Node<FlowConversationNode["data"], "conversation">
@@ -98,6 +99,7 @@ export function ConversationNode({
         position={Position.Bottom}
         className="size-2! rounded-full! border-2! border-muted-foreground! bg-popover!"
       />
+      <FlowNodeAddButton nodeId={id} />
     </FlowNodeBase>
   )
 }

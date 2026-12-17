@@ -72,6 +72,7 @@ export default function Canvas() {
       defaultEdgeOptions={{
         animated: true,
       }}
+      elevateEdgesOnSelect={false}
       fitView
       panOnScroll
       forceColorMode={theme === "system" ? undefined : theme}

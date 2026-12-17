@@ -1,6 +1,7 @@
 import type { FlowTransferCallNode } from "@workspace/shared/api/agent-config/types"
 import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { NumberField } from "@/components/flow/sidepanel/config/fields"
 import { VariableTextField } from "@/components/flow/variables/variable-text-field"
 import { useTranslation } from "@/lib/i18n"
 import { useAgentStore } from "@/stores/agent"
@@ -57,27 +58,16 @@ export function TransferCallNodePanel({ node }: TransferCallNodePanelProps) {
           />
         </Field>
 
-        <Field>
-          <FieldLabel>
-            {t("components.flow.sidepanel.nodes.transfer_call.timeout.label")}
-          </FieldLabel>
-          <Input
-            type="number"
-            min={1}
-            max={120}
-            placeholder="30"
-            value={
-              Number.isFinite(node.data.timeoutSec) ? node.data.timeoutSec : ""
-            }
-            readOnly={readOnly}
-            onChange={(event) =>
-              updateData({
-                ...node.data,
-                timeoutSec: event.target.valueAsNumber,
-              })
-            }
-          />
-        </Field>
+        <NumberField
+          label={t(
+            "components.flow.sidepanel.nodes.transfer_call.timeout.label"
+          )}
+          min={1}
+          max={120}
+          value={node.data.timeoutSec}
+          readOnly={readOnly}
+          onChange={(timeoutSec) => updateData({ ...node.data, timeoutSec })}
+        />
       </FieldGroup>
     </FlowSidePanelBase>
   )

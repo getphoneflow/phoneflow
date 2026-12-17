@@ -140,6 +140,60 @@ describe("editing the flow", () => {
     expect(hasUnsavedChanges()).toBe(true)
   })
 
+  it("adds a connected node and its outgoing edge in one step", () => {
+    store().addConnectedNode("conversation", conversationNode("n2"))
+
+    expect(nodeIds()).toEqual(["start", "conversation", "end", "n2"])
+    const edge = store().config.edges.find((e) => e.target === "n2")
+    expect(edge).toMatchObject({
+      source: "conversation",
+      target: "n2",
+      data: { condition: { type: "prompt", prompt: "Transition condition" } },
+    })
+    expect(store().config.nodes.find((n) => n.id === "n2")?.selected).toBe(true)
+    expect(store().sidePanel).toMatchObject({
+      kind: "node",
+      node: { id: "n2" },
+    })
+    expect(store().validation.success).toBe(true)
+
+    store().undo()
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
+    expect(edgeIds()).toEqual(["start-edge", "edge"])
+
+    store().redo()
+    expect(nodeIds()).toEqual(["start", "conversation", "end", "n2"])
+    expect(store().config.edges.some((e) => e.target === "n2")).toBe(true)
+  })
+
+  it("uses smart edge defaults when adding a connected node from a deterministic node", () => {
+    store().addNode({
+      id: "say-1",
+      type: "say",
+      position: { x: 0, y: 200 },
+      data: { name: "Say", text: "Hello" },
+    })
+    nextStep()
+    store().addConnectedNode("say-1", conversationNode("n2"))
+    nextStep()
+    store().addConnectedNode("say-1", conversationNode("n3"))
+
+    const sayEdges = store().config.edges.filter((e) => e.source === "say-1")
+    expect(sayEdges.map((e) => e.data.condition.type)).toEqual([
+      "always",
+      "expression",
+    ])
+    expect(store().validation.success).toBe(false)
+    expect(store().flowErrors.byEdgeId[sayEdges[0].id]).toHaveLength(1)
+  })
+
+  it("ignores addConnectedNode when the source node does not exist", () => {
+    store().addConnectedNode("missing", conversationNode("n2"))
+
+    expect(nodeIds()).toEqual(["start", "conversation", "end"])
+    expect(edgeIds()).toEqual(["start-edge", "edge"])
+  })
+
   it("connects two conversation nodes with a default prompt condition", () => {
     store().addNode(conversationNode("n2"))
     nextStep()
@@ -212,6 +266,8 @@ describe("editing the flow", () => {
       "always",
       "expression",
     ])
+    expect(store().validation.success).toBe(false)
+    expect(store().flowErrors.byEdgeId[sayEdges[0].id]).toHaveLength(1)
   })
 
   it("does not create duplicate connections", () => {
@@ -320,13 +376,14 @@ describe("read-only mode", () => {
     })
   })
 
-  it("ignores moves, removals and edge changes", () => {
+  it("ignores moves, removals, connected node additions and edge changes", () => {
     const before = store().validation.data
     store().onNodesChange([
       { type: "position", id: "end", position: { x: 1, y: 1 } },
     ])
     store().onNodesChange([{ type: "remove", id: "end" }])
     store().onEdgesChange([{ type: "remove", id: "edge" }])
+    store().addConnectedNode("conversation", conversationNode("n2"))
 
     expect(nodeIds()).toEqual(["start", "conversation", "end"])
     expect(edgeIds()).toEqual(["start-edge", "edge"])

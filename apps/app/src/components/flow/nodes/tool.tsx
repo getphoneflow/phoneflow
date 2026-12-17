@@ -4,6 +4,7 @@ import { Webhook } from "lucide-react"
 import type { FlowToolNode } from "@workspace/shared/api/agent-config/types"
 import { useTranslation } from "@/lib/i18n"
 import { useAgentStore } from "@/stores/agent"
+import { FlowNodeAddButton } from "./add-button"
 import { FlowNodeBase } from "./base"
 
 type ToolNodeType = Node<FlowToolNode["data"], "tool">
@@ -40,6 +41,7 @@ export function ToolNode({ id, data, selected }: NodeProps<ToolNodeType>) {
         position={Position.Bottom}
         className="size-2! rounded-full! border-2! border-muted-foreground! bg-popover!"
       />
+      <FlowNodeAddButton nodeId={id} />
     </FlowNodeBase>
   )
 }

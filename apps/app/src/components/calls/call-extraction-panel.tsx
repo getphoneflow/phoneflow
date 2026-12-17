@@ -75,11 +75,6 @@ function ExtractionRun({
         <span className="flex-1 truncate text-xs text-muted-foreground">
           <UserDateTime value={results[0].createdAt} />
         </span>
-        {results.some((entry) => entry.status === "pending") ? (
-          <Badge variant="secondary">
-            {t("components.calls.call_detail_sheet.extraction.status.pending")}
-          </Badge>
-        ) : null}
         <ChevronDownIcon className="size-4 text-muted-foreground transition-transform group-data-open/run:rotate-180" />
       </CollapsibleTrigger>
       <CollapsibleContent>
@@ -101,7 +96,11 @@ function ExtractionRun({
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   <Badge
                     variant={
-                      entry.status === "failed" ? "destructive" : "secondary"
+                      entry.status === "failed"
+                        ? "destructive"
+                        : entry.status === "completed"
+                          ? "success"
+                          : "info"
                     }
                   >
                     {t(

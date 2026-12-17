@@ -22,6 +22,17 @@ import { UserDateTime } from "@/components/user-timezone-provider"
 import { billingInvoicesQueryOptions, formatCredits } from "@/lib/billing"
 import { useTranslation } from "@/lib/i18n"
 
+const invoiceStatusVariants: Record<
+  string,
+  "success" | "info" | "destructive" | "secondary"
+> = {
+  paid: "success",
+  open: "info",
+  uncollectible: "destructive",
+  draft: "secondary",
+  void: "secondary",
+}
+
 const invoiceStatusLabels: Record<string, string> = {
   draft: "components.settings.billing.billing_history.status.draft",
   open: "components.settings.billing.billing_history.status.open",
@@ -77,7 +88,10 @@ export function BillingHistory() {
               </TableCell>
               <TableCell>{formatCredits(invoice.amount)}</TableCell>
               <TableCell>
-                <Badge variant="secondary" className="capitalize">
+                <Badge
+                  variant={invoiceStatusVariants[invoice.status] ?? "secondary"}
+                  className="capitalize"
+                >
                   {invoiceStatusLabels[invoice.status]
                     ? t(invoiceStatusLabels[invoice.status])
                     : invoice.status}

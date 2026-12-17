@@ -57,7 +57,6 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
-  FieldLegend,
   FieldSet,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
@@ -424,10 +423,40 @@ export function WebhookDialog({
                   name="events"
                   control={form.control}
                   render={({ field, fieldState }) => (
-                    <FieldSet data-invalid={fieldState.invalid}>
-                      <FieldLegend variant="label">
-                        {t(`${prefix}.events.label`)}
-                      </FieldLegend>
+                    <FieldSet
+                      data-invalid={fieldState.invalid}
+                      className="gap-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <FieldLabel>{t(`${prefix}.events.label`)}</FieldLabel>
+                        <div className="gap-1">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
+                            disabled={
+                              save.isPending ||
+                              field.value.length === webhookEventTypes.length
+                            }
+                            onClick={() =>
+                              field.onChange([...webhookEventTypes])
+                            }
+                          >
+                            {t("common.actions.select_all")}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
+                            disabled={
+                              save.isPending || field.value.length === 0
+                            }
+                            onClick={() => field.onChange([])}
+                          >
+                            {t("common.actions.select_none")}
+                          </Button>
+                        </div>
+                      </div>
                       <FieldGroup className="gap-3">
                         {webhookEventTypes.map((event) => (
                           <Field key={event} orientation="horizontal">

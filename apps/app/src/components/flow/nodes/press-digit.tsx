@@ -23,7 +23,7 @@ export function PressDigitNode({
         className="size-2! rounded-full! border-2! border-muted-foreground! bg-popover!"
       />
       <div className="mx-3 my-3 flex items-center space-x-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-border">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border">
           <Keyboard className="h-4 w-4 text-orange-500" />
         </span>
         <span className="truncate text-sm font-medium text-foreground">

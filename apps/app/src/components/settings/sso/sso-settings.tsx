@@ -97,7 +97,7 @@ export function SsoSettings({ organizationId, slug }: SsoSettingsProps) {
           </FieldDescription>
         </FieldSet>
         {provider ? (
-          <Badge variant={provider.domainVerified ? "default" : "secondary"}>
+          <Badge variant={provider.domainVerified ? "success" : "info"}>
             {provider.domainVerified
               ? t("components.settings.sso.sso_settings.status.verified")
               : t("components.settings.sso.sso_settings.status.pending")}

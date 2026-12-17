@@ -24,6 +24,8 @@
       "save": "Guardar",
       "save_changes": "Guardar cambios",
       "search": "Buscar",
+      "select_all": "Seleccionar todo",
+      "select_none": "Deseleccionar todo",
       "submit": "Enviar",
       "update": "Actualizar",
       "upload": "Subir"
@@ -1754,6 +1756,9 @@
       }
     },
     "settings": {
+      "permission_fields": {
+        "label": "Permisos"
+      },
       "billing": {
         "billing_history": {
           "status": {

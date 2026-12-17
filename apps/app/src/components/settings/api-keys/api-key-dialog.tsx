@@ -147,18 +147,6 @@ export function ApiKeyDialog({
     },
   })
 
-  function toggle(resource: string, action: string, checked: boolean) {
-    setPermission((current) => {
-      const actions = new Set(current[resource] ?? [])
-      if (checked) {
-        actions.add(action)
-      } else {
-        actions.delete(action)
-      }
-      return { ...current, [resource]: [...actions] }
-    })
-  }
-
   return (
     <Dialog
       open={open}
@@ -305,7 +293,7 @@ export function ApiKeyDialog({
                   idPrefix={apiKey?.id ?? "new-api-key"}
                   permission={permission}
                   disabled={saveMutation.isPending}
-                  onToggle={toggle}
+                  onChange={setPermission}
                 />
               </FieldGroup>
               <DialogFooter className="mt-6">

@@ -66,11 +66,13 @@ export function SearchCommand() {
       <SidebarMenuItem>
         <SidebarMenuButton
           tooltip={t("components.sidebar.search_command.trigger")}
-          className="cursor-pointer border bg-background text-muted-foreground"
+          className="h-9 cursor-pointer border bg-background text-muted-foreground"
           onClick={() => setOpen(true)}
         >
           <SearchIcon />
-          <span>{t("components.sidebar.search_command.trigger")}</span>
+          <span className="whitespace-nowrap">
+            {t("components.sidebar.search_command.trigger")}
+          </span>
           <KbdGroup className="ml-auto group-data-[collapsible=icon]:hidden">
             <Kbd className="border bg-transparent">⌘</Kbd>
             <Kbd className="border bg-transparent">K</Kbd>
@@ -87,8 +89,9 @@ export function SearchCommand() {
         title={t("components.sidebar.search_command.title")}
         description={t("components.sidebar.search_command.description")}
       >
-        <Command>
+        <Command loop>
           <CommandInput
+            autoFocus
             value={search}
             onValueChange={setSearch}
             placeholder={t("components.sidebar.search_command.placeholder")}
@@ -105,7 +108,8 @@ export function SearchCommand() {
                   {matchingAgents.map((agent) => (
                     <CommandItem
                       key={agent.id}
-                      value={agent.name}
+                      value={`agent:${agent.id}`}
+                      keywords={[agent.name]}
                       onSelect={() => {
                         close()
                         navigate({
@@ -129,6 +133,8 @@ export function SearchCommand() {
                 section.items.map((item) => (
                   <CommandItem
                     key={item.url}
+                    value={`page:${item.url}`}
+                    keywords={[t(item.title)]}
                     onSelect={() => {
                       close()
                       navigate({ to: item.url })
@@ -142,6 +148,8 @@ export function SearchCommand() {
               {settingsNav.map((item) => (
                 <CommandItem
                   key={item.to}
+                  value={`settings:${item.to}`}
+                  keywords={[t(item.title)]}
                   onSelect={() => {
                     close()
                     navigate({ to: item.to })

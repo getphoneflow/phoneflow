@@ -95,7 +95,11 @@ function getColumns(t: TFunction) {
       cell: ({ row }) => (
         <Badge
           variant={
-            row.original.status === "failed" ? "destructive" : "secondary"
+            row.original.status === "failed"
+              ? "destructive"
+              : row.original.status === "ready"
+                ? "success"
+                : "info"
           }
         >
           {t(`components.knowledge_base.table.status.${row.original.status}`)}

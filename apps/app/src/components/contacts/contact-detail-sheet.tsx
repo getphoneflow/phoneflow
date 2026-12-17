@@ -86,15 +86,15 @@ function CallCard({
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {call.status === "in_progress" ? (
-          <Badge variant="outline">
+          <Badge variant="info">
             {t("components.contacts.contact_detail_sheet.status.in_progress")}
           </Badge>
         ) : call.status === "no_answer" ? (
-          <Badge variant="outline">
+          <Badge variant="warning">
             {t("components.contacts.contact_detail_sheet.status.no_answer")}
           </Badge>
         ) : (
-          <Badge variant="secondary">
+          <Badge variant="success">
             {t("components.contacts.contact_detail_sheet.status.completed")}
           </Badge>
         )}

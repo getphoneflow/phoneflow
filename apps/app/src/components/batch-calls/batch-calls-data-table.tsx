@@ -93,7 +93,11 @@ function getColumns(t: TFunction) {
     columnHelper.accessor("status", {
       header: t("components.batch_calls.batch_calls_data_table.columns.status"),
       cell: ({ row }) => (
-        <Badge variant="secondary">{statusLabel[row.original.status]}</Badge>
+        <Badge
+          variant={row.original.status === "triggered" ? "success" : "info"}
+        >
+          {statusLabel[row.original.status]}
+        </Badge>
       ),
     }),
     columnHelper.display({

@@ -24,6 +24,8 @@
       "save": "Save",
       "save_changes": "Save changes",
       "search": "Search",
+      "select_all": "Select all",
+      "select_none": "Select none",
       "submit": "Submit",
       "update": "Update",
       "upload": "Upload"
@@ -1754,6 +1756,9 @@
       }
     },
     "settings": {
+      "permission_fields": {
+        "label": "Permissions"
+      },
       "billing": {
         "billing_history": {
           "status": {

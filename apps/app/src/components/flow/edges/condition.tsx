@@ -58,7 +58,7 @@ export function ConditionEdge({
           <button
             type="button"
             className={cn(
-              "nopan nodrag max-w-48 min-h-6 min-w-16 cursor-pointer truncate rounded border border-border bg-popover px-2 py-1 text-left text-xs font-medium text-muted-foreground",
+              "nopan nodrag max-w-48 min-h-6 min-w-16 cursor-pointer truncate rounded-md border border-border bg-popover px-2 py-1 text-left text-xs font-medium text-muted-foreground",
               selected && !hasError && "border-ring ring-2 ring-ring/50",
               hasError && "border-destructive ring-2 ring-destructive/50"
             )}

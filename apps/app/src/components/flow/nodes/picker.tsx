@@ -20,7 +20,14 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
+import { createHighlightRef } from "@workspace/ui/lib/highlight-indicator"
 import { useTranslation } from "@/lib/i18n"
+
+const pickerHighlightRef = createHighlightRef({
+  attribute: "data-highlighted",
+  selector: "[data-highlighted]",
+  className: "rounded-sm bg-accent",
+})
 
 export type CreatableNodeType =
   | "conversation"
@@ -162,6 +169,8 @@ type NodePickerProps = {
 export function NodePicker({ onSelect }: NodePickerProps) {
   const { t } = useTranslation()
   const [query, setQuery] = useState("")
+  const [highlightedType, setHighlightedType] =
+    useState<CreatableNodeType | null>(null)
   const normalizedQuery = query.trim().toLowerCase()
 
   const options = NODE_OPTIONS.map((option) => ({
@@ -194,7 +203,11 @@ export function NodePicker({ onSelect }: NodePickerProps) {
           </InputGroupAddon>
         </InputGroup>
       </div>
-      <div className="flex max-h-64 flex-col gap-0.5 overflow-y-auto p-1">
+      <div
+        ref={pickerHighlightRef}
+        onPointerLeave={() => setHighlightedType(null)}
+        className="relative isolate flex max-h-64 flex-col gap-0.5 overflow-y-auto p-1"
+      >
         {options.length === 0 ? (
           <p className="px-2 py-3 text-center text-xs text-muted-foreground">
             {t("components.agents.add_node_button.no_matches")}
@@ -202,14 +215,23 @@ export function NodePicker({ onSelect }: NodePickerProps) {
         ) : (
           options.map((option) => {
             const Icon = option.icon
+            const isHighlighted = highlightedType === option.type
             return (
               <button
                 key={option.type}
                 type="button"
+                data-highlighted={isHighlighted ? "" : undefined}
+                onPointerEnter={() => setHighlightedType(option.type)}
+                onFocus={() => setHighlightedType(option.type)}
+                onBlur={() =>
+                  setHighlightedType((current) =>
+                    current === option.type ? null : current
+                  )
+                }
                 onClick={() => onSelect(option.type)}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm font-medium text-popover-foreground transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm font-medium text-popover-foreground transition-colors outline-none data-highlighted:text-accent-foreground"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded border border-border bg-popover">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border bg-popover">
                   <Icon className={cn("h-4 w-4", option.iconClassName)} />
                 </span>
                 <span className="truncate">{option.label}</span>

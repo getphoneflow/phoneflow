@@ -255,7 +255,7 @@ export function AutoReloadButton() {
         <RefreshCwIcon />
         {t("components.billing.auto_reload_button.trigger")}
         {settings ? (
-          <Badge variant="secondary">
+          <Badge variant={settings.enabled ? "success" : "secondary"}>
             {settings.enabled
               ? t("components.billing.auto_reload_button.status.on")
               : t("components.billing.auto_reload_button.status.off")}

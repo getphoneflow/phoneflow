@@ -1,3 +1,4 @@
+import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { useTranslation } from "@/lib/i18n"
@@ -53,7 +54,7 @@ type PermissionFieldsProps = {
   permission: Record<string, string[]>
   disabled?: boolean
   idPrefix: string
-  onToggle: (resource: string, action: string, checked: boolean) => void
+  onChange: (permission: Record<string, string[]>) => void
 }
 
 export function PermissionFields({
@@ -61,37 +62,100 @@ export function PermissionFields({
   permission,
   disabled,
   idPrefix,
-  onToggle,
+  onChange,
 }: PermissionFieldsProps) {
+  const { t } = useTranslation()
   const { resourceLabel, actionLabel } = usePermissionLabels()
 
+  const entries = Object.entries(statements)
+  const allSelected = entries.every(([resource, actions]) =>
+    actions.every((action) => permission[resource]?.includes(action))
+  )
+  const noneSelected = entries.every(
+    ([resource, actions]) =>
+      !actions.some((action) => permission[resource]?.includes(action))
+  )
+
+  function toggle(resource: string, action: string, checked: boolean) {
+    const actions = new Set(permission[resource] ?? [])
+    if (checked) {
+      actions.add(action)
+    } else {
+      actions.delete(action)
+    }
+    onChange({ ...permission, [resource]: [...actions] })
+  }
+
+  function selectAll() {
+    onChange(
+      Object.fromEntries(
+        entries.map(([resource, actions]) => [resource, [...actions]])
+      )
+    )
+  }
+
+  function selectNone() {
+    onChange({})
+  }
+
   return (
-    <div className="-mr-6 max-h-80 space-y-4 overflow-y-auto pl-1">
-      {Object.entries(statements).map(([resource, actions]) => (
-        <div key={resource} className="space-y-2">
-          <div className="font-medium">{resourceLabel(resource)}</div>
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
-            {actions.map((action) => {
-              const id = `${idPrefix}-${resource}-${action}`
-              return (
-                <Field key={action} orientation="horizontal" className="w-auto">
-                  <Checkbox
-                    id={id}
-                    checked={permission[resource]?.includes(action) ?? false}
-                    disabled={disabled}
-                    onCheckedChange={(checked) =>
-                      onToggle(resource, action, checked === true)
-                    }
-                  />
-                  <FieldLabel htmlFor={id} className="capitalize">
-                    {actionLabel(action)}
-                  </FieldLabel>
-                </Field>
-              )
-            })}
-          </div>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <FieldLabel>
+          {t("components.settings.permission_fields.label")}
+        </FieldLabel>
+        <div className="gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            disabled={disabled || allSelected}
+            onClick={selectAll}
+          >
+            {t("common.actions.select_all")}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            disabled={disabled || noneSelected}
+            onClick={selectNone}
+          >
+            {t("common.actions.select_none")}
+          </Button>
         </div>
-      ))}
+      </div>
+      <div className="-mr-6 max-h-80 space-y-4 overflow-y-auto pl-1">
+        {entries.map(([resource, actions]) => (
+          <div key={resource} className="space-y-2">
+            <div className="font-medium">{resourceLabel(resource)}</div>
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {actions.map((action) => {
+                const id = `${idPrefix}-${resource}-${action}`
+                return (
+                  <Field
+                    key={action}
+                    orientation="horizontal"
+                    className="w-auto"
+                  >
+                    <Checkbox
+                      id={id}
+                      checked={permission[resource]?.includes(action) ?? false}
+                      disabled={disabled}
+                      onCheckedChange={(checked) =>
+                        toggle(resource, action, checked === true)
+                      }
+                    />
+                    <FieldLabel htmlFor={id} className="capitalize">
+                      {actionLabel(action)}
+                    </FieldLabel>
+                  </Field>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

@@ -96,18 +96,6 @@ export function RoleDialog({ open, onOpenChange, role }: RoleDialogProps) {
     },
   })
 
-  function toggle(resource: string, action: string, checked: boolean) {
-    setPermission((current) => {
-      const actions = new Set(current[resource] ?? [])
-      if (checked) {
-        actions.add(action)
-      } else {
-        actions.delete(action)
-      }
-      return { ...current, [resource]: [...actions] }
-    })
-  }
-
   return (
     <Dialog
       open={open}
@@ -176,7 +164,7 @@ export function RoleDialog({ open, onOpenChange, role }: RoleDialogProps) {
               idPrefix="role"
               permission={permission}
               disabled={saveRoleMutation.isPending}
-              onToggle={toggle}
+              onChange={setPermission}
             />
           </FieldGroup>
 

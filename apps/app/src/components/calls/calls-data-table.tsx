@@ -231,15 +231,15 @@ function getColumns(t: TFunction) {
       header: t("components.calls.calls_data_table.columns.status"),
       cell: ({ row }) =>
         row.original.status === "in_progress" ? (
-          <Badge variant="outline">
+          <Badge variant="info">
             {t("components.calls.calls_data_table.status.in_progress")}
           </Badge>
         ) : row.original.status === "no_answer" ? (
-          <Badge variant="outline">
+          <Badge variant="warning">
             {t("components.calls.calls_data_table.status.no_answer")}
           </Badge>
         ) : (
-          <Badge variant="secondary">
+          <Badge variant="success">
             {t("components.calls.calls_data_table.status.completed")}
           </Badge>
         ),

@@ -75,7 +75,7 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.45rem;
+  --radius: 0.6rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -120,9 +120,20 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@supports (corner-shape: squircle) {
+  :root {
+    --radius: 1rem;
+  }
+}
+
+@utility rounded-full {
+  corner-shape: round;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    corner-shape: squircle;
   }
   body {
     @apply bg-background text-foreground;
@@ -130,5 +141,8 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+  svg.lucide[stroke-width="2"] {
+    stroke-width: 1.8;
   }
 }

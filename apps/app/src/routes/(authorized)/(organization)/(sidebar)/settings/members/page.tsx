@@ -23,8 +23,8 @@ function MembersSettingsSkeleton() {
     <div className="space-y-8">
       <div>
         <div className="mb-5 flex items-center justify-between gap-4">
-          <Skeleton className="h-9 w-80" />
-          <Skeleton className="h-9 w-36" />
+          <Skeleton className="h-8 w-80" />
+          <Skeleton className="h-8 w-36" />
         </div>
         <Skeleton className="h-60 w-full rounded-md" />
       </div>

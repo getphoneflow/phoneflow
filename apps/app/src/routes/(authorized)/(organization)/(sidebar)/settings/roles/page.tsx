@@ -15,8 +15,8 @@ function RolesSettingsSkeleton() {
   return (
     <div>
       <div className="mb-5 flex items-center justify-between gap-4">
-        <Skeleton className="h-9 w-80" />
-        <Skeleton className="h-9 w-30" />
+        <Skeleton className="h-8 w-80" />
+        <Skeleton className="h-8 w-30" />
       </div>
       <Skeleton className="h-70 w-full rounded-md" />
     </div>

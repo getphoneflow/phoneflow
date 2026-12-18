@@ -66,7 +66,7 @@ export function SearchCommand() {
       <SidebarMenuItem>
         <SidebarMenuButton
           tooltip={t("components.sidebar.search_command.trigger")}
-          className="h-9 cursor-pointer border bg-background text-muted-foreground"
+          className="h-8 cursor-pointer border bg-background text-muted-foreground"
           onClick={() => setOpen(true)}
         >
           <SearchIcon />

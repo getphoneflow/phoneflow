@@ -210,7 +210,7 @@ export function CallCostBreakdown({ call }: { call: CallCostFields }) {
             onMouseLeave={() => setActiveIndex(null)}
           >
             <div
-              className="w-1 self-stretch rounded-full"
+              className="w-0.75 self-stretch rounded-full"
               style={{ backgroundColor: item.color }}
             />
             <div className="flex-1 self-center">

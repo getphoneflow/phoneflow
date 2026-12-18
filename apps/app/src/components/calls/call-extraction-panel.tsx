@@ -68,7 +68,7 @@ function ExtractionRun({
       defaultOpen={defaultOpen}
       className="group/run rounded-lg border"
     >
-      <CollapsibleTrigger className="flex w-full items-center gap-2 px-3 py-2 text-left">
+      <CollapsibleTrigger className="flex h-8 w-full items-center gap-2 px-3 text-left">
         <span className="text-sm font-medium">
           {t("components.calls.call_detail_sheet.extraction.run", { number })}
         </span>

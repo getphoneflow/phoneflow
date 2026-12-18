@@ -72,11 +72,11 @@ function AgentEditorSkeleton() {
         <Skeleton className="h-4 w-20" />
         <Skeleton className="h-4 w-40" />
         <div className="ml-auto flex space-x-3">
-          <Skeleton className="h-9 w-18" />
-          <Skeleton className="h-9 w-23" />
-          <Skeleton className="h-9 w-32" />
-          <Skeleton className="h-9 w-23" />
-          <Skeleton className="size-9" />
+          <Skeleton className="h-8 w-18" />
+          <Skeleton className="h-8 w-23" />
+          <Skeleton className="h-8 w-32" />
+          <Skeleton className="h-8 w-23" />
+          <Skeleton className="size-8" />
         </div>
       </header>
       <Skeleton className="size-full rounded-none" />

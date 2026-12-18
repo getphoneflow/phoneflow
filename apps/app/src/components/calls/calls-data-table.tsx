@@ -92,7 +92,7 @@ function CostCell({ call }: { call: CallListItem }) {
         {getCallCostBreakdown(call).map((item) => (
           <div key={item.key} className="flex items-center gap-2">
             <div
-              className="w-1 self-stretch rounded-full"
+              className="w-0.75 self-stretch rounded-full"
               style={{ backgroundColor: item.color }}
             />
             <div className="min-w-0 flex-1">

@@ -15,10 +15,10 @@ function PageContentSkeleton() {
       <header className="flex h-18 items-center gap-3 px-5">
         <Skeleton className="size-6" />
         <Skeleton className="h-4 w-20" />
-        <Skeleton className="ml-auto h-9 w-40" />
+        <Skeleton className="ml-auto h-8 w-40" />
       </header>
       <div className="space-y-5 p-5 pt-0">
-        <Skeleton className="h-9 w-80" />
+        <Skeleton className="h-8 w-80" />
         <Skeleton className="h-120 w-full" />
       </div>
     </>

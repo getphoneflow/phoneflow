@@ -66,6 +66,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@workspace/ui/components/input-group"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { toast } from "@workspace/ui/components/sonner"
 import { CopyButton } from "@/components/copy-button"
 import { agentsListQueryOptions } from "@/lib/agents"
@@ -236,7 +237,7 @@ function HeaderFields({
             type="button"
             variant="ghost"
             className="text-destructive!"
-            size="icon-sm"
+            size="icon"
             aria-label={t(`${prefix}.headers.remove`)}
             disabled={disabled}
             onClick={() => remove(index)}
@@ -331,259 +332,280 @@ export function WebhookDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        {createdSecret ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>{t(`${prefix}.created.title`)}</DialogTitle>
-              <DialogDescription>
-                {t(`${prefix}.created.description`)}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex gap-2">
-              <Input readOnly value={createdSecret} className="font-mono" />
-              <CopyButton value={createdSecret} />
-            </div>
-            <DialogFooter>
-              <DialogClose render={<Button type="button" />}>
-                {t(`${prefix}.created.done`)}
-              </DialogClose>
-            </DialogFooter>
-          </>
-        ) : (
-          <>
-            <DialogHeader>
-              <DialogTitle>
-                {webhook
-                  ? t(`${prefix}.edit_title`)
-                  : t(`${prefix}.create_title`)}
-              </DialogTitle>
-              <DialogDescription>
-                {webhook
-                  ? t(`${prefix}.edit_description`, { name: webhook.name })
-                  : t(`${prefix}.create_description`)}
-              </DialogDescription>
-            </DialogHeader>
-            <form
-              noValidate
-              onSubmit={form.handleSubmit((body) => save.mutate(body))}
-            >
-              <FieldGroup>
-                <Controller
-                  name="name"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="webhook-name">
-                        {t(`${prefix}.name.label`)}
-                      </FieldLabel>
-                      <Input
-                        {...field}
-                        id="webhook-name"
-                        placeholder={t(`${prefix}.name.placeholder`)}
-                        autoFocus={!webhook}
-                        aria-invalid={fieldState.invalid}
-                        disabled={save.isPending}
-                      />
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
+      <DialogContent className="flex max-h-[90vh] flex-col p-0">
+        <ScrollArea className="flex min-h-0 flex-col">
+          <div className="grid gap-6 p-6">
+            {createdSecret ? (
+              <>
+                <DialogHeader>
+                  <DialogTitle>{t(`${prefix}.created.title`)}</DialogTitle>
+                  <DialogDescription>
+                    {t(`${prefix}.created.description`)}
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="flex gap-2">
+                  <Input readOnly value={createdSecret} className="font-mono" />
+                  <CopyButton value={createdSecret} />
+                </div>
+                <DialogFooter>
+                  <DialogClose render={<Button type="button" />}>
+                    {t(`${prefix}.created.done`)}
+                  </DialogClose>
+                </DialogFooter>
+              </>
+            ) : (
+              <>
+                <DialogHeader>
+                  <DialogTitle>
+                    {webhook
+                      ? t(`${prefix}.edit_title`)
+                      : t(`${prefix}.create_title`)}
+                  </DialogTitle>
+                  <DialogDescription>
+                    {webhook
+                      ? t(`${prefix}.edit_description`, { name: webhook.name })
+                      : t(`${prefix}.create_description`)}
+                  </DialogDescription>
+                </DialogHeader>
+                <form
+                  noValidate
+                  onSubmit={form.handleSubmit((body) => save.mutate(body))}
+                >
+                  <FieldGroup>
+                    <Controller
+                      name="name"
+                      control={form.control}
+                      render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid}>
+                          <FieldLabel htmlFor="webhook-name">
+                            {t(`${prefix}.name.label`)}
+                          </FieldLabel>
+                          <Input
+                            {...field}
+                            id="webhook-name"
+                            placeholder={t(`${prefix}.name.placeholder`)}
+                            autoFocus={!webhook}
+                            aria-invalid={fieldState.invalid}
+                            disabled={save.isPending}
+                          />
+                          {fieldState.invalid && (
+                            <FieldError errors={[fieldState.error]} />
+                          )}
+                        </Field>
                       )}
-                    </Field>
-                  )}
-                />
-                <Controller
-                  name="url"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                      <FieldLabel htmlFor="webhook-url">
-                        {t(`${prefix}.url.label`)}
-                      </FieldLabel>
-                      <Input
-                        {...field}
-                        id="webhook-url"
-                        type="url"
-                        placeholder="https://example.com/webhook"
-                        className="font-mono"
-                        aria-invalid={fieldState.invalid}
-                        disabled={save.isPending}
-                      />
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
+                    />
+                    <Controller
+                      name="url"
+                      control={form.control}
+                      render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid}>
+                          <FieldLabel htmlFor="webhook-url">
+                            {t(`${prefix}.url.label`)}
+                          </FieldLabel>
+                          <Input
+                            {...field}
+                            id="webhook-url"
+                            type="url"
+                            placeholder="https://example.com/webhook"
+                            className="font-mono"
+                            aria-invalid={fieldState.invalid}
+                            disabled={save.isPending}
+                          />
+                          {fieldState.invalid && (
+                            <FieldError errors={[fieldState.error]} />
+                          )}
+                        </Field>
                       )}
-                    </Field>
-                  )}
-                />
-                {webhook && <SigningSecretField webhookId={webhook.id} />}
-                <HeaderFields
-                  control={form.control}
-                  disabled={save.isPending}
-                />
-                <Controller
-                  name="events"
-                  control={form.control}
-                  render={({ field, fieldState }) => (
-                    <FieldSet
-                      data-invalid={fieldState.invalid}
-                      className="gap-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <FieldLabel>{t(`${prefix}.events.label`)}</FieldLabel>
-                        <div className="gap-1">
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="xs"
-                            disabled={
-                              save.isPending ||
-                              field.value.length === webhookEventTypes.length
-                            }
-                            onClick={() =>
-                              field.onChange([...webhookEventTypes])
-                            }
-                          >
-                            {t("common.actions.select_all")}
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="xs"
-                            disabled={
-                              save.isPending || field.value.length === 0
-                            }
-                            onClick={() => field.onChange([])}
-                          >
-                            {t("common.actions.select_none")}
-                          </Button>
-                        </div>
-                      </div>
-                      <FieldGroup className="gap-3">
-                        {webhookEventTypes.map((event) => (
-                          <Field key={event} orientation="horizontal">
-                            <Checkbox
-                              id={`webhook-event-${event}`}
-                              checked={field.value.includes(event)}
-                              disabled={save.isPending}
-                              onCheckedChange={(checked) =>
-                                field.onChange(
-                                  checked
-                                    ? [...field.value, event]
-                                    : field.value.filter(
-                                        (value) => value !== event
-                                      )
-                                )
-                              }
-                            />
-                            <FieldLabel
-                              htmlFor={`webhook-event-${event}`}
-                              className="font-mono"
-                            >
-                              {event}
-                            </FieldLabel>
-                          </Field>
-                        ))}
-                      </FieldGroup>
-                      {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                      )}
-                    </FieldSet>
-                  )}
-                />
-                <Controller
-                  name="agentIds"
-                  control={form.control}
-                  render={({ field, fieldState }) => {
-                    const selected = agentItems.filter((agent) =>
-                      field.value.includes(agent.value)
-                    )
-                    return (
-                      <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel>{t(`${prefix}.agents.label`)}</FieldLabel>
-                        <Combobox
-                          multiple
-                          autoHighlight
-                          items={agentItems}
-                          value={selected}
-                          onValueChange={(next: AgentOption[] | null) => {
-                            field.onChange(
-                              (next ?? []).map((agent) => agent.value)
-                            )
-                          }}
-                          itemToStringValue={(agent) => agent.label}
-                          isItemEqualToValue={(item, value) =>
-                            item.value === value.value
-                          }
+                    />
+                    {webhook && <SigningSecretField webhookId={webhook.id} />}
+                    <HeaderFields
+                      control={form.control}
+                      disabled={save.isPending}
+                    />
+                    <Controller
+                      name="events"
+                      control={form.control}
+                      render={({ field, fieldState }) => (
+                        <FieldSet
+                          data-invalid={fieldState.invalid}
+                          className="gap-3"
                         >
-                          <ComboboxChips ref={anchor}>
-                            <ComboboxValue>
-                              {(selectedAgents: AgentOption[] | undefined) => {
-                                const chosen = selectedAgents ?? []
-                                return (
-                                  <>
-                                    {chosen.map((agent) => (
-                                      <ComboboxChip key={agent.value}>
-                                        {agent.label}
-                                      </ComboboxChip>
-                                    ))}
-                                    <ComboboxChipsInput
-                                      placeholder={
-                                        chosen.length === 0
-                                          ? t(`${prefix}.agents.placeholder`)
-                                          : undefined
-                                      }
-                                    />
-                                  </>
+                          <div className="flex items-center justify-between gap-2">
+                            <FieldLabel>
+                              {t(`${prefix}.events.label`)}
+                            </FieldLabel>
+                            <div className="gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                disabled={
+                                  save.isPending ||
+                                  field.value.length ===
+                                    webhookEventTypes.length
+                                }
+                                onClick={() =>
+                                  field.onChange([...webhookEventTypes])
+                                }
+                              >
+                                {t("common.actions.select_all")}
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="xs"
+                                disabled={
+                                  save.isPending || field.value.length === 0
+                                }
+                                onClick={() => field.onChange([])}
+                              >
+                                {t("common.actions.select_none")}
+                              </Button>
+                            </div>
+                          </div>
+                          <FieldGroup className="gap-3">
+                            {webhookEventTypes.map((event) => (
+                              <Field key={event} orientation="horizontal">
+                                <Checkbox
+                                  id={`webhook-event-${event}`}
+                                  checked={field.value.includes(event)}
+                                  disabled={save.isPending}
+                                  onCheckedChange={(checked) =>
+                                    field.onChange(
+                                      checked
+                                        ? [...field.value, event]
+                                        : field.value.filter(
+                                            (value) => value !== event
+                                          )
+                                    )
+                                  }
+                                />
+                                <FieldLabel
+                                  htmlFor={`webhook-event-${event}`}
+                                  className="font-mono"
+                                >
+                                  {event}
+                                </FieldLabel>
+                              </Field>
+                            ))}
+                          </FieldGroup>
+                          {fieldState.invalid && (
+                            <FieldError errors={[fieldState.error]} />
+                          )}
+                        </FieldSet>
+                      )}
+                    />
+                    <Controller
+                      name="agentIds"
+                      control={form.control}
+                      render={({ field, fieldState }) => {
+                        const selected = agentItems.filter((agent) =>
+                          field.value.includes(agent.value)
+                        )
+                        return (
+                          <Field data-invalid={fieldState.invalid}>
+                            <FieldLabel>
+                              {t(`${prefix}.agents.label`)}
+                            </FieldLabel>
+                            <Combobox
+                              multiple
+                              autoHighlight
+                              items={agentItems}
+                              value={selected}
+                              onValueChange={(next: AgentOption[] | null) => {
+                                field.onChange(
+                                  (next ?? []).map((agent) => agent.value)
                                 )
                               }}
-                            </ComboboxValue>
-                          </ComboboxChips>
-                          <ComboboxContent anchor={anchor} className="z-[60]">
-                            <ComboboxInput
-                              showTrigger={false}
-                              placeholder={t("common.actions.search")}
+                              itemToStringValue={(agent) => agent.label}
+                              isItemEqualToValue={(item, value) =>
+                                item.value === value.value
+                              }
                             >
-                              <InputGroupAddon>
-                                <SearchIcon />
-                              </InputGroupAddon>
-                            </ComboboxInput>
-                            <ComboboxEmpty>
-                              {t(`${prefix}.agents.empty`)}
-                            </ComboboxEmpty>
-                            <ComboboxList>
-                              {(agent: AgentOption) => (
-                                <ComboboxItem key={agent.value} value={agent}>
-                                  {agent.label}
-                                </ComboboxItem>
-                              )}
-                            </ComboboxList>
-                          </ComboboxContent>
-                        </Combobox>
-                        {fieldState.invalid && (
-                          <FieldError errors={[fieldState.error]} />
-                        )}
-                      </Field>
-                    )
-                  }}
-                />
-              </FieldGroup>
-              <DialogFooter className="mt-8">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleOpenChange(false)}
-                  disabled={save.isPending}
-                >
-                  {t("common.actions.cancel")}
-                </Button>
-                <Button type="submit" loading={save.isPending}>
-                  {webhook
-                    ? t("common.actions.save")
-                    : t(`${prefix}.create_submit`)}
-                </Button>
-              </DialogFooter>
-            </form>
-          </>
-        )}
+                              <ComboboxChips ref={anchor}>
+                                <ComboboxValue>
+                                  {(
+                                    selectedAgents: AgentOption[] | undefined
+                                  ) => {
+                                    const chosen = selectedAgents ?? []
+                                    return (
+                                      <>
+                                        {chosen.map((agent) => (
+                                          <ComboboxChip key={agent.value}>
+                                            {agent.label}
+                                          </ComboboxChip>
+                                        ))}
+                                        <ComboboxChipsInput
+                                          placeholder={
+                                            chosen.length === 0
+                                              ? t(
+                                                  `${prefix}.agents.placeholder`
+                                                )
+                                              : undefined
+                                          }
+                                        />
+                                      </>
+                                    )
+                                  }}
+                                </ComboboxValue>
+                              </ComboboxChips>
+                              <ComboboxContent
+                                anchor={anchor}
+                                className="z-[60]"
+                              >
+                                <div className="p-1.5">
+                                  <ComboboxInput
+                                    showTrigger={false}
+                                    placeholder={t("common.actions.search")}
+                                  >
+                                    <InputGroupAddon>
+                                      <SearchIcon />
+                                    </InputGroupAddon>
+                                  </ComboboxInput>
+                                </div>
+                                <ComboboxEmpty>
+                                  {t(`${prefix}.agents.empty`)}
+                                </ComboboxEmpty>
+                                <ComboboxList className="pt-0">
+                                  {(agent: AgentOption) => (
+                                    <ComboboxItem
+                                      key={agent.value}
+                                      value={agent}
+                                    >
+                                      {agent.label}
+                                    </ComboboxItem>
+                                  )}
+                                </ComboboxList>
+                              </ComboboxContent>
+                            </Combobox>
+                            {fieldState.invalid && (
+                              <FieldError errors={[fieldState.error]} />
+                            )}
+                          </Field>
+                        )
+                      }}
+                    />
+                  </FieldGroup>
+                  <DialogFooter className="mt-8">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleOpenChange(false)}
+                      disabled={save.isPending}
+                    >
+                      {t("common.actions.cancel")}
+                    </Button>
+                    <Button type="submit" loading={save.isPending}>
+                      {webhook
+                        ? t("common.actions.save")
+                        : t(`${prefix}.create_submit`)}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </>
+            )}
+          </div>
+        </ScrollArea>
       </DialogContent>
     </Dialog>
   )

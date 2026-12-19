@@ -24,6 +24,7 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Select,
   SelectContent,
@@ -184,193 +185,199 @@ export function TestCallButton() {
           noValidate
           className="flex min-h-0 flex-1 flex-col"
         >
-          <div className="flex-1 overflow-y-auto px-4">
-            <FieldGroup>
-              <Controller
-                name="phoneNumberId"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>
-                      {t(
-                        "components.phone_numbers.test_call_button.phone_number.label"
-                      )}
-                    </FieldLabel>
-                    <Select
-                      value={field.value || undefined}
-                      onValueChange={field.onChange}
-                      readOnly={readOnly}
-                    >
-                      <SelectTrigger id={field.name}>
-                        <SelectValue
-                          placeholder={t(
-                            "components.phone_numbers.test_call_button.phone_number.placeholder"
-                          )}
-                        >
-                          {field.value
-                            ? callablePhoneNumbers.find(
-                                (phoneNumber) => phoneNumber.id === field.value
-                              )?.number
-                            : t(
-                                "components.phone_numbers.test_call_button.phone_number.placeholder"
-                              )}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {callablePhoneNumbers.map((phoneNumber) => (
-                          <SelectItem
-                            key={phoneNumber.id}
-                            value={phoneNumber.id}
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="px-4">
+              <FieldGroup>
+                <Controller
+                  name="phoneNumberId"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor={field.name}>
+                        {t(
+                          "components.phone_numbers.test_call_button.phone_number.label"
+                        )}
+                      </FieldLabel>
+                      <Select
+                        value={field.value || undefined}
+                        onValueChange={field.onChange}
+                        readOnly={readOnly}
+                      >
+                        <SelectTrigger id={field.name}>
+                          <SelectValue
+                            placeholder={t(
+                              "components.phone_numbers.test_call_button.phone_number.placeholder"
+                            )}
                           >
-                            {phoneNumber.number}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
-
-              <Controller
-                name="toNumber"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>
-                      {t(
-                        "components.phone_numbers.test_call_button.to_number.label"
+                            {field.value
+                              ? callablePhoneNumbers.find(
+                                  (phoneNumber) =>
+                                    phoneNumber.id === field.value
+                                )?.number
+                              : t(
+                                  "components.phone_numbers.test_call_button.phone_number.placeholder"
+                                )}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {callablePhoneNumbers.map((phoneNumber) => (
+                            <SelectItem
+                              key={phoneNumber.id}
+                              value={phoneNumber.id}
+                            >
+                              {phoneNumber.number}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
                       )}
-                    </FieldLabel>
-                    <Input
-                      {...field}
-                      id={field.name}
-                      aria-invalid={fieldState.invalid}
-                      placeholder="+14155551234"
-                      autoComplete="off"
-                      readOnly={readOnly}
-                    />
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
+                    </Field>
+                  )}
+                />
 
-              <Controller
-                name="agentId"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>
-                      {t(
-                        "components.phone_numbers.test_call_button.agent.label"
+                <Controller
+                  name="toNumber"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor={field.name}>
+                        {t(
+                          "components.phone_numbers.test_call_button.to_number.label"
+                        )}
+                      </FieldLabel>
+                      <Input
+                        {...field}
+                        id={field.name}
+                        aria-invalid={fieldState.invalid}
+                        placeholder="+14155551234"
+                        autoComplete="off"
+                        readOnly={readOnly}
+                      />
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
                       )}
-                    </FieldLabel>
-                    <Select
-                      value={field.value || undefined}
-                      onValueChange={(value) => {
-                        field.onChange(value)
-                        form.setValue("agentVersionId", null)
-                      }}
-                      readOnly={readOnly}
-                    >
-                      <SelectTrigger id={field.name}>
-                        <SelectValue
-                          placeholder={t(
-                            "components.phone_numbers.test_call_button.agent.placeholder"
-                          )}
-                        >
-                          {field.value
-                            ? agents.find((agent) => agent.id === field.value)
-                                ?.name
-                            : t(
-                                "components.phone_numbers.test_call_button.agent.placeholder"
-                              )}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {agents.map((agent) => (
-                          <SelectItem key={agent.id} value={agent.id}>
-                            {agent.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
+                    </Field>
+                  )}
+                />
 
-              <Controller
-                name="agentVersionId"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>
-                      {t(
-                        "components.phone_numbers.test_call_button.version.label"
+                <Controller
+                  name="agentId"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor={field.name}>
+                        {t(
+                          "components.phone_numbers.test_call_button.agent.label"
+                        )}
+                      </FieldLabel>
+                      <Select
+                        value={field.value || undefined}
+                        onValueChange={(value) => {
+                          field.onChange(value)
+                          form.setValue("agentVersionId", null)
+                        }}
+                        readOnly={readOnly}
+                      >
+                        <SelectTrigger id={field.name}>
+                          <SelectValue
+                            placeholder={t(
+                              "components.phone_numbers.test_call_button.agent.placeholder"
+                            )}
+                          >
+                            {field.value
+                              ? agents.find((agent) => agent.id === field.value)
+                                  ?.name
+                              : t(
+                                  "components.phone_numbers.test_call_button.agent.placeholder"
+                                )}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {agents.map((agent) => (
+                            <SelectItem key={agent.id} value={agent.id}>
+                              {agent.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
                       )}
-                    </FieldLabel>
-                    <Select
-                      value={
-                        selectedAgentId
-                          ? (field.value ?? "draft")
-                          : "no-version"
-                      }
-                      onValueChange={(value) =>
-                        field.onChange(value === "draft" ? null : value)
-                      }
-                      readOnly={!selectedAgentId || readOnly}
-                    >
-                      <SelectTrigger id={field.name}>
-                        <SelectValue>
-                          {!selectedAgentId
-                            ? t(
-                                "components.phone_numbers.test_call_button.version.none"
-                              )
-                            : formatAgentVersionLabel(
-                                field.value
-                                  ? agentVersions.find(
-                                      (version) => version.id === field.value
-                                    )
-                                  : null,
-                                t
-                              )}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="draft">
-                          {t("components.helpers.agent_version_draft")}
-                        </SelectItem>
-                        {agentVersions.map((version) => (
-                          <SelectItem key={version.id} value={version.id}>
-                            {formatAgentVersionLabel(version, t)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
+                    </Field>
+                  )}
+                />
 
-              <VariableValuesFields
-                variables={dynamicVariables}
-                values={variableValues}
-                onValueChange={(key, value) =>
-                  setVariableValues((current) => ({ ...current, [key]: value }))
-                }
-                readOnly={readOnly}
-              />
-            </FieldGroup>
-          </div>
+                <Controller
+                  name="agentVersionId"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor={field.name}>
+                        {t(
+                          "components.phone_numbers.test_call_button.version.label"
+                        )}
+                      </FieldLabel>
+                      <Select
+                        value={
+                          selectedAgentId
+                            ? (field.value ?? "draft")
+                            : "no-version"
+                        }
+                        onValueChange={(value) =>
+                          field.onChange(value === "draft" ? null : value)
+                        }
+                        readOnly={!selectedAgentId || readOnly}
+                      >
+                        <SelectTrigger id={field.name}>
+                          <SelectValue>
+                            {!selectedAgentId
+                              ? t(
+                                  "components.phone_numbers.test_call_button.version.none"
+                                )
+                              : formatAgentVersionLabel(
+                                  field.value
+                                    ? agentVersions.find(
+                                        (version) => version.id === field.value
+                                      )
+                                    : null,
+                                  t
+                                )}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="draft">
+                            {t("components.helpers.agent_version_draft")}
+                          </SelectItem>
+                          {agentVersions.map((version) => (
+                            <SelectItem key={version.id} value={version.id}>
+                              {formatAgentVersionLabel(version, t)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                      )}
+                    </Field>
+                  )}
+                />
+
+                <VariableValuesFields
+                  variables={dynamicVariables}
+                  values={variableValues}
+                  onValueChange={(key, value) =>
+                    setVariableValues((current) => ({
+                      ...current,
+                      [key]: value,
+                    }))
+                  }
+                  readOnly={readOnly}
+                />
+              </FieldGroup>
+            </div>
+          </ScrollArea>
 
           <SheetFooter>
             <Button

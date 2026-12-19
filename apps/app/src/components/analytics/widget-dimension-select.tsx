@@ -27,13 +27,11 @@ export function WidgetDimensionSelect({
   value,
   onValueChange,
   allowNone = false,
-  size,
   className,
 }: {
   value: Dimension | undefined
   onValueChange: (value: Dimension | undefined) => void
   allowNone?: boolean
-  size?: "sm" | "default"
   className?: string
 }) {
   const { t } = useTranslation()
@@ -61,7 +59,7 @@ export function WidgetDimensionSelect({
         )
       }}
     >
-      <SelectTrigger size={size} className={className}>
+      <SelectTrigger className={className}>
         <SelectValue>{() => label}</SelectValue>
       </SelectTrigger>
       <SelectContent>

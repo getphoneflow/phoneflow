@@ -172,7 +172,7 @@ export function ModelSelect({
               <DropdownMenuTrigger>
                 <Button
                   variant="outline"
-                  size="icon-sm"
+                  size="icon"
                   aria-label={t(
                     "components.flow.sidepanel.model_select.sort.label"
                   )}

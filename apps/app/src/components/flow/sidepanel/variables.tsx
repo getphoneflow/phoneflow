@@ -116,7 +116,7 @@ export function VariablesPanel() {
                 <Button
                   variant="ghost"
                   className="text-destructive!"
-                  size="icon-sm"
+                  size="icon"
                   disabled={readOnly}
                   onClick={() =>
                     updateInputs(

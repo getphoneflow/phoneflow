@@ -15,6 +15,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { AddKnowledgeBaseDocumentForm } from "@/components/knowledge-base/add-document-form"
 import { knowledgeBaseDocumentsQueryOptions } from "@/components/knowledge-base/documents"
 import { useCheckPermission } from "@/lib/auth/permissions"
@@ -148,31 +149,33 @@ export function NodeKnowledgeBase({ node }: NodeKnowledgeBaseProps) {
               <Search />
             </InputGroupAddon>
           </InputGroup>
-          <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
-            {available.length === 0 ? (
-              <p className="px-1 py-2 text-sm text-muted-foreground">
-                {ready.length === 0 || needle.length > 0
-                  ? t(
-                      "components.flow.sidepanel.nodes.conversation.knowledge.no_matches"
-                    )
-                  : t(
-                      "components.flow.sidepanel.nodes.conversation.knowledge.all_attached"
-                    )}
-              </p>
-            ) : (
-              available.map((document) => (
-                <DocumentPickerItem
-                  key={document.id}
-                  name={document.name}
-                  onSelect={() => {
-                    setDocumentIds([...documentIds, document.id])
-                    setPickerOpen(false)
-                    setQuery("")
-                  }}
-                />
-              ))
-            )}
-          </div>
+          <ScrollArea className="flex max-h-48 flex-col">
+            <div className="flex flex-col gap-1">
+              {available.length === 0 ? (
+                <p className="px-1 py-2 text-sm text-muted-foreground">
+                  {ready.length === 0 || needle.length > 0
+                    ? t(
+                        "components.flow.sidepanel.nodes.conversation.knowledge.no_matches"
+                      )
+                    : t(
+                        "components.flow.sidepanel.nodes.conversation.knowledge.all_attached"
+                      )}
+                </p>
+              ) : (
+                available.map((document) => (
+                  <DocumentPickerItem
+                    key={document.id}
+                    name={document.name}
+                    onSelect={() => {
+                      setDocumentIds([...documentIds, document.id])
+                      setPickerOpen(false)
+                      setQuery("")
+                    }}
+                  />
+                ))
+              )}
+            </div>
+          </ScrollArea>
           <Button
             type="button"
             variant="outline"

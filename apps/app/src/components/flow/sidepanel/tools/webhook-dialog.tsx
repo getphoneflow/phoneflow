@@ -21,6 +21,7 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Select,
   SelectContent,
@@ -129,7 +130,7 @@ export function WebhookToolDialog({
           noValidate
           onSubmit={form.handleSubmit(onSave)}
         >
-          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
+          <ScrollArea className="flex min-h-0 flex-1 flex-col">
             <FieldGroup className="gap-5 px-6 py-1">
               <Controller
                 name="name"
@@ -388,7 +389,7 @@ export function WebhookToolDialog({
                 readOnly={readOnly}
               />
             </FieldGroup>
-          </div>
+          </ScrollArea>
           <DialogFooter className="px-6 pt-4 pb-6">
             <Button
               type="button"
@@ -478,7 +479,7 @@ function KeyValueFields({
             type="button"
             variant="ghost"
             className="text-destructive!"
-            size="icon-sm"
+            size="icon"
             disabled={readOnly}
             onClick={() => remove(index)}
           >
@@ -589,7 +590,7 @@ function ParameterFields({
               type="button"
               variant="ghost"
               className="text-destructive!"
-              size="icon-sm"
+              size="icon"
               disabled={readOnly}
               onClick={() => remove(index)}
             >
@@ -728,7 +729,7 @@ function ResponseVariableFields({
             type="button"
             variant="ghost"
             className="text-destructive!"
-            size="icon-sm"
+            size="icon"
             disabled={readOnly}
             onClick={() => remove(index)}
           >

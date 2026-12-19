@@ -1,3 +1,4 @@
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Tabs,
   TabsContent,
@@ -48,17 +49,33 @@ export function ConfigPanel() {
             </TabsTrigger>
           </TabsList>
         </div>
-        <TabsContent value="transcriber" className="overflow-y-auto p-4">
-          <TranscriberTab />
+        <TabsContent value="transcriber" className="min-h-0">
+          <ScrollArea className="h-full">
+            <div className="p-4">
+              <TranscriberTab />
+            </div>
+          </ScrollArea>
         </TabsContent>
-        <TabsContent value="model" className="overflow-y-auto p-4">
-          <ModelTab />
+        <TabsContent value="model" className="min-h-0">
+          <ScrollArea className="h-full">
+            <div className="p-4">
+              <ModelTab />
+            </div>
+          </ScrollArea>
         </TabsContent>
-        <TabsContent value="voice" className="overflow-y-auto p-4">
-          <VoiceTab />
+        <TabsContent value="voice" className="min-h-0">
+          <ScrollArea className="h-full">
+            <div className="p-4">
+              <VoiceTab />
+            </div>
+          </ScrollArea>
         </TabsContent>
-        <TabsContent value="call" className="overflow-y-auto p-4">
-          <CallTab />
+        <TabsContent value="call" className="min-h-0">
+          <ScrollArea className="h-full">
+            <div className="p-4">
+              <CallTab />
+            </div>
+          </ScrollArea>
         </TabsContent>
       </Tabs>
     </FlowSidePanelBase>

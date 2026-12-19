@@ -29,7 +29,7 @@ function Layout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <Suspense fallback={<PageContentSkeleton />}>
           <Outlet />
         </Suspense>

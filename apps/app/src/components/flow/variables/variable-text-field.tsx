@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 
 import { Input } from "@workspace/ui/components/input"
 import { Popover, PopoverContent } from "@workspace/ui/components/popover"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Textarea } from "@workspace/ui/components/textarea"
 import {
   createInputVariable,
@@ -226,57 +227,64 @@ export function VariableTextField({
           align="start"
           sideOffset={4}
           positionMethod="fixed"
-          className="max-h-60 w-64 gap-0 overflow-y-auto p-1"
+          className="w-64 p-0"
         >
-          {options.length === 0 ? (
-            <p className="px-2 py-1.5 text-sm text-muted-foreground">
-              {t("components.flow.variables.variable_text_field.empty")}
-            </p>
-          ) : (
-            <>
-              {groups.map((group) => (
-                <div key={group.label}>
-                  <p className="px-2 pt-1.5 pb-0.5 text-xs text-muted-foreground">
-                    {variableGroupLabelKeys[group.label]
-                      ? t(variableGroupLabelKeys[group.label])
-                      : group.label}
-                  </p>
-                  {group.items.map((option) => (
+          <ScrollArea className="flex max-h-60 flex-col">
+            <div className="p-1">
+              {options.length === 0 ? (
+                <p className="px-2 py-1.5 text-sm text-muted-foreground">
+                  {t("components.flow.variables.variable_text_field.empty")}
+                </p>
+              ) : (
+                <>
+                  {groups.map((group) => (
+                    <div key={group.label}>
+                      <p className="px-2 pt-1.5 pb-0.5 text-xs text-muted-foreground">
+                        {variableGroupLabelKeys[group.label]
+                          ? t(variableGroupLabelKeys[group.label])
+                          : group.label}
+                      </p>
+                      {group.items.map((option) => (
+                        <button
+                          key={option.key}
+                          type="button"
+                          className="block w-full cursor-pointer truncate rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => insert(option)}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                  {createKey ? (
                     <button
-                      key={option.key}
                       type="button"
                       className="block w-full cursor-pointer truncate rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
                       onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => insert(option)}
+                      onClick={() =>
+                        insert({
+                          key: createKey,
+                          label: t(
+                            "components.flow.variables.variable_text_field.create",
+                            { key: createKey }
+                          ),
+                          create: true,
+                        })
+                      }
                     >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              ))}
-              {createKey ? (
-                <button
-                  type="button"
-                  className="block w-full cursor-pointer truncate rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
-                  onMouseDown={(event) => event.preventDefault()}
-                  onClick={() =>
-                    insert({
-                      key: createKey,
-                      label: t(
+                      {t(
                         "components.flow.variables.variable_text_field.create",
-                        { key: createKey }
-                      ),
-                      create: true,
-                    })
-                  }
-                >
-                  {t("components.flow.variables.variable_text_field.create", {
-                    key: createKey,
-                  })}
-                </button>
-              ) : null}
-            </>
-          )}
+                        {
+                          key: createKey,
+                        }
+                      )}
+                    </button>
+                  ) : null}
+                </>
+              )}
+            </div>
+          </ScrollArea>
         </PopoverContent>
       </Popover>
     </>

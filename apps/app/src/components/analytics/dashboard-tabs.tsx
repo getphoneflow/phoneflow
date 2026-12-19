@@ -8,6 +8,7 @@ import type {
   ReorderAnalyticsDashboardsRequest,
   ReorderAnalyticsDashboardsResponse,
 } from "@workspace/shared/api/analytics/types"
+import { ScrollArea, ScrollBar } from "@workspace/ui/components/scroll-area"
 import { toast } from "@workspace/ui/components/sonner"
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 import { api } from "@/lib/api"
@@ -47,33 +48,33 @@ export function DashboardTabs({
 
   return (
     <Tabs value={value} onValueChange={onValueChange} className="min-w-0">
-      <TabsList
-        variant="line"
-        className="max-w-full justify-start overflow-x-auto pb-1 [scrollbar-width:none]"
-      >
-        <DragDropProvider
-          onDragEnd={({ canceled, operation }) => {
-            const { source } = operation
-            if (canceled || !isSortable(source)) return
-            if (source.initialIndex === source.index) return
-            const ids = dashboards.map((item) => item.id)
-            const [moved] = ids.splice(source.initialIndex, 1)
-            if (!moved) return
-            ids.splice(source.index, 0, moved)
-            reorderDashboardsMutation.mutate(ids)
-          }}
-        >
-          {dashboards.map((dashboard, index) => (
-            <DashboardTab
-              key={dashboard.id}
-              id={dashboard.id}
-              index={index}
-              name={dashboard.name}
-              sortable={canUpdate}
-            />
-          ))}
-        </DragDropProvider>
-      </TabsList>
+      <ScrollArea>
+        <TabsList variant="line">
+          <DragDropProvider
+            onDragEnd={({ canceled, operation }) => {
+              const { source } = operation
+              if (canceled || !isSortable(source)) return
+              if (source.initialIndex === source.index) return
+              const ids = dashboards.map((item) => item.id)
+              const [moved] = ids.splice(source.initialIndex, 1)
+              if (!moved) return
+              ids.splice(source.index, 0, moved)
+              reorderDashboardsMutation.mutate(ids)
+            }}
+          >
+            {dashboards.map((dashboard, index) => (
+              <DashboardTab
+                key={dashboard.id}
+                id={dashboard.id}
+                index={index}
+                name={dashboard.name}
+                sortable={canUpdate}
+              />
+            ))}
+          </DragDropProvider>
+        </TabsList>
+        <ScrollBar orientation="horizontal" />
+      </ScrollArea>
     </Tabs>
   )
 }

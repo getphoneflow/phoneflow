@@ -24,6 +24,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@workspace/ui/components/field"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Select,
   SelectContent,
@@ -121,111 +122,115 @@ function PhoneNumberBody({
         noValidate
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex-1 overflow-y-auto px-4">
-          <FieldGroup>
-            <Controller
-              name="agentId"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>
-                    {t(
-                      "components.phone_numbers.phone_number_sheet.agent.label"
-                    )}
-                  </FieldLabel>
-                  <Select
-                    value={field.value ?? "none"}
-                    onValueChange={(value) => {
-                      const agentId = value === "none" ? null : value
-                      field.onChange(agentId)
-                      form.setValue("agentVersionId", null)
-                    }}
-                    readOnly={readOnly}
-                  >
-                    <SelectTrigger id={field.name}>
-                      <SelectValue>
-                        {field.value
-                          ? agents.find((agent) => agent.id === field.value)
-                              ?.name
-                          : t(
-                              "components.phone_numbers.phone_number_sheet.agent.none"
-                            )}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">
-                        {t(
-                          "components.phone_numbers.phone_number_sheet.agent.none"
-                        )}
-                      </SelectItem>
-                      {agents.map((agent) => (
-                        <SelectItem key={agent.id} value={agent.id}>
-                          {agent.name}
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="px-4">
+            <FieldGroup>
+              <Controller
+                name="agentId"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      {t(
+                        "components.phone_numbers.phone_number_sheet.agent.label"
+                      )}
+                    </FieldLabel>
+                    <Select
+                      value={field.value ?? "none"}
+                      onValueChange={(value) => {
+                        const agentId = value === "none" ? null : value
+                        field.onChange(agentId)
+                        form.setValue("agentVersionId", null)
+                      }}
+                      readOnly={readOnly}
+                    >
+                      <SelectTrigger id={field.name}>
+                        <SelectValue>
+                          {field.value
+                            ? agents.find((agent) => agent.id === field.value)
+                                ?.name
+                            : t(
+                                "components.phone_numbers.phone_number_sheet.agent.none"
+                              )}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">
+                          {t(
+                            "components.phone_numbers.phone_number_sheet.agent.none"
+                          )}
                         </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
+                        {agents.map((agent) => (
+                          <SelectItem key={agent.id} value={agent.id}>
+                            {agent.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
 
-            <Controller
-              name="agentVersionId"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name}>
-                    {t(
-                      "components.phone_numbers.phone_number_sheet.version.label"
-                    )}
-                  </FieldLabel>
-                  <Select
-                    value={
-                      selectedAgentId ? (field.value ?? "draft") : "no-version"
-                    }
-                    onValueChange={(value) =>
-                      field.onChange(value === "draft" ? null : value)
-                    }
-                    readOnly={!selectedAgentId || readOnly}
-                  >
-                    <SelectTrigger id={field.name}>
-                      <SelectValue>
-                        {!selectedAgentId
-                          ? t(
-                              "components.phone_numbers.phone_number_sheet.version.none"
-                            )
-                          : formatAgentVersionLabel(
-                              field.value
-                                ? agentVersions.find(
-                                    (version) => version.id === field.value
-                                  )
-                                : null,
-                              t
-                            )}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="draft">
-                        {t("components.helpers.agent_version_draft")}
-                      </SelectItem>
-                      {agentVersions.map((version) => (
-                        <SelectItem key={version.id} value={version.id}>
-                          {formatAgentVersionLabel(version, t)}
+              <Controller
+                name="agentVersionId"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={field.name}>
+                      {t(
+                        "components.phone_numbers.phone_number_sheet.version.label"
+                      )}
+                    </FieldLabel>
+                    <Select
+                      value={
+                        selectedAgentId
+                          ? (field.value ?? "draft")
+                          : "no-version"
+                      }
+                      onValueChange={(value) =>
+                        field.onChange(value === "draft" ? null : value)
+                      }
+                      readOnly={!selectedAgentId || readOnly}
+                    >
+                      <SelectTrigger id={field.name}>
+                        <SelectValue>
+                          {!selectedAgentId
+                            ? t(
+                                "components.phone_numbers.phone_number_sheet.version.none"
+                              )
+                            : formatAgentVersionLabel(
+                                field.value
+                                  ? agentVersions.find(
+                                      (version) => version.id === field.value
+                                    )
+                                  : null,
+                                t
+                              )}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="draft">
+                          {t("components.helpers.agent_version_draft")}
                         </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          </FieldGroup>
-        </div>
+                        {agentVersions.map((version) => (
+                          <SelectItem key={version.id} value={version.id}>
+                            {formatAgentVersionLabel(version, t)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </FieldGroup>
+          </div>
+        </ScrollArea>
 
         <SheetFooter>
           <Button

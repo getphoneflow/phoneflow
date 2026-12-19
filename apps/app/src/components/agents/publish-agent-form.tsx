@@ -31,6 +31,7 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { Skeleton } from "@workspace/ui/components/skeleton"
 import { toast } from "@workspace/ui/components/sonner"
 import { Textarea } from "@workspace/ui/components/textarea"
@@ -206,7 +207,7 @@ export function PublishAgentForm() {
             />
           </FieldGroup>
 
-          <div className="my-8 h-100 overflow-auto">
+          <ScrollArea className="my-8 h-100">
             <Suspense fallback={<Skeleton className="size-full" />}>
               {open &&
                 (latestVersion ? (
@@ -219,7 +220,7 @@ export function PublishAgentForm() {
                   <AgentConfigDiff oldConfig={null} newConfig={savedConfig} />
                 ))}
             </Suspense>
-          </div>
+          </ScrollArea>
 
           <DialogFooter>
             <DialogClose>

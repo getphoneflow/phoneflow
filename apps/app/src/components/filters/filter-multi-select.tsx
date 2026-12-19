@@ -74,20 +74,22 @@ export function FilterMultiSelect({
           </ComboboxValue>
         </ComboboxChips>
         <ComboboxContent anchor={anchor}>
-          <ComboboxInput
-            showTrigger={false}
-            placeholder={t(
-              "components.filters.filter_multi_select.search_placeholder"
-            )}
-          >
-            <InputGroupAddon>
-              <SearchIcon />
-            </InputGroupAddon>
-          </ComboboxInput>
+          <div className="p-1.5">
+            <ComboboxInput
+              showTrigger={false}
+              placeholder={t(
+                "components.filters.filter_multi_select.search_placeholder"
+              )}
+            >
+              <InputGroupAddon>
+                <SearchIcon />
+              </InputGroupAddon>
+            </ComboboxInput>
+          </div>
           <ComboboxEmpty>
             {emptyText ?? t("components.filters.filter_multi_select.empty")}
           </ComboboxEmpty>
-          <ComboboxList>
+          <ComboboxList className="pt-0">
             {(item: MultiSelectOption) => (
               <ComboboxItem key={item.value} value={item}>
                 <span className="flex min-w-0 flex-col">

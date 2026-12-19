@@ -178,8 +178,8 @@ function InviteMembersContent() {
                         <Button
                           type="button"
                           variant="ghost"
-                          size="icon-sm"
-                          className="mt-0.5 shrink-0"
+                          size="icon"
+                          className="shrink-0"
                           onClick={() => remove(index)}
                           disabled={form.formState.isSubmitting}
                           aria-label={t(

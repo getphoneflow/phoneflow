@@ -172,7 +172,7 @@ export function ExtractVariablesDialog({
                     type="button"
                     variant="ghost"
                     className="text-destructive!"
-                    size="icon-sm"
+                    size="icon"
                     disabled={readOnly || variables.fields.length <= 1}
                     onClick={() => variables.remove(index)}
                   >

@@ -1,6 +1,7 @@
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import { Field, FieldLabel } from "@workspace/ui/components/field"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { useTranslation } from "@/lib/i18n"
 
 const resourceLabels = {
@@ -125,37 +126,41 @@ export function PermissionFields({
           </Button>
         </div>
       </div>
-      <div className="-mr-6 max-h-80 space-y-4 overflow-y-auto pl-1">
-        {entries.map(([resource, actions]) => (
-          <div key={resource} className="space-y-2">
-            <div className="font-medium">{resourceLabel(resource)}</div>
-            <div className="flex flex-wrap gap-x-4 gap-y-2">
-              {actions.map((action) => {
-                const id = `${idPrefix}-${resource}-${action}`
-                return (
-                  <Field
-                    key={action}
-                    orientation="horizontal"
-                    className="w-auto"
-                  >
-                    <Checkbox
-                      id={id}
-                      checked={permission[resource]?.includes(action) ?? false}
-                      disabled={disabled}
-                      onCheckedChange={(checked) =>
-                        toggle(resource, action, checked === true)
-                      }
-                    />
-                    <FieldLabel htmlFor={id} className="capitalize">
-                      {actionLabel(action)}
-                    </FieldLabel>
-                  </Field>
-                )
-              })}
+      <ScrollArea className="-mr-6 flex max-h-80 flex-col">
+        <div className="space-y-4 pr-6 pl-1">
+          {entries.map(([resource, actions]) => (
+            <div key={resource} className="space-y-2">
+              <div className="font-medium">{resourceLabel(resource)}</div>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {actions.map((action) => {
+                  const id = `${idPrefix}-${resource}-${action}`
+                  return (
+                    <Field
+                      key={action}
+                      orientation="horizontal"
+                      className="w-auto"
+                    >
+                      <Checkbox
+                        id={id}
+                        checked={
+                          permission[resource]?.includes(action) ?? false
+                        }
+                        disabled={disabled}
+                        onCheckedChange={(checked) =>
+                          toggle(resource, action, checked === true)
+                        }
+                      />
+                      <FieldLabel htmlFor={id} className="capitalize">
+                        {actionLabel(action)}
+                      </FieldLabel>
+                    </Field>
+                  )
+                })}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </ScrollArea>
     </div>
   )
 }

@@ -79,8 +79,8 @@ export function DomainList<T extends FieldValues>({
             <Button
               type="button"
               variant="ghost"
-              size="icon-sm"
-              className="mt-0.5 shrink-0"
+              size="icon"
+              className="shrink-0"
               onClick={() => remove(index)}
               disabled={disabled}
               aria-label={t("components.settings.sso.domain_list.remove", {

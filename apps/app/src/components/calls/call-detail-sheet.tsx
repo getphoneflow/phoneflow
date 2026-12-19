@@ -3,6 +3,7 @@ import { Suspense, useState } from "react"
 
 import type { CallDetailResponse } from "@workspace/shared/api/calls/types"
 import { AgentChatTranscript } from "@workspace/ui/components/agents-ui/agent-chat-transcript"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Sheet,
   SheetContent,
@@ -150,61 +151,64 @@ function CallDetailBody({ callId }: { callId: string }) {
             />
           )}
         </TabsContent>
-        <TabsContent
-          value="data"
-          className="flex min-h-0 flex-col overflow-y-auto"
-        >
-          <div className="flex flex-col gap-6 p-4">
-            <div>
-              <div className="mb-4 font-medium">
-                {t("components.calls.call_detail_sheet.call")}
+        <TabsContent value="data" className="min-h-0">
+          <ScrollArea className="h-full">
+            <div className="flex flex-col gap-6 p-4">
+              <div>
+                <div className="mb-4 font-medium">
+                  {t("components.calls.call_detail_sheet.call")}
+                </div>
+                <div className="flex justify-between gap-4 pb-2">
+                  <span className="text-sm text-muted-foreground">
+                    {t("components.calls.call_detail_sheet.end_reason")}
+                  </span>
+                  <span className="text-right text-sm">
+                    {call.endReason
+                      ? t(`components.calls.end_reasons.${call.endReason}`)
+                      : "–"}
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between gap-4 pb-2">
-                <span className="text-sm text-muted-foreground">
-                  {t("components.calls.call_detail_sheet.end_reason")}
-                </span>
-                <span className="text-right text-sm">
-                  {call.endReason
-                    ? t(`components.calls.end_reasons.${call.endReason}`)
-                    : "–"}
-                </span>
+              <div>
+                <div className="mb-4 font-medium">
+                  {t("components.calls.call_detail_sheet.dynamic_variables")}
+                </div>
+                {variables.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    {t("components.calls.call_detail_sheet.no_variables")}
+                  </p>
+                ) : (
+                  variables.map(([key, value]) => (
+                    <div key={key} className="flex justify-between gap-4 pb-2">
+                      <span className="text-sm text-muted-foreground">
+                        {key}
+                      </span>
+                      <span className="text-right text-sm break-all">
+                        {value}
+                      </span>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
-            <div>
-              <div className="mb-4 font-medium">
-                {t("components.calls.call_detail_sheet.dynamic_variables")}
-              </div>
-              {variables.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  {t("components.calls.call_detail_sheet.no_variables")}
-                </p>
-              ) : (
-                variables.map(([key, value]) => (
-                  <div key={key} className="flex justify-between gap-4 pb-2">
-                    <span className="text-sm text-muted-foreground">{key}</span>
-                    <span className="text-right text-sm break-all">
-                      {value}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+          </ScrollArea>
         </TabsContent>
-        <TabsContent
-          value="extraction"
-          className="flex min-h-0 flex-col overflow-y-auto"
-        >
-          <Suspense fallback={<Skeleton className="m-4 min-h-0 flex-1" />}>
-            <CallExtractionPanel call={call} />
-          </Suspense>
+        <TabsContent value="extraction" className="min-h-0">
+          <ScrollArea className="h-full">
+            <div className="flex min-h-full flex-col">
+              <Suspense fallback={<Skeleton className="m-4 min-h-0 flex-1" />}>
+                <CallExtractionPanel call={call} />
+              </Suspense>
+            </div>
+          </ScrollArea>
         </TabsContent>
         {env.IS_CLOUD ? (
-          <TabsContent
-            value="cost"
-            className="flex min-h-0 flex-col overflow-y-auto"
-          >
-            <CallCostBreakdown call={call} />
+          <TabsContent value="cost" className="min-h-0">
+            <ScrollArea className="h-full">
+              <div className="flex min-h-full flex-col">
+                <CallCostBreakdown call={call} />
+              </div>
+            </ScrollArea>
           </TabsContent>
         ) : null}
       </Tabs>

@@ -280,8 +280,8 @@ export function CallExtractionForm({
                         <Button
                           type="button"
                           variant="outline"
-                          size="icon-sm"
-                          className="mt-0.5 shrink-0"
+                          size="icon"
+                          className="shrink-0"
                           onClick={() => {
                             const current = form.getValues("schema")
                             if (current.type !== "string") return
@@ -466,14 +466,16 @@ export function CallExtractionForm({
                         </ComboboxValue>
                       </ComboboxChips>
                       <ComboboxContent anchor={anchor} className="z-[60]">
-                        <ComboboxInput
-                          showTrigger={false}
-                          placeholder={t("common.actions.search")}
-                        />
+                        <div className="p-1.5">
+                          <ComboboxInput
+                            showTrigger={false}
+                            placeholder={t("common.actions.search")}
+                          />
+                        </div>
                         <ComboboxEmpty>
                           {t("components.call_extractions.form.agents.empty")}
                         </ComboboxEmpty>
-                        <ComboboxList>
+                        <ComboboxList className="pt-0">
                           {(agent: AgentOption) => (
                             <ComboboxItem key={agent.value} value={agent}>
                               {agent.label}

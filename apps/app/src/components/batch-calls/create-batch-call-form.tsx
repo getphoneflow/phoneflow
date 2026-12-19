@@ -283,11 +283,7 @@ export function CreateBatchCallForm() {
 
   return (
     <div className="grid flex-1 gap-6 p-5 pt-0 lg:grid-cols-[1fr_2fr]">
-      <form
-        onSubmit={onSubmit}
-        noValidate
-        className="flex flex-col gap-5 overflow-y-auto p-1"
-      >
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5 p-1">
         <FieldGroup>
           <Controller
             name="name"

@@ -36,6 +36,7 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Select,
   SelectContent,
@@ -130,151 +131,66 @@ export function WidgetEditor({
           className="grid gap-6 md:grid-cols-[21.5rem_1fr] md:gap-x-0"
           onSubmit={form.handleSubmit(onSave)}
         >
-          <FieldGroup className="-m-1 max-h-[65vh] overflow-y-auto p-1 md:mr-0 md:pr-6">
-            <Controller
-              name="title"
-              control={form.control}
-              render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel>
-                    {t("components.analytics.editor.title")}
-                  </FieldLabel>
-                  <Input {...field} aria-invalid={fieldState.invalid} />
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-            <Controller
-              name="chart"
-              control={form.control}
-              render={({ field }) => (
-                <Field>
-                  <FieldLabel>
-                    {t("components.analytics.editor.chart")}
-                  </FieldLabel>
-                  <Select
-                    value={field.value}
-                    onValueChange={(value) => {
-                      const next = value as AnalyticsChart
-                      field.onChange(next)
-                      if (next === "number") {
-                        form.setValue("query.breakdown", undefined)
-                      } else if (
-                        (next === "bar" || next === "donut") &&
-                        !form.getValues("query.breakdown")
-                      ) {
-                        form.setValue("query.breakdown", {
-                          dimension: "status",
-                        })
-                      }
-                    }}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue>
-                        {(value: AnalyticsChart) => {
-                          const Icon = CHART_ICONS[value]
-                          return (
-                            <>
-                              <Icon />
-                              {t(`components.analytics.charts.${value}`)}
-                            </>
-                          )
-                        }}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {Object.entries(CHART_ICONS).map(([value, Icon]) => (
-                        <SelectItem key={value} value={value}>
-                          <Icon />
-                          {t(`components.analytics.charts.${value}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </Field>
-              )}
-            />
-            <Field>
-              <FieldLabel>{t("components.analytics.editor.metric")}</FieldLabel>
-              <Select
-                value={query.extractionId ?? query.metric}
-                onValueChange={(value) => {
-                  const parsed = analyticsMetricSchema.safeParse(value)
-                  const metric = parsed.success ? parsed.data : "extraction"
-                  const extractionId = parsed.success
-                    ? undefined
-                    : String(value)
-                  form.setValue("query.metric", metric)
-                  form.setValue("query.extractionId", extractionId)
-                  form.setValue(
-                    "query.aggregation",
-                    aggregationsFor(metric, findExtraction(extractionId))[0]
-                  )
-                }}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue>
-                    {() =>
-                      query.metric === "extraction"
-                        ? findExtraction(query.extractionId)?.name
-                        : t(`components.analytics.metrics.${query.metric}`)
-                    }
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {analyticsMetricSchema.options
-                      .filter(
-                        (metric) =>
-                          metric !== "extraction" &&
-                          (metric !== "cost" || env.IS_CLOUD)
-                      )
-                      .map((metric) => (
-                        <SelectItem key={metric} value={metric}>
-                          {t(`components.analytics.metrics.${metric}`)}
-                        </SelectItem>
-                      ))}
-                  </SelectGroup>
-                  {extractionList.length > 0 && (
-                    <SelectGroup>
-                      <SelectLabel>
-                        {t("components.analytics.editor.call_extractions")}
-                      </SelectLabel>
-                      {extractionList.map((extraction) => (
-                        <SelectItem key={extraction.id} value={extraction.id}>
-                          {extraction.name}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  )}
-                </SelectContent>
-              </Select>
-            </Field>
-            {aggregations.length > 1 && (
+          <ScrollArea className="-m-1 flex max-h-[65vh] flex-col">
+            <FieldGroup className="p-1 md:pr-6">
               <Controller
-                name="query.aggregation"
+                name="title"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel>
+                      {t("components.analytics.editor.title")}
+                    </FieldLabel>
+                    <Input {...field} aria-invalid={fieldState.invalid} />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                name="chart"
                 control={form.control}
                 render={({ field }) => (
                   <Field>
                     <FieldLabel>
-                      {t("components.analytics.editor.aggregation")}
+                      {t("components.analytics.editor.chart")}
                     </FieldLabel>
-                    <Select value={field.value} onValueChange={field.onChange}>
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => {
+                        const next = value as AnalyticsChart
+                        field.onChange(next)
+                        if (next === "number") {
+                          form.setValue("query.breakdown", undefined)
+                        } else if (
+                          (next === "bar" || next === "donut") &&
+                          !form.getValues("query.breakdown")
+                        ) {
+                          form.setValue("query.breakdown", {
+                            dimension: "status",
+                          })
+                        }
+                      }}
+                    >
                       <SelectTrigger className="w-full">
                         <SelectValue>
-                          {(value: AnalyticsAggregation) =>
-                            t(`components.analytics.aggregations.${value}`)
-                          }
+                          {(value: AnalyticsChart) => {
+                            const Icon = CHART_ICONS[value]
+                            return (
+                              <>
+                                <Icon />
+                                {t(`components.analytics.charts.${value}`)}
+                              </>
+                            )
+                          }}
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        {aggregations.map((aggregation) => (
-                          <SelectItem key={aggregation} value={aggregation}>
-                            {t(
-                              `components.analytics.aggregations.${aggregation}`
-                            )}
+                        {Object.entries(CHART_ICONS).map(([value, Icon]) => (
+                          <SelectItem key={value} value={value}>
+                            <Icon />
+                            {t(`components.analytics.charts.${value}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -282,24 +198,116 @@ export function WidgetEditor({
                   </Field>
                 )}
               />
-            )}
-            {chart !== "number" && (
               <Field>
                 <FieldLabel>
-                  {t("components.analytics.editor.breakdown")}
+                  {t("components.analytics.editor.metric")}
                 </FieldLabel>
-                <WidgetDimensionSelect
-                  className="w-full"
-                  value={query.breakdown}
-                  allowNone={!needsBreakdown}
-                  onValueChange={(breakdown) =>
-                    form.setValue("query.breakdown", breakdown)
-                  }
-                />
+                <Select
+                  value={query.extractionId ?? query.metric}
+                  onValueChange={(value) => {
+                    const parsed = analyticsMetricSchema.safeParse(value)
+                    const metric = parsed.success ? parsed.data : "extraction"
+                    const extractionId = parsed.success
+                      ? undefined
+                      : String(value)
+                    form.setValue("query.metric", metric)
+                    form.setValue("query.extractionId", extractionId)
+                    form.setValue(
+                      "query.aggregation",
+                      aggregationsFor(metric, findExtraction(extractionId))[0]
+                    )
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue>
+                      {() =>
+                        query.metric === "extraction"
+                          ? findExtraction(query.extractionId)?.name
+                          : t(`components.analytics.metrics.${query.metric}`)
+                      }
+                    </SelectValue>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {analyticsMetricSchema.options
+                        .filter(
+                          (metric) =>
+                            metric !== "extraction" &&
+                            (metric !== "cost" || env.IS_CLOUD)
+                        )
+                        .map((metric) => (
+                          <SelectItem key={metric} value={metric}>
+                            {t(`components.analytics.metrics.${metric}`)}
+                          </SelectItem>
+                        ))}
+                    </SelectGroup>
+                    {extractionList.length > 0 && (
+                      <SelectGroup>
+                        <SelectLabel>
+                          {t("components.analytics.editor.call_extractions")}
+                        </SelectLabel>
+                        {extractionList.map((extraction) => (
+                          <SelectItem key={extraction.id} value={extraction.id}>
+                            {extraction.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    )}
+                  </SelectContent>
+                </Select>
               </Field>
-            )}
-            <WidgetFiltersField form={form} />
-          </FieldGroup>
+              {aggregations.length > 1 && (
+                <Controller
+                  name="query.aggregation"
+                  control={form.control}
+                  render={({ field }) => (
+                    <Field>
+                      <FieldLabel>
+                        {t("components.analytics.editor.aggregation")}
+                      </FieldLabel>
+                      <Select
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger className="w-full">
+                          <SelectValue>
+                            {(value: AnalyticsAggregation) =>
+                              t(`components.analytics.aggregations.${value}`)
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {aggregations.map((aggregation) => (
+                            <SelectItem key={aggregation} value={aggregation}>
+                              {t(
+                                `components.analytics.aggregations.${aggregation}`
+                              )}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                  )}
+                />
+              )}
+              {chart !== "number" && (
+                <Field>
+                  <FieldLabel>
+                    {t("components.analytics.editor.breakdown")}
+                  </FieldLabel>
+                  <WidgetDimensionSelect
+                    className="w-full"
+                    value={query.breakdown}
+                    allowNone={!needsBreakdown}
+                    onValueChange={(breakdown) =>
+                      form.setValue("query.breakdown", breakdown)
+                    }
+                  />
+                </Field>
+              )}
+              <WidgetFiltersField form={form} />
+            </FieldGroup>
+          </ScrollArea>
           <div className="flex min-h-80 flex-col gap-3 rounded-lg bg-muted/50 p-4">
             <div className="font-medium text-sm">{form.watch("title")}</div>
             <div className="min-h-0 flex-1">

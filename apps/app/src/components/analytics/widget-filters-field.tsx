@@ -67,11 +67,10 @@ export function WidgetFiltersField({
         return (
           <div
             key={field.id}
-            className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-2"
+            className="flex flex-col gap-2 rounded-lg border p-3"
           >
             <div className="flex items-center gap-1">
               <WidgetDimensionSelect
-                size="sm"
                 className="min-w-0 flex-1 bg-background"
                 value={filter}
                 onValueChange={(dimension) =>
@@ -82,7 +81,7 @@ export function WidgetFiltersField({
               <Button
                 type="button"
                 variant="ghost"
-                size="icon-sm"
+                size="icon"
                 className="text-muted-foreground"
                 aria-label={t("components.analytics.editor.remove_filter")}
                 onClick={() => filters.remove(index)}

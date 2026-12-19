@@ -105,7 +105,7 @@ export function TransferCallDialog({
                           type="button"
                           variant="ghost"
                           className="text-destructive!"
-                          size="icon-sm"
+                          size="icon"
                           disabled={readOnly || destinations.fields.length <= 1}
                           onClick={() => destinations.remove(index)}
                         >

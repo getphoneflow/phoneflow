@@ -18,6 +18,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@workspace/ui/components/popover"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   ToolPickerItem,
   ToolRow,
@@ -141,33 +142,35 @@ export function ToolNodePanel({ node }: ToolNodePanelProps) {
                     <Search />
                   </InputGroupAddon>
                 </InputGroup>
-                <div className="flex max-h-48 flex-col gap-1 overflow-y-auto">
-                  {availableTools.length === 0 ? (
-                    <p className="px-1 py-2 text-sm text-muted-foreground">
-                      {t(
-                        "components.flow.sidepanel.tools.conversation_tools.additional.no_matches"
-                      )}
-                    </p>
-                  ) : (
-                    availableTools.map((tool) => (
-                      <ToolPickerItem
-                        key={tool.id}
-                        icon={Webhook}
-                        iconClassName="text-violet-600"
-                        title={tool.name}
-                        description={tool.description}
-                        onSelect={() => {
-                          setNode({
-                            ...node,
-                            data: { ...node.data, toolId: tool.id },
-                          })
-                          setPickerOpen(false)
-                          setQuery("")
-                        }}
-                      />
-                    ))
-                  )}
-                </div>
+                <ScrollArea className="flex max-h-48 flex-col">
+                  <div className="flex flex-col gap-1">
+                    {availableTools.length === 0 ? (
+                      <p className="px-1 py-2 text-sm text-muted-foreground">
+                        {t(
+                          "components.flow.sidepanel.tools.conversation_tools.additional.no_matches"
+                        )}
+                      </p>
+                    ) : (
+                      availableTools.map((tool) => (
+                        <ToolPickerItem
+                          key={tool.id}
+                          icon={Webhook}
+                          iconClassName="text-violet-600"
+                          title={tool.name}
+                          description={tool.description}
+                          onSelect={() => {
+                            setNode({
+                              ...node,
+                              data: { ...node.data, toolId: tool.id },
+                            })
+                            setPickerOpen(false)
+                            setQuery("")
+                          }}
+                        />
+                      ))
+                    )}
+                  </div>
+                </ScrollArea>
                 <Button
                   variant="outline"
                   size="sm"

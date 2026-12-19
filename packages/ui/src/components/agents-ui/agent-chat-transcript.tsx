@@ -1,3 +1,4 @@
+import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 import type { AgentState } from "@livekit/components-react"
 import { cn } from "cn"
 import {
@@ -22,6 +23,7 @@ import type {
 } from "@workspace/shared/api/calls/types"
 import { AgentChatIndicator } from "@workspace/ui/components/agents-ui/agent-chat-indicator"
 import { Button } from "@workspace/ui/components/button"
+import { ScrollArea, ScrollBar } from "@workspace/ui/components/scroll-area"
 
 const BUILT_IN_TOOLS: Record<
   string,
@@ -126,9 +128,11 @@ function ToolCallCard({
         </span>
       </div>
       {args ? (
-        <pre className="mt-2 max-h-40 overflow-auto font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/80">
-          {args}
-        </pre>
+        <ScrollArea className="mt-2 flex max-h-40 flex-col">
+          <pre className="font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-foreground/80">
+            {args}
+          </pre>
+        </ScrollArea>
       ) : null}
     </div>
   )
@@ -169,43 +173,46 @@ function TranscriptItems({
   const { scrollRef, contentRef } = useStickToBottomContext()
 
   return (
-    <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
-      <div ref={contentRef} className="flex flex-col px-4 py-4">
-        {transcript.map((item, index) => {
-          const content = (
-            <div
-              className={cn(
-                "flex w-full flex-col gap-1",
-                item.type === "message" && item.role === "user"
-                  ? "items-end"
-                  : "items-start",
-                itemSpacing(index, transcript)
-              )}
-            >
-              <TranscriptItem item={item} />
-              <span className="text-[10px] leading-none tabular-nums text-muted-foreground">
-                {formatElapsed(item.createdAt, startedAt)}
-              </span>
-            </div>
-          )
+    <ScrollAreaPrimitive.Root className="relative min-h-0 flex-1">
+      <ScrollAreaPrimitive.Viewport ref={scrollRef} className="size-full">
+        <div ref={contentRef} className="flex flex-col px-4 py-4">
+          {transcript.map((item, index) => {
+            const content = (
+              <div
+                className={cn(
+                  "flex w-full flex-col gap-1",
+                  item.type === "message" && item.role === "user"
+                    ? "items-end"
+                    : "items-start",
+                  itemSpacing(index, transcript)
+                )}
+              >
+                <TranscriptItem item={item} />
+                <span className="text-[10px] leading-none tabular-nums text-muted-foreground">
+                  {formatElapsed(item.createdAt, startedAt)}
+                </span>
+              </div>
+            )
 
-          if (!onItemClick) return content
+            if (!onItemClick) return content
 
-          return (
-            <button
-              type="button"
-              onClick={() => onItemClick(item.createdAt)}
-              className="text-left outline-none"
-            >
-              {content}
-            </button>
-          )
-        })}
-        <AnimatePresence>
-          {agentState === "thinking" && <AgentChatIndicator size="sm" />}
-        </AnimatePresence>
-      </div>
-    </div>
+            return (
+              <button
+                type="button"
+                onClick={() => onItemClick(item.createdAt)}
+                className="text-left outline-none"
+              >
+                {content}
+              </button>
+            )
+          })}
+          <AnimatePresence>
+            {agentState === "thinking" && <AgentChatIndicator size="sm" />}
+          </AnimatePresence>
+        </div>
+      </ScrollAreaPrimitive.Viewport>
+      <ScrollBar />
+    </ScrollAreaPrimitive.Root>
   )
 }
 

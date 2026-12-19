@@ -8,6 +8,7 @@ import type {
   ContactListItem,
 } from "@workspace/shared/api/contacts/types"
 import { Badge } from "@workspace/ui/components/badge"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Sheet,
   SheetContent,
@@ -214,7 +215,7 @@ function ContactDetailBody({
             })}
           </h3>
           {contact.calls.length > 0 ? (
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <ScrollArea className="min-h-0 flex-1">
               <div className="space-y-2 px-4 pb-4">
                 {contact.calls.map((call) => (
                   <CallCard
@@ -232,7 +233,7 @@ function ContactDetailBody({
                   />
                 ))}
               </div>
-            </div>
+            </ScrollArea>
           ) : (
             <p className="text-sm text-muted-foreground">
               {t("components.contacts.contact_detail_sheet.no_calls")}

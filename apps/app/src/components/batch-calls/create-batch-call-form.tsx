@@ -52,6 +52,7 @@ import {
 } from "@/components/batch-calls/recipients-csv"
 import { RecipientsPreview } from "@/components/batch-calls/recipients-preview"
 import { formatAgentVersionLabel } from "@/components/helpers"
+import { SearchSelect } from "@/components/search-select"
 import { useUserTimeZone } from "@/components/user-timezone-provider"
 import { captureEvent } from "@/lib/analytics"
 import { api } from "@/lib/api"
@@ -403,36 +404,22 @@ export function CreateBatchCallForm() {
                       "components.batch_calls.create_batch_call_form.agent.label"
                     )}
                   </FieldLabel>
-                  <Select
-                    value={field.value || undefined}
-                    onValueChange={(value) => {
-                      field.onChange(value)
+                  <SearchSelect
+                    id={field.name}
+                    options={agents.map((agent) => ({
+                      value: agent.id,
+                      label: agent.name,
+                    }))}
+                    value={field.value || null}
+                    onValueChange={(agentId) => {
+                      field.onChange(agentId)
                       form.setValue("agentVersionId", null)
                     }}
+                    placeholder={t(
+                      "components.batch_calls.create_batch_call_form.agent.placeholder"
+                    )}
                     readOnly={readOnly}
-                  >
-                    <SelectTrigger id={field.name}>
-                      <SelectValue
-                        placeholder={t(
-                          "components.batch_calls.create_batch_call_form.agent.placeholder"
-                        )}
-                      >
-                        {field.value
-                          ? agents.find((agent) => agent.id === field.value)
-                              ?.name
-                          : t(
-                              "components.batch_calls.create_batch_call_form.agent.placeholder"
-                            )}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {agents.map((agent) => (
-                        <SelectItem key={agent.id} value={agent.id}>
-                          {agent.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />
                   )}

@@ -41,6 +41,7 @@ import {
 } from "@workspace/ui/components/sheet"
 import { toast } from "@workspace/ui/components/sonner"
 import { formatAgentVersionLabel } from "@/components/helpers"
+import { SearchSelect } from "@/components/search-select"
 import { SheetSkeleton } from "@/components/sheet-skeleton"
 import { api } from "@/lib/api"
 import { useCheckPermission } from "@/lib/auth/permissions"
@@ -135,38 +136,27 @@ function PhoneNumberBody({
                         "components.phone_numbers.phone_number_sheet.agent.label"
                       )}
                     </FieldLabel>
-                    <Select
-                      value={field.value ?? "none"}
-                      onValueChange={(value) => {
-                        const agentId = value === "none" ? null : value
+                    <SearchSelect
+                      id={field.name}
+                      value={field.value ?? null}
+                      onValueChange={(agentId) => {
                         field.onChange(agentId)
                         form.setValue("agentVersionId", null)
                       }}
-                      readOnly={readOnly}
-                    >
-                      <SelectTrigger id={field.name}>
-                        <SelectValue>
-                          {field.value
-                            ? agents.find((agent) => agent.id === field.value)
-                                ?.name
-                            : t(
-                                "components.phone_numbers.phone_number_sheet.agent.none"
-                              )}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">
-                          {t(
+                      options={[
+                        {
+                          value: null,
+                          label: t(
                             "components.phone_numbers.phone_number_sheet.agent.none"
-                          )}
-                        </SelectItem>
-                        {agents.map((agent) => (
-                          <SelectItem key={agent.id} value={agent.id}>
-                            {agent.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                          ),
+                        },
+                        ...agents.map((agent) => ({
+                          value: agent.id,
+                          label: agent.name,
+                        })),
+                      ]}
+                      readOnly={readOnly}
+                    />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
                     )}

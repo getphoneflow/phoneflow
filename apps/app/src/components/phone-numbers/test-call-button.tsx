@@ -42,6 +42,7 @@ import {
 } from "@workspace/ui/components/sheet"
 import { toast } from "@workspace/ui/components/sonner"
 import { formatAgentVersionLabel } from "@/components/helpers"
+import { SearchSelect } from "@/components/search-select"
 import {
   callVariableRecord,
   VariableValuesFields,
@@ -198,38 +199,22 @@ export function TestCallButton() {
                           "components.phone_numbers.test_call_button.phone_number.label"
                         )}
                       </FieldLabel>
-                      <Select
-                        value={field.value || undefined}
-                        onValueChange={field.onChange}
+                      <SearchSelect
+                        id={field.name}
+                        options={agents.map((agent) => ({
+                          value: agent.id,
+                          label: agent.name,
+                        }))}
+                        value={field.value || null}
+                        onValueChange={(agentId) => {
+                          field.onChange(agentId)
+                          form.setValue("agentVersionId", null)
+                        }}
+                        placeholder={t(
+                          "components.phone_numbers.test_call_button.agent.placeholder"
+                        )}
                         readOnly={readOnly}
-                      >
-                        <SelectTrigger id={field.name}>
-                          <SelectValue
-                            placeholder={t(
-                              "components.phone_numbers.test_call_button.phone_number.placeholder"
-                            )}
-                          >
-                            {field.value
-                              ? callablePhoneNumbers.find(
-                                  (phoneNumber) =>
-                                    phoneNumber.id === field.value
-                                )?.number
-                              : t(
-                                  "components.phone_numbers.test_call_button.phone_number.placeholder"
-                                )}
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          {callablePhoneNumbers.map((phoneNumber) => (
-                            <SelectItem
-                              key={phoneNumber.id}
-                              value={phoneNumber.id}
-                            >
-                              {phoneNumber.number}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      />
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
                       )}

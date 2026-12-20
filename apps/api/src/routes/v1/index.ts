@@ -1,4 +1,5 @@
 import { Hono } from "hono"
+import { cors } from "hono/cors"
 import { openAPIRouteHandler, resolver } from "hono-openapi"
 import { z } from "zod"
 
@@ -14,6 +15,8 @@ import { phoneNumberRoutes } from "@/routes/v1/phone-numbers"
 import { webhookRoutes } from "@/routes/v1/webhooks"
 
 export const v1Routes = new Hono().basePath("/v1")
+
+v1Routes.use("*", cors({ origin: env.DOCS_URL }))
 
 v1Routes.route("/me", meRoutes)
 v1Routes.route("/agents", agentRoutes)

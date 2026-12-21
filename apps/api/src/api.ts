@@ -15,6 +15,7 @@ import { callExtractionRoutes } from "@/routes/call-extractions"
 import { callRoutes } from "@/routes/calls"
 import { contactRoutes } from "@/routes/contacts"
 import { knowledgeBaseRoutes } from "@/routes/knowledge-base"
+import { createMcpRoutes } from "@/routes/mcp"
 import { phoneNumberRoutes } from "@/routes/phone-numbers"
 import { ssoRoutes } from "@/routes/sso"
 import { tokenRoutes } from "@/routes/token"
@@ -49,6 +50,7 @@ api.use("*", async (c, next) => {
 })
 
 api.route("/", v1Routes)
+api.route("/mcp", createMcpRoutes(api))
 
 api.use(
   "*",

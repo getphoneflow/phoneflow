@@ -32,6 +32,7 @@ catalog:
   "@better-auth/sso": 1.7.27
   "@better-auth/stripe": 1.7.27
   "@hono/otel": 1.3.0
+  "@modelcontextprotocol/server": 2.5.0
   "@opentelemetry/api": 1.10.0
   "@qdrant/js-client-rest": 1.20.0
   "@opentelemetry/exporter-trace-otlp-http": 0.301.2

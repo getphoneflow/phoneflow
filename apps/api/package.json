@@ -23,6 +23,7 @@
     "@hono/otel": "catalog:",
     "@hono/zod-validator": "^0.9.1",
     "@livekit/protocol": "catalog:",
+    "@modelcontextprotocol/server": "catalog:",
     "@opentelemetry/api": "catalog:",
     "@opentelemetry/instrumentation-http": "catalog:",
     "@opentelemetry/instrumentation-pg": "catalog:",

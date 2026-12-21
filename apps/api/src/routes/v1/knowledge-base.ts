@@ -140,7 +140,9 @@ knowledgeBaseRoutes.post(
         .meta({
           description: `File of up to ${MAX_KNOWLEDGE_BASE_DOCUMENT_BYTES / 1024 / 1024} MB. Supported types: ${KNOWLEDGE_BASE_DOCUMENT_EXTENSIONS.join(", ")}.`,
         }),
-    })
+    }),
+    undefined,
+    { media: "multipart/form-data" }
   ),
   async (c) => {
     const organizationId = c.get("organizationId")

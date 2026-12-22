@@ -4,7 +4,6 @@ import {
   EyeOffIcon,
   PlusIcon,
   RefreshCwIcon,
-  SearchIcon,
   Trash2Icon,
 } from "lucide-react"
 import { useState } from "react"
@@ -31,19 +30,6 @@ import {
 import { Button } from "@workspace/ui/components/button"
 import { Checkbox } from "@workspace/ui/components/checkbox"
 import {
-  Combobox,
-  ComboboxChip,
-  ComboboxChips,
-  ComboboxChipsInput,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor,
-} from "@workspace/ui/components/combobox"
-import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -69,17 +55,16 @@ import {
 import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { toast } from "@workspace/ui/components/sonner"
 import { CopyButton } from "@/components/copy-button"
+import {
+  SearchMultiSelect,
+  type SearchMultiSelectOption,
+} from "@/components/search-multi-select"
 import { agentsListQueryOptions } from "@/lib/agents"
 import { api } from "@/lib/api"
 import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
 
 const prefix = "components.settings.webhooks.webhook_dialog"
-
-type AgentOption = {
-  value: string
-  label: string
-}
 
 function SigningSecretField({ webhookId }: { webhookId: string }) {
   const { t } = useTranslation()
@@ -273,7 +258,6 @@ export function WebhookDialog({
 }: WebhookDialogProps) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const anchor = useComboboxAnchor()
   const [createdSecret, setCreatedSecret] = useState<string | null>(null)
   const form = useForm<WebhookRequest>({
     resolver: zodResolverI18n(webhookRequestSchema),
@@ -287,10 +271,12 @@ export function WebhookDialog({
   })
 
   const agents = useQuery({ ...agentsListQueryOptions(), enabled: open })
-  const agentItems: AgentOption[] = (agents.data ?? []).map((agent) => ({
-    value: agent.id,
-    label: agent.name,
-  }))
+  const agentItems: SearchMultiSelectOption[] = (agents.data ?? []).map(
+    (agent) => ({
+      value: agent.id,
+      label: agent.name,
+    })
+  )
 
   const save = useMutation({
     mutationFn: (
@@ -499,85 +485,19 @@ export function WebhookDialog({
                       name="agentIds"
                       control={form.control}
                       render={({ field, fieldState }) => {
-                        const selected = agentItems.filter((agent) =>
-                          field.value.includes(agent.value)
-                        )
                         return (
                           <Field data-invalid={fieldState.invalid}>
                             <FieldLabel>
                               {t(`${prefix}.agents.label`)}
                             </FieldLabel>
-                            <Combobox
-                              multiple
-                              autoHighlight
-                              items={agentItems}
-                              value={selected}
-                              onValueChange={(next: AgentOption[] | null) => {
-                                field.onChange(
-                                  (next ?? []).map((agent) => agent.value)
-                                )
-                              }}
-                              itemToStringValue={(agent) => agent.label}
-                              isItemEqualToValue={(item, value) =>
-                                item.value === value.value
-                              }
-                            >
-                              <ComboboxChips ref={anchor}>
-                                <ComboboxValue>
-                                  {(
-                                    selectedAgents: AgentOption[] | undefined
-                                  ) => {
-                                    const chosen = selectedAgents ?? []
-                                    return (
-                                      <>
-                                        {chosen.map((agent) => (
-                                          <ComboboxChip key={agent.value}>
-                                            {agent.label}
-                                          </ComboboxChip>
-                                        ))}
-                                        <ComboboxChipsInput
-                                          placeholder={
-                                            chosen.length === 0
-                                              ? t(
-                                                  `${prefix}.agents.placeholder`
-                                                )
-                                              : undefined
-                                          }
-                                        />
-                                      </>
-                                    )
-                                  }}
-                                </ComboboxValue>
-                              </ComboboxChips>
-                              <ComboboxContent
-                                anchor={anchor}
-                                className="z-[60]"
-                              >
-                                <div className="p-1.5">
-                                  <ComboboxInput
-                                    showTrigger={false}
-                                    placeholder={t("common.actions.search")}
-                                  >
-                                    <InputGroupAddon>
-                                      <SearchIcon />
-                                    </InputGroupAddon>
-                                  </ComboboxInput>
-                                </div>
-                                <ComboboxEmpty>
-                                  {t(`${prefix}.agents.empty`)}
-                                </ComboboxEmpty>
-                                <ComboboxList className="pt-0">
-                                  {(agent: AgentOption) => (
-                                    <ComboboxItem
-                                      key={agent.value}
-                                      value={agent}
-                                    >
-                                      {agent.label}
-                                    </ComboboxItem>
-                                  )}
-                                </ComboboxList>
-                              </ComboboxContent>
-                            </Combobox>
+                            <SearchMultiSelect
+                              searchPlaceholder={t("common.search.agents")}
+                              options={agentItems}
+                              value={field.value ?? []}
+                              onValueChange={field.onChange}
+                              placeholder={t("common.placeholders.all_agents")}
+                              emptyText={t("common.empty.no_agents_found")}
+                            />
                             {fieldState.invalid && (
                               <FieldError errors={[fieldState.error]} />
                             )}

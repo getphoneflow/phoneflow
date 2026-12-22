@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { PlusIcon, Search, XIcon } from "lucide-react"
+import { PlusIcon, XIcon } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
 
 import { callExtractionRequestSchema } from "@workspace/shared/api/call-extractions/schemas"
@@ -13,19 +13,6 @@ import {
   DEFAULT_CALL_EXTRACTION_MODEL,
 } from "@workspace/shared/call-extraction/models"
 import { Button } from "@workspace/ui/components/button"
-import {
-  Combobox,
-  ComboboxChip,
-  ComboboxChips,
-  ComboboxChipsInput,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxValue,
-  useComboboxAnchor,
-} from "@workspace/ui/components/combobox"
 import {
   Dialog,
   DialogContent,
@@ -42,7 +29,6 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
-import { InputGroupAddon } from "@workspace/ui/components/input-group"
 import {
   Select,
   SelectContent,
@@ -53,6 +39,10 @@ import {
 import { toast } from "@workspace/ui/components/sonner"
 import { Textarea } from "@workspace/ui/components/textarea"
 import { CallExtractionModelSelect } from "@/components/call-extractions/call-extraction-model-select"
+import {
+  SearchMultiSelect,
+  type SearchMultiSelectOption,
+} from "@/components/search-multi-select"
 import { agentsListQueryOptions } from "@/lib/agents"
 import { api } from "@/lib/api"
 import { env } from "@/lib/env"
@@ -60,11 +50,6 @@ import { useTranslation } from "@/lib/i18n"
 import { zodResolverI18n } from "@/lib/zod-resolver"
 
 const schemaTypes = ["boolean", "string", "number"] as const
-
-type AgentOption = {
-  value: string
-  label: string
-}
 
 export function CallExtractionForm({
   open,
@@ -77,7 +62,6 @@ export function CallExtractionForm({
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const anchor = useComboboxAnchor()
   const form = useForm({
     resolver: zodResolverI18n(callExtractionRequestSchema),
     defaultValues: {
@@ -96,10 +80,12 @@ export function CallExtractionForm({
     ...agentsListQueryOptions(),
     enabled: open,
   })
-  const agentItems: AgentOption[] = (agents.data ?? []).map((agent) => ({
-    value: agent.id,
-    label: agent.name,
-  }))
+  const agentItems: SearchMultiSelectOption[] = (agents.data ?? []).map(
+    (agent) => ({
+      value: agent.id,
+      label: agent.name,
+    })
+  )
 
   const save = useMutation({
     mutationFn: (body: CallExtractionRequest) =>
@@ -420,75 +406,19 @@ export function CallExtractionForm({
               name="agentIds"
               control={form.control}
               render={({ field, fieldState }) => {
-                const selected = agentItems.filter((agent) =>
-                  (field.value ?? []).includes(agent.value)
-                )
                 return (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel>
                       {t("components.call_extractions.form.agents.label")}
                     </FieldLabel>
-                    <Combobox
-                      multiple
-                      autoHighlight
-                      items={agentItems}
-                      value={selected}
-                      onValueChange={(next: AgentOption[] | null) => {
-                        field.onChange((next ?? []).map((agent) => agent.value))
-                      }}
-                      itemToStringValue={(agent) => agent.label}
-                      isItemEqualToValue={(item, value) =>
-                        item.value === value.value
-                      }
-                    >
-                      <ComboboxChips ref={anchor}>
-                        <ComboboxValue>
-                          {(selectedAgents: AgentOption[] | undefined) => {
-                            const agents = selectedAgents ?? []
-                            return (
-                              <>
-                                {agents.map((agent) => (
-                                  <ComboboxChip key={agent.value}>
-                                    {agent.label}
-                                  </ComboboxChip>
-                                ))}
-                                <ComboboxChipsInput
-                                  placeholder={
-                                    agents.length === 0
-                                      ? t(
-                                          "components.call_extractions.form.agents.placeholder"
-                                        )
-                                      : undefined
-                                  }
-                                />
-                              </>
-                            )
-                          }}
-                        </ComboboxValue>
-                      </ComboboxChips>
-                      <ComboboxContent anchor={anchor} className="z-[60]">
-                        <div className="p-1.5">
-                          <ComboboxInput
-                            showTrigger={false}
-                            placeholder={t("common.actions.search")}
-                          >
-                            <InputGroupAddon>
-                              <Search />
-                            </InputGroupAddon>
-                          </ComboboxInput>
-                        </div>
-                        <ComboboxEmpty>
-                          {t("components.call_extractions.form.agents.empty")}
-                        </ComboboxEmpty>
-                        <ComboboxList className="pt-0">
-                          {(agent: AgentOption) => (
-                            <ComboboxItem key={agent.value} value={agent}>
-                              {agent.label}
-                            </ComboboxItem>
-                          )}
-                        </ComboboxList>
-                      </ComboboxContent>
-                    </Combobox>
+                    <SearchMultiSelect
+                      searchPlaceholder={t("common.search.agents")}
+                      options={agentItems}
+                      value={field.value ?? []}
+                      onValueChange={field.onChange}
+                      placeholder={t("common.placeholders.select_agents")}
+                      emptyText={t("common.empty.no_agents_found")}
+                    />
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
                     )}

@@ -10,7 +10,7 @@ import { Button } from "@workspace/ui/components/button"
 import { Field, FieldError, FieldLabel } from "@workspace/ui/components/field"
 import { WidgetDimensionSelect } from "@/components/analytics/widget-dimension-select"
 import { callExtractionsQueryOptions } from "@/components/call-extractions/call-extractions-data-table"
-import { FilterMultiSelect } from "@/components/filters/filter-multi-select"
+import { SearchMultiSelect } from "@/components/search-multi-select"
 import { agentsListQueryOptions } from "@/lib/agents"
 import { DIMENSION_VALUES } from "@/lib/dashboards"
 import { useTranslation } from "@/lib/i18n"
@@ -89,17 +89,20 @@ export function WidgetFiltersField({
                 <XIcon />
               </Button>
             </div>
-            <FilterMultiSelect
-              label={t("components.analytics.editor.values")}
-              placeholder={t("components.analytics.editor.filter_values")}
-              items={options(filter)}
-              selectedValues={filter.values}
-              onSelectedValuesChange={(selected) =>
-                form.setValue(`query.filters.${index}.values`, selected, {
-                  shouldValidate: form.formState.isSubmitted,
-                })
-              }
-            />
+            <Field className="gap-1.5">
+              <FieldLabel>{t("components.analytics.editor.values")}</FieldLabel>
+              <SearchMultiSelect
+                searchPlaceholder={t("common.search.values")}
+                options={options(filter)}
+                value={filter.values}
+                onValueChange={(selected) =>
+                  form.setValue(`query.filters.${index}.values`, selected, {
+                    shouldValidate: form.formState.isSubmitted,
+                  })
+                }
+                placeholder={t("components.analytics.editor.filter_values")}
+              />
+            </Field>
             {form.formState.errors.query?.filters?.[index] && (
               <FieldError>
                 {t("components.analytics.editor.filter_values_required")}

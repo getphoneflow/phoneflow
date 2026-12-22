@@ -323,34 +323,19 @@ export function CreateBatchCallForm() {
                     "components.batch_calls.create_batch_call_form.phone_number.label"
                   )}
                 </FieldLabel>
-                <Select
-                  value={field.value || undefined}
+                <SearchSelect
+                  searchPlaceholder={t("common.search.phone_numbers")}
+                  emptyText={t("common.empty.no_phone_numbers_found")}
+                  id={field.name}
+                  options={callablePhoneNumbers.map((phoneNumber) => ({
+                    value: phoneNumber.id,
+                    label: phoneNumber.number,
+                  }))}
+                  value={field.value || null}
                   onValueChange={field.onChange}
+                  placeholder={t("common.placeholders.select_phone_number")}
                   readOnly={readOnly}
-                >
-                  <SelectTrigger id={field.name}>
-                    <SelectValue
-                      placeholder={t(
-                        "components.batch_calls.create_batch_call_form.phone_number.placeholder"
-                      )}
-                    >
-                      {field.value
-                        ? callablePhoneNumbers.find(
-                            (phoneNumber) => phoneNumber.id === field.value
-                          )?.number
-                        : t(
-                            "components.batch_calls.create_batch_call_form.phone_number.placeholder"
-                          )}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {callablePhoneNumbers.map((phoneNumber) => (
-                      <SelectItem key={phoneNumber.id} value={phoneNumber.id}>
-                        {phoneNumber.number}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
                 )}
@@ -405,6 +390,8 @@ export function CreateBatchCallForm() {
                     )}
                   </FieldLabel>
                   <SearchSelect
+                    searchPlaceholder={t("common.search.agents")}
+                    emptyText={t("common.empty.no_agents_found")}
                     id={field.name}
                     options={agents.map((agent) => ({
                       value: agent.id,
@@ -415,9 +402,7 @@ export function CreateBatchCallForm() {
                       field.onChange(agentId)
                       form.setValue("agentVersionId", null)
                     }}
-                    placeholder={t(
-                      "components.batch_calls.create_batch_call_form.agent.placeholder"
-                    )}
+                    placeholder={t("common.placeholders.select_agent")}
                     readOnly={readOnly}
                   />
                   {fieldState.invalid && (
@@ -449,9 +434,7 @@ export function CreateBatchCallForm() {
                     <SelectTrigger id={field.name}>
                       <SelectValue>
                         {!selectedAgentId
-                          ? t(
-                              "components.batch_calls.create_batch_call_form.version.select_agent_first"
-                            )
+                          ? t("common.placeholders.select_agent_first")
                           : formatAgentVersionLabel(
                               field.value
                                 ? agentVersions.find(

@@ -41,6 +41,24 @@
       "no_results": "No results",
       "rows_per_page": "Rows per page",
       "page": "Page {{page}} of {{total}}"
+    },
+    "empty": {
+      "no_agents_found": "No agents found",
+      "no_phone_numbers_found": "No phone numbers found"
+    },
+    "search": {
+      "agents": "Search agents...",
+      "phone_numbers": "Search phone numbers...",
+      "values": "Search values...",
+      "batches": "Search batches..."
+    },
+    "placeholders": {
+      "select_agent": "Select an agent",
+      "select_agents": "Select agents",
+      "select_phone_number": "Select a phone number",
+      "select_agent_first": "Select an agent first",
+      "all_agents": "All agents",
+      "all_phone_numbers": "All phone numbers"
     }
   },
   "routes": {
@@ -362,9 +380,7 @@
           "empty": "No models found"
         },
         "agents": {
-          "label": "Agents",
-          "placeholder": "Add agents",
-          "empty": "No agents yet"
+          "label": "Agents"
         },
         "toasts": {
           "created": "Call extraction created",
@@ -429,7 +445,7 @@
       "add_node_button": {
         "trigger": "Add node",
         "search": "Search nodes...",
-        "no_matches": "No matching nodes",
+        "no_matches": "No nodes found",
         "conversation": "Conversation",
         "say": "Say",
         "tool": "Tool",
@@ -632,11 +648,11 @@
         },
         "variable_select": {
           "create": "Create {{key}}",
-          "empty": "No variables"
+          "empty": "No variables found"
         },
         "variable_text_field": {
           "create": "Create {{key}}",
-          "empty": "No variables"
+          "empty": "No variables found"
         }
       },
       "sidepanel": {
@@ -1287,7 +1303,7 @@
               "edit": "Edit tool",
               "remove": "Remove from node",
               "search": "Search tools...",
-              "no_matches": "No matching tools",
+              "no_matches": "No tools found",
               "all_attached": "All tools are already on this node",
               "new_webhook": "New webhook tool"
             }
@@ -1338,8 +1354,7 @@
           "placeholder": "Batch call name"
         },
         "phone_number": {
-          "label": "Call from",
-          "placeholder": "Select a phone number"
+          "label": "Call from"
         },
         "recipients": {
           "label": "Upload recipients",
@@ -1347,12 +1362,10 @@
           "placeholder": "Click or drop a file"
         },
         "agent": {
-          "label": "Agent",
-          "placeholder": "Select"
+          "label": "Agent"
         },
         "version": {
-          "label": "Version",
-          "select_agent_first": "Select agent first"
+          "label": "Version"
         },
         "trigger": {
           "label": "When to trigger",
@@ -1362,14 +1375,14 @@
         "schedule": {
           "date": {
             "label": "Date",
-            "placeholder": "Select date"
+            "placeholder": "Select a date"
           },
           "time": {
             "label": "Time"
           },
           "timezone": {
             "label": "Timezone",
-            "placeholder": "Timezone"
+            "placeholder": "Select a timezone"
           }
         },
         "submit": "Create batch call"
@@ -1545,16 +1558,13 @@
           "label": "Date"
         },
         "agent": {
-          "label": "Agent",
-          "placeholder": "All agents"
+          "label": "Agent"
         },
         "from": {
-          "label": "From",
-          "placeholder": "All numbers"
+          "label": "From"
         },
         "to": {
-          "label": "To",
-          "placeholder": "All numbers"
+          "label": "To"
         },
         "batch": {
           "label": "Batch",
@@ -1727,8 +1737,7 @@
           "none": "No agent"
         },
         "version": {
-          "label": "Version",
-          "none": "No version"
+          "label": "Version"
         }
       },
       "test_call_button": {
@@ -1738,19 +1747,16 @@
         "trigger": "Test call",
         "title": "Test call",
         "phone_number": {
-          "label": "Call from",
-          "placeholder": "Select a phone number"
+          "label": "Call from"
         },
         "to_number": {
           "label": "Call to"
         },
         "agent": {
-          "label": "Agent",
-          "placeholder": "Select an agent"
+          "label": "Agent"
         },
         "version": {
-          "label": "Version",
-          "none": "No version"
+          "label": "Version"
         },
         "submit": "Start call"
       }
@@ -1916,7 +1922,7 @@
           },
           "timezone": {
             "label": "Timezone",
-            "placeholder": "Timezone"
+            "placeholder": "Select a timezone"
           },
           "toasts": {
             "updated": "Account information updated"
@@ -2323,9 +2329,7 @@
             "label": "Events"
           },
           "agents": {
-            "label": "Agents",
-            "placeholder": "All agents",
-            "empty": "No agents found"
+            "label": "Agents"
           },
           "headers": {
             "label": "Custom headers",
@@ -2391,7 +2395,7 @@
         "title": "Search",
         "description": "Search agents and pages",
         "placeholder": "Search agents and pages...",
-        "empty": "No results found.",
+        "empty": "No results",
         "pages": "Pages",
         "agents": "Agents"
       }
@@ -2399,13 +2403,6 @@
     "filters": {
       "date_range_filter": {
         "all_dates": "All dates"
-      },
-      "filter_multi_select": {
-        "empty": "No items found",
-        "search_placeholder": "Search..."
-      },
-      "filter_single_select": {
-        "empty": "No items found"
       },
       "numeric_filter": {
         "operators": {
@@ -2548,8 +2545,7 @@
       "toolbar": {
         "range": "Date range",
         "granularity": "Granularity",
-        "agents": "Agents",
-        "all_agents": "All agents"
+        "agents": "Agents"
       },
       "granularities": {
         "hour": "Hour",

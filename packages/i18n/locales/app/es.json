@@ -41,6 +41,24 @@
       "no_results": "No hay resultados",
       "rows_per_page": "Filas por página",
       "page": "Página {{page}} de {{total}}"
+    },
+    "empty": {
+      "no_agents_found": "No se han encontrado agentes",
+      "no_phone_numbers_found": "No se han encontrado números de teléfono"
+    },
+    "search": {
+      "agents": "Buscar agentes...",
+      "phone_numbers": "Buscar números de teléfono...",
+      "values": "Buscar valores...",
+      "batches": "Buscar lotes..."
+    },
+    "placeholders": {
+      "select_agent": "Selecciona un agente",
+      "select_agents": "Selecciona agentes",
+      "select_phone_number": "Selecciona un número de teléfono",
+      "select_agent_first": "Selecciona un agente primero",
+      "all_agents": "Todos los agentes",
+      "all_phone_numbers": "Todos los números de teléfono"
     }
   },
   "routes": {
@@ -362,9 +380,7 @@
           "empty": "No se han encontrado modelos"
         },
         "agents": {
-          "label": "Agentes",
-          "placeholder": "Añadir agentes",
-          "empty": "Todavía no hay agentes"
+          "label": "Agentes"
         },
         "toasts": {
           "created": "Extracción de llamada creada",
@@ -429,7 +445,7 @@
       "add_node_button": {
         "trigger": "Añadir nodo",
         "search": "Buscar nodos...",
-        "no_matches": "No hay nodos que coincidan",
+        "no_matches": "No se han encontrado nodos",
         "conversation": "Conversación",
         "say": "Decir",
         "tool": "Herramienta",
@@ -632,11 +648,11 @@
         },
         "variable_select": {
           "create": "Crear {{key}}",
-          "empty": "No hay variables"
+          "empty": "No se han encontrado variables"
         },
         "variable_text_field": {
           "create": "Crear {{key}}",
-          "empty": "No hay variables"
+          "empty": "No se han encontrado variables"
         }
       },
       "sidepanel": {
@@ -1287,7 +1303,7 @@
               "edit": "Editar herramienta",
               "remove": "Quitar del nodo",
               "search": "Buscar herramientas...",
-              "no_matches": "No hay herramientas que coincidan",
+              "no_matches": "No se han encontrado herramientas",
               "all_attached": "Todas las herramientas ya están en este nodo",
               "new_webhook": "Nueva herramienta de webhook"
             }
@@ -1338,8 +1354,7 @@
           "placeholder": "Nombre de la llamada por lotes"
         },
         "phone_number": {
-          "label": "Llamar desde",
-          "placeholder": "Selecciona un número de teléfono"
+          "label": "Llamar desde"
         },
         "recipients": {
           "label": "Subir destinatarios",
@@ -1347,12 +1362,10 @@
           "placeholder": "Haz clic o arrastra un archivo"
         },
         "agent": {
-          "label": "Agente",
-          "placeholder": "Seleccionar"
+          "label": "Agente"
         },
         "version": {
-          "label": "Versión",
-          "select_agent_first": "Primero selecciona un agente"
+          "label": "Versión"
         },
         "trigger": {
           "label": "Cuándo iniciar",
@@ -1369,7 +1382,7 @@
           },
           "timezone": {
             "label": "Zona horaria",
-            "placeholder": "Zona horaria"
+            "placeholder": "Selecciona una zona horaria"
           }
         },
         "submit": "Crear llamada por lotes"
@@ -1545,16 +1558,13 @@
           "label": "Fecha"
         },
         "agent": {
-          "label": "Agente",
-          "placeholder": "Todos los agentes"
+          "label": "Agente"
         },
         "from": {
-          "label": "De",
-          "placeholder": "Todos los números"
+          "label": "De"
         },
         "to": {
-          "label": "A",
-          "placeholder": "Todos los números"
+          "label": "A"
         },
         "batch": {
           "label": "Lote",
@@ -1727,8 +1737,7 @@
           "none": "Sin agente"
         },
         "version": {
-          "label": "Versión",
-          "none": "Sin versión"
+          "label": "Versión"
         }
       },
       "test_call_button": {
@@ -1738,19 +1747,16 @@
         "trigger": "Llamada de prueba",
         "title": "Llamada de prueba",
         "phone_number": {
-          "label": "Llamar desde",
-          "placeholder": "Selecciona un número de teléfono"
+          "label": "Llamar desde"
         },
         "to_number": {
           "label": "Llamar a"
         },
         "agent": {
-          "label": "Agente",
-          "placeholder": "Selecciona un agente"
+          "label": "Agente"
         },
         "version": {
-          "label": "Versión",
-          "none": "Sin versión"
+          "label": "Versión"
         },
         "submit": "Iniciar llamada"
       }
@@ -1916,7 +1922,7 @@
           },
           "timezone": {
             "label": "Zona horaria",
-            "placeholder": "Zona horaria"
+            "placeholder": "Selecciona una zona horaria"
           },
           "toasts": {
             "updated": "Información de la cuenta actualizada"
@@ -2323,9 +2329,7 @@
             "label": "Eventos"
           },
           "agents": {
-            "label": "Agentes",
-            "placeholder": "Todos los agentes",
-            "empty": "No se encontraron agentes"
+            "label": "Agentes"
           },
           "headers": {
             "label": "Cabeceras personalizadas",
@@ -2391,7 +2395,7 @@
         "title": "Buscar",
         "description": "Busca agentes y páginas",
         "placeholder": "Buscar agentes y páginas...",
-        "empty": "No se encontraron resultados.",
+        "empty": "No hay resultados",
         "pages": "Páginas",
         "agents": "Agentes"
       }
@@ -2399,13 +2403,6 @@
     "filters": {
       "date_range_filter": {
         "all_dates": "Todas las fechas"
-      },
-      "filter_multi_select": {
-        "empty": "No se han encontrado elementos",
-        "search_placeholder": "Buscar..."
-      },
-      "filter_single_select": {
-        "empty": "No se han encontrado elementos"
       },
       "numeric_filter": {
         "operators": {
@@ -2548,8 +2545,7 @@
       "toolbar": {
         "range": "Rango de fechas",
         "granularity": "Granularidad",
-        "agents": "Agentes",
-        "all_agents": "Todos los agentes"
+        "agents": "Agentes"
       },
       "granularities": {
         "hour": "Hora",

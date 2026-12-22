@@ -5,7 +5,7 @@ import type { AnalyticsGranularity } from "@workspace/shared/api/analytics/types
 import { Field, FieldLabel } from "@workspace/ui/components/field"
 import { Tabs, TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 import { DateRangeFilter } from "@/components/filters/date-range-filter"
-import { FilterMultiSelect } from "@/components/filters/filter-multi-select"
+import { SearchMultiSelect } from "@/components/search-multi-select"
 import { agentsListQueryOptions } from "@/lib/agents"
 import { ANALYTICS_GRANULARITIES, isGranularityAllowed } from "@/lib/dashboards"
 import { useTranslation } from "@/lib/i18n"
@@ -65,18 +65,22 @@ export function DashboardToolbar({
           </TabsList>
         </Tabs>
       </Field>
-      <FilterMultiSelect
-        label={t("components.analytics.toolbar.agents")}
-        placeholder={t("components.analytics.toolbar.all_agents")}
-        items={(agents.data ?? []).map((agent) => ({
-          value: agent.id,
-          label: agent.name,
-        }))}
-        selectedValues={agentIds}
-        onSelectedValuesChange={(next) =>
-          onChange({ agentIds: next.length ? next : undefined })
-        }
-      />
+      <Field className="w-72 gap-1.5">
+        <FieldLabel>{t("components.analytics.toolbar.agents")}</FieldLabel>
+        <SearchMultiSelect
+          searchPlaceholder={t("common.search.agents")}
+          options={(agents.data ?? []).map((agent) => ({
+            value: agent.id,
+            label: agent.name,
+          }))}
+          value={agentIds}
+          onValueChange={(next) =>
+            onChange({ agentIds: next.length ? next : undefined })
+          }
+          placeholder={t("common.placeholders.all_agents")}
+          emptyText={t("common.empty.no_agents_found")}
+        />
+      </Field>
       <div className="ml-auto flex gap-2">{children}</div>
     </div>
   )

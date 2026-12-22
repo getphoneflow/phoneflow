@@ -137,6 +137,9 @@ function PhoneNumberBody({
                       )}
                     </FieldLabel>
                     <SearchSelect
+                      placeholder={t("common.placeholders.select_agent")}
+                      searchPlaceholder={t("common.search.agents")}
+                      emptyText={t("common.empty.no_agents_found")}
                       id={field.name}
                       value={field.value ?? null}
                       onValueChange={(agentId) => {
@@ -188,9 +191,7 @@ function PhoneNumberBody({
                       <SelectTrigger id={field.name}>
                         <SelectValue>
                           {!selectedAgentId
-                            ? t(
-                                "components.phone_numbers.phone_number_sheet.version.none"
-                              )
+                            ? t("common.placeholders.select_agent_first")
                             : formatAgentVersionLabel(
                                 field.value
                                   ? agentVersions.find(

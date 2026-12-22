@@ -13,7 +13,11 @@ import {
 import { InputGroupAddon } from "@workspace/ui/components/input-group"
 import { useTranslation } from "@/lib/i18n"
 
-export type SearchSelectOption = { value: string | null; label: string }
+export type SearchSelectOption = {
+  value: string | null
+  label: string
+  description?: string
+}
 
 export function SearchSelect({
   id,
@@ -21,6 +25,8 @@ export function SearchSelect({
   value,
   onValueChange,
   placeholder,
+  searchPlaceholder,
+  emptyText,
   readOnly,
 }: {
   id?: string
@@ -28,6 +34,8 @@ export function SearchSelect({
   value: string | null
   onValueChange: (value: string | null) => void
   placeholder?: string
+  searchPlaceholder: string
+  emptyText?: string
   readOnly?: boolean
 }) {
   const { t } = useTranslation()
@@ -36,7 +44,11 @@ export function SearchSelect({
     <Combobox
       autoHighlight
       items={options}
-      value={options.find((option) => option.value === value) ?? null}
+      value={
+        value === null
+          ? null
+          : (options.find((option) => option.value === value) ?? null)
+      }
       onValueChange={(next) => {
         if (next) onValueChange(next.value)
       }}
@@ -53,20 +65,26 @@ export function SearchSelect({
       </ComboboxTrigger>
       <ComboboxContent className="min-w-(--anchor-width)">
         <div className="p-1.5">
-          <ComboboxInput
-            showTrigger={false}
-            placeholder={t("common.actions.search")}
-          >
+          <ComboboxInput showTrigger={false} placeholder={searchPlaceholder}>
             <InputGroupAddon>
               <Search />
             </InputGroupAddon>
           </ComboboxInput>
         </div>
-        <ComboboxEmpty>{t("common.table.no_results")}</ComboboxEmpty>
+        <ComboboxEmpty>
+          {emptyText ?? t("common.table.no_results")}
+        </ComboboxEmpty>
         <ComboboxList className="pt-0">
           {(option: SearchSelectOption) => (
             <ComboboxItem key={option.value ?? ""} value={option}>
-              {option.label}
+              <span className="flex min-w-0 flex-col">
+                <span className="truncate">{option.label}</span>
+                {option.description && (
+                  <span className="truncate text-xs text-muted-foreground">
+                    {option.description}
+                  </span>
+                )}
+              </span>
             </ComboboxItem>
           )}
         </ComboboxList>

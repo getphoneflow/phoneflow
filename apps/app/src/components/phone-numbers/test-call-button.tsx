@@ -200,6 +200,8 @@ export function TestCallButton() {
                         )}
                       </FieldLabel>
                       <SearchSelect
+                        searchPlaceholder={t("common.search.phone_numbers")}
+                        emptyText={t("common.empty.no_phone_numbers_found")}
                         id={field.name}
                         options={callablePhoneNumbers.map((phoneNumber) => ({
                           value: phoneNumber.id,
@@ -208,7 +210,7 @@ export function TestCallButton() {
                         value={field.value || null}
                         onValueChange={field.onChange}
                         placeholder={t(
-                          "components.phone_numbers.test_call_button.phone_number.placeholder"
+                          "common.placeholders.select_phone_number"
                         )}
                         readOnly={readOnly}
                       />
@@ -255,6 +257,8 @@ export function TestCallButton() {
                         )}
                       </FieldLabel>
                       <SearchSelect
+                        searchPlaceholder={t("common.search.agents")}
+                        emptyText={t("common.empty.no_agents_found")}
                         id={field.name}
                         options={agents.map((agent) => ({
                           value: agent.id,
@@ -265,9 +269,7 @@ export function TestCallButton() {
                           field.onChange(agentId)
                           form.setValue("agentVersionId", null)
                         }}
-                        placeholder={t(
-                          "components.phone_numbers.test_call_button.agent.placeholder"
-                        )}
+                        placeholder={t("common.placeholders.select_agent")}
                         readOnly={readOnly}
                       />
                       {fieldState.invalid && (
@@ -301,9 +303,7 @@ export function TestCallButton() {
                         <SelectTrigger id={field.name}>
                           <SelectValue>
                             {!selectedAgentId
-                              ? t(
-                                  "components.phone_numbers.test_call_button.version.none"
-                                )
+                              ? t("common.placeholders.select_agent_first")
                               : formatAgentVersionLabel(
                                   field.value
                                     ? agentVersions.find(

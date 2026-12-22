@@ -18,15 +18,15 @@ import {
   SelectValue,
 } from "@workspace/ui/components/select"
 import { DateRangeFilter } from "@/components/filters/date-range-filter"
-import {
-  FilterMultiSelect,
-  type MultiSelectOption,
-} from "@/components/filters/filter-multi-select"
-import {
-  FilterSingleSelect,
-  type SingleSelectOption,
-} from "@/components/filters/filter-single-select"
 import { NumericFilter } from "@/components/filters/numeric-filter"
+import {
+  SearchMultiSelect,
+  type SearchMultiSelectOption,
+} from "@/components/search-multi-select"
+import {
+  SearchSelect,
+  type SearchSelectOption,
+} from "@/components/search-select"
 import { useUserTimeZone } from "@/components/user-timezone-provider"
 import { agentsListQueryOptions } from "@/lib/agents"
 import { api } from "@/lib/api"
@@ -110,7 +110,7 @@ export function CallsFilters({ filters, onFiltersChange }: CallsFiltersProps) {
     queryFn: () => api.get<BatchCallListResponse>("/batch-calls"),
   })
 
-  const agentItems = useMemo<MultiSelectOption[]>(
+  const agentItems = useMemo<SearchMultiSelectOption[]>(
     () =>
       agents.map((agent) => ({
         value: agent.id,
@@ -118,7 +118,7 @@ export function CallsFilters({ filters, onFiltersChange }: CallsFiltersProps) {
       })),
     [agents]
   )
-  const phoneNumberItems = useMemo<MultiSelectOption[]>(
+  const phoneNumberItems = useMemo<SearchMultiSelectOption[]>(
     () =>
       phoneNumbers.map((phoneNumber) => ({
         value: phoneNumber.number,
@@ -126,7 +126,7 @@ export function CallsFilters({ filters, onFiltersChange }: CallsFiltersProps) {
       })),
     [phoneNumbers]
   )
-  const batchCallItems = useMemo<SingleSelectOption[]>(
+  const batchCallItems = useMemo<SearchSelectOption[]>(
     () =>
       batchCalls.map((batchCall) => ({
         value: batchCall.id,
@@ -159,73 +159,100 @@ export function CallsFilters({ filters, onFiltersChange }: CallsFiltersProps) {
         }
       />
 
-      <FilterMultiSelect
-        label={t("components.calls.calls_filters.agent.label")}
-        placeholder={t("components.calls.calls_filters.agent.placeholder")}
-        items={agentItems}
-        selectedValues={
-          Array.isArray(filters.agentIds)
-            ? filters.agentIds
-            : filters.agentIds
-              ? filters.agentIds.split(",")
-              : []
-        }
-        onSelectedValuesChange={(agentIds) =>
-          onFiltersChange({
-            ...filters,
-            agentIds: agentIds.length > 0 ? agentIds : undefined,
-          })
-        }
-      />
-      <FilterMultiSelect
-        label={t("components.calls.calls_filters.from.label")}
-        placeholder={t("components.calls.calls_filters.from.placeholder")}
-        items={phoneNumberItems}
-        selectedValues={
-          Array.isArray(filters.fromNumbers)
-            ? filters.fromNumbers
-            : filters.fromNumbers
-              ? filters.fromNumbers.split(",")
-              : []
-        }
-        onSelectedValuesChange={(fromNumbers) =>
-          onFiltersChange({
-            ...filters,
-            fromNumbers: fromNumbers.length > 0 ? fromNumbers : undefined,
-          })
-        }
-      />
-      <FilterMultiSelect
-        label={t("components.calls.calls_filters.to.label")}
-        placeholder={t("components.calls.calls_filters.to.placeholder")}
-        items={phoneNumberItems}
-        selectedValues={
-          Array.isArray(filters.toNumbers)
-            ? filters.toNumbers
-            : filters.toNumbers
-              ? filters.toNumbers.split(",")
-              : []
-        }
-        onSelectedValuesChange={(toNumbers) =>
-          onFiltersChange({
-            ...filters,
-            toNumbers: toNumbers.length > 0 ? toNumbers : undefined,
-          })
-        }
-      />
-      <FilterSingleSelect
-        label={t("components.calls.calls_filters.batch.label")}
-        placeholder={t("components.calls.calls_filters.batch.placeholder")}
-        items={batchCallItems}
-        selectedValue={filters.batchId}
-        emptyText={t("components.calls.calls_filters.batch.empty")}
-        onSelectedValueChange={(batchId) =>
-          onFiltersChange({
-            ...filters,
-            batchId,
-          })
-        }
-      />
+      <Field className="w-72 gap-1.5">
+        <FieldLabel>
+          {t("components.calls.calls_filters.agent.label")}
+        </FieldLabel>
+        <SearchMultiSelect
+          searchPlaceholder={t("common.search.agents")}
+          options={agentItems}
+          value={
+            Array.isArray(filters.agentIds)
+              ? filters.agentIds
+              : filters.agentIds
+                ? filters.agentIds.split(",")
+                : []
+          }
+          onValueChange={(agentIds) =>
+            onFiltersChange({
+              ...filters,
+              agentIds: agentIds.length > 0 ? agentIds : undefined,
+            })
+          }
+          placeholder={t("common.placeholders.all_agents")}
+          emptyText={t("common.empty.no_agents_found")}
+        />
+      </Field>
+      <Field className="w-72 gap-1.5">
+        <FieldLabel>
+          {t("components.calls.calls_filters.from.label")}
+        </FieldLabel>
+        <SearchMultiSelect
+          searchPlaceholder={t("common.search.phone_numbers")}
+          options={phoneNumberItems}
+          value={
+            Array.isArray(filters.fromNumbers)
+              ? filters.fromNumbers
+              : filters.fromNumbers
+                ? filters.fromNumbers.split(",")
+                : []
+          }
+          onValueChange={(fromNumbers) =>
+            onFiltersChange({
+              ...filters,
+              fromNumbers: fromNumbers.length > 0 ? fromNumbers : undefined,
+            })
+          }
+          placeholder={t("common.placeholders.all_phone_numbers")}
+          emptyText={t("common.empty.no_phone_numbers_found")}
+        />
+      </Field>
+      <Field className="w-72 gap-1.5">
+        <FieldLabel>{t("components.calls.calls_filters.to.label")}</FieldLabel>
+        <SearchMultiSelect
+          searchPlaceholder={t("common.search.phone_numbers")}
+          options={phoneNumberItems}
+          value={
+            Array.isArray(filters.toNumbers)
+              ? filters.toNumbers
+              : filters.toNumbers
+                ? filters.toNumbers.split(",")
+                : []
+          }
+          onValueChange={(toNumbers) =>
+            onFiltersChange({
+              ...filters,
+              toNumbers: toNumbers.length > 0 ? toNumbers : undefined,
+            })
+          }
+          placeholder={t("common.placeholders.all_phone_numbers")}
+          emptyText={t("common.empty.no_phone_numbers_found")}
+        />
+      </Field>
+      <Field className="w-48 gap-1.5">
+        <FieldLabel>
+          {t("components.calls.calls_filters.batch.label")}
+        </FieldLabel>
+        <SearchSelect
+          options={[
+            {
+              value: null,
+              label: t("components.calls.calls_filters.batch.placeholder"),
+            },
+            ...batchCallItems,
+          ]}
+          value={filters.batchId ?? null}
+          onValueChange={(batchId) =>
+            onFiltersChange({
+              ...filters,
+              batchId: batchId ?? undefined,
+            })
+          }
+          placeholder={t("components.calls.calls_filters.batch.placeholder")}
+          searchPlaceholder={t("common.search.batches")}
+          emptyText={t("components.calls.calls_filters.batch.empty")}
+        />
+      </Field>
       <NumericFilter
         label={t("components.calls.calls_filters.duration.label")}
         placeholder={t("components.calls.calls_filters.duration.placeholder")}

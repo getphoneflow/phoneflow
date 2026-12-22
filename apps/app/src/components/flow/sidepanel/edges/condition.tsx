@@ -10,6 +10,7 @@ import type {
 import { Button } from "@workspace/ui/components/button"
 import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   Select,
   SelectContent,
@@ -125,166 +126,178 @@ export function EdgePanel({ edge }: EdgePanelProps) {
     <FlowSidePanelBase
       title={t("components.flow.sidepanel.edges.condition.title")}
     >
-      <FieldGroup>
-        {visibleConditionTypes.length > 1 && (
-          <Field>
-            <FieldLabel>
-              {t(
-                "components.flow.sidepanel.edges.condition.condition_type.label"
-              )}
-            </FieldLabel>
-            <Tabs
-              value={condition.type}
-              onValueChange={(value) =>
-                updateCondition(
-                  defaultCondition(value as FlowEdgeCondition["type"])
-                )
-              }
-            >
-              <TabsList>
-                {visibleConditionTypes.map((type) => (
-                  <TabsTrigger
-                    key={type.value}
-                    value={type.value}
-                    disabled={readOnly}
-                  >
-                    {t(type.label)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </Field>
-        )}
-
-        {condition.type === "prompt" && (
-          <Field>
-            <FieldLabel>
-              {t("components.flow.sidepanel.edges.condition.prompt.label")}
-            </FieldLabel>
-            <VariableTextField
-              placeholder={t(
-                "components.flow.sidepanel.edges.condition.prompt.placeholder"
-              )}
-              value={condition.prompt}
-              readOnly={readOnly}
-              onChange={(prompt) => updateCondition({ ...condition, prompt })}
-            />
-          </Field>
-        )}
-
-        {condition.type === "expression" && (
-          <Field>
-            <FieldLabel>
-              {t("components.flow.sidepanel.edges.condition.match.label")}
-            </FieldLabel>
-            <Tabs
-              value={condition.match}
-              onValueChange={(value) => {
-                if (value === "all" || value === "any") {
-                  updateCondition({ ...condition, match: value })
-                }
-              }}
-            >
-              <TabsList>
-                {matchOptions.map((option) => (
-                  <TabsTrigger
-                    key={option.value}
-                    value={option.value}
-                    disabled={readOnly}
-                  >
-                    {t(option.label)}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-
-            {condition.conditions.map((row, index) => (
-              <div
-                key={index}
-                className="flex flex-col gap-2 rounded-md border border-border p-3"
-              >
-                <div className="flex items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <VariableSelect
-                      value={row.variable}
-                      readOnly={readOnly}
-                      onChange={(variable) => updateRow(index, { variable })}
-                    />
-                  </div>
-                  <Button
-                    variant="ghost"
-                    className="text-destructive!"
-                    size="icon-sm"
-                    disabled={readOnly}
-                    onClick={() =>
-                      updateRows(
-                        condition.conditions.filter(
-                          (_, entryIndex) => entryIndex !== index
-                        )
-                      )
-                    }
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Select
-                    value={row.operator}
-                    readOnly={readOnly}
-                    onValueChange={(value) =>
-                      updateRow(index, {
-                        operator: value as ExpressionOperator,
-                      })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue>
-                        {t(operatorLabelKeys[row.operator])}
-                      </SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {operatorOptions.map(([value, label]) => (
-                        <SelectItem key={value} value={value}>
-                          {t(label)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {operatorNeedsValue(row.operator) && (
-                    <Input
-                      className="flex-1"
-                      placeholder={t(
-                        "components.flow.sidepanel.edges.condition.value.placeholder"
-                      )}
-                      value={row.value ?? ""}
-                      readOnly={readOnly}
-                      onChange={(event) =>
-                        updateRow(index, { value: event.target.value })
-                      }
-                    />
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="p-4">
+          <FieldGroup>
+            {visibleConditionTypes.length > 1 && (
+              <Field>
+                <FieldLabel>
+                  {t(
+                    "components.flow.sidepanel.edges.condition.condition_type.label"
                   )}
-                </div>
-              </div>
-            ))}
+                </FieldLabel>
+                <Tabs
+                  value={condition.type}
+                  onValueChange={(value) =>
+                    updateCondition(
+                      defaultCondition(value as FlowEdgeCondition["type"])
+                    )
+                  }
+                >
+                  <TabsList>
+                    {visibleConditionTypes.map((type) => (
+                      <TabsTrigger
+                        key={type.value}
+                        value={type.value}
+                        disabled={readOnly}
+                      >
+                        {t(type.label)}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+              </Field>
+            )}
 
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={readOnly}
-              onClick={() => updateRows([...condition.conditions, emptyRow()])}
-            >
-              <Plus />
-              {t("components.flow.sidepanel.edges.condition.add_condition")}
-            </Button>
-          </Field>
-        )}
+            {condition.type === "prompt" && (
+              <Field>
+                <FieldLabel>
+                  {t("components.flow.sidepanel.edges.condition.prompt.label")}
+                </FieldLabel>
+                <VariableTextField
+                  placeholder={t(
+                    "components.flow.sidepanel.edges.condition.prompt.placeholder"
+                  )}
+                  value={condition.prompt}
+                  readOnly={readOnly}
+                  onChange={(prompt) =>
+                    updateCondition({ ...condition, prompt })
+                  }
+                />
+              </Field>
+            )}
 
-        {condition.type === "always" && (
-          <p className="text-sm text-muted-foreground">
-            {t("components.flow.sidepanel.edges.condition.always_description")}
-          </p>
-        )}
-      </FieldGroup>
+            {condition.type === "expression" && (
+              <Field>
+                <FieldLabel>
+                  {t("components.flow.sidepanel.edges.condition.match.label")}
+                </FieldLabel>
+                <Tabs
+                  value={condition.match}
+                  onValueChange={(value) => {
+                    if (value === "all" || value === "any") {
+                      updateCondition({ ...condition, match: value })
+                    }
+                  }}
+                >
+                  <TabsList>
+                    {matchOptions.map((option) => (
+                      <TabsTrigger
+                        key={option.value}
+                        value={option.value}
+                        disabled={readOnly}
+                      >
+                        {t(option.label)}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+
+                {condition.conditions.map((row, index) => (
+                  <div
+                    key={index}
+                    className="flex flex-col gap-2 rounded-md border border-border p-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="min-w-0 flex-1">
+                        <VariableSelect
+                          value={row.variable}
+                          readOnly={readOnly}
+                          onChange={(variable) =>
+                            updateRow(index, { variable })
+                          }
+                        />
+                      </div>
+                      <Button
+                        variant="ghost"
+                        className="text-destructive!"
+                        size="icon-sm"
+                        disabled={readOnly}
+                        onClick={() =>
+                          updateRows(
+                            condition.conditions.filter(
+                              (_, entryIndex) => entryIndex !== index
+                            )
+                          )
+                        }
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Select
+                        value={row.operator}
+                        readOnly={readOnly}
+                        onValueChange={(value) =>
+                          updateRow(index, {
+                            operator: value as ExpressionOperator,
+                          })
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue>
+                            {t(operatorLabelKeys[row.operator])}
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {operatorOptions.map(([value, label]) => (
+                            <SelectItem key={value} value={value}>
+                              {t(label)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {operatorNeedsValue(row.operator) && (
+                        <Input
+                          className="flex-1"
+                          placeholder={t(
+                            "components.flow.sidepanel.edges.condition.value.placeholder"
+                          )}
+                          value={row.value ?? ""}
+                          readOnly={readOnly}
+                          onChange={(event) =>
+                            updateRow(index, { value: event.target.value })
+                          }
+                        />
+                      )}
+                    </div>
+                  </div>
+                ))}
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={readOnly}
+                  onClick={() =>
+                    updateRows([...condition.conditions, emptyRow()])
+                  }
+                >
+                  <Plus />
+                  {t("components.flow.sidepanel.edges.condition.add_condition")}
+                </Button>
+              </Field>
+            )}
+
+            {condition.type === "always" && (
+              <p className="text-sm text-muted-foreground">
+                {t(
+                  "components.flow.sidepanel.edges.condition.always_description"
+                )}
+              </p>
+            )}
+          </FieldGroup>
+        </div>
+      </ScrollArea>
     </FlowSidePanelBase>
   )
 }

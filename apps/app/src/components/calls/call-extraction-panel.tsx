@@ -147,7 +147,7 @@ export function CallExtractionPanel({ call }: { call: CallDetailResponse }) {
   })
 
   return (
-    <div className="flex flex-1 flex-col gap-3 px-4 pt-1 pb-4">
+    <div className="flex flex-1 flex-col gap-3 p-4">
       {hasTranscript ? (
         <div className="flex items-center justify-between gap-2">
           <Button

@@ -54,7 +54,7 @@ export function AddNodeButton() {
         align="start"
         side="bottom"
         sideOffset={8}
-        className="w-52 gap-0 p-0"
+        className="w-52"
       >
         <NodePicker onSelect={handleAdd} />
       </PopoverContent>

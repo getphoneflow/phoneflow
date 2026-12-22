@@ -136,23 +136,25 @@ export function NodeKnowledgeBase({ node }: NodeKnowledgeBaseProps) {
           <Plus />
           {t("components.flow.sidepanel.nodes.conversation.knowledge.add")}
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-(--anchor-width)! gap-3 p-2">
-          <InputGroup>
-            <InputGroupInput
-              placeholder={t(
-                "components.flow.sidepanel.nodes.conversation.knowledge.search"
-              )}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            <InputGroupAddon>
-              <Search />
-            </InputGroupAddon>
-          </InputGroup>
+        <PopoverContent align="start" className="w-(--anchor-width)!">
+          <div className="p-1.5">
+            <InputGroup>
+              <InputGroupInput
+                placeholder={t(
+                  "components.flow.sidepanel.nodes.conversation.knowledge.search"
+                )}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              <InputGroupAddon>
+                <Search />
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
           <ScrollArea className="flex max-h-48 flex-col">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 p-1 pt-0">
               {available.length === 0 ? (
-                <p className="px-1 py-2 text-sm text-muted-foreground">
+                <p className="py-5 text-center text-sm text-muted-foreground">
                   {ready.length === 0 || needle.length > 0
                     ? t(
                         "components.flow.sidepanel.nodes.conversation.knowledge.no_matches"
@@ -176,22 +178,25 @@ export function NodeKnowledgeBase({ node }: NodeKnowledgeBaseProps) {
               )}
             </div>
           </ScrollArea>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!canCreate}
-            onClick={() => {
-              setPickerOpen(false)
-              setQuery("")
-              setCreateOpen(true)
-            }}
-          >
-            <Plus />
-            {t(
-              "components.flow.sidepanel.nodes.conversation.knowledge.new_document"
-            )}
-          </Button>
+          <div className="border-t p-1.5">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-full"
+              disabled={!canCreate}
+              onClick={() => {
+                setPickerOpen(false)
+                setQuery("")
+                setCreateOpen(true)
+              }}
+            >
+              <Plus />
+              {t(
+                "components.flow.sidepanel.nodes.conversation.knowledge.new_document"
+              )}
+            </Button>
+          </div>
         </PopoverContent>
       </Popover>
       <AddKnowledgeBaseDocumentForm

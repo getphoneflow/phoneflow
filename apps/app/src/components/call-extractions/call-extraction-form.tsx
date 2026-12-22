@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { PlusIcon, XIcon } from "lucide-react"
+import { PlusIcon, Search, XIcon } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
 
 import { callExtractionRequestSchema } from "@workspace/shared/api/call-extractions/schemas"
@@ -42,6 +42,7 @@ import {
   FieldLabel,
 } from "@workspace/ui/components/field"
 import { Input } from "@workspace/ui/components/input"
+import { InputGroupAddon } from "@workspace/ui/components/input-group"
 import {
   Select,
   SelectContent,
@@ -470,7 +471,11 @@ export function CallExtractionForm({
                           <ComboboxInput
                             showTrigger={false}
                             placeholder={t("common.actions.search")}
-                          />
+                          >
+                            <InputGroupAddon>
+                              <Search />
+                            </InputGroupAddon>
+                          </ComboboxInput>
                         </div>
                         <ComboboxEmpty>
                           {t("components.call_extractions.form.agents.empty")}

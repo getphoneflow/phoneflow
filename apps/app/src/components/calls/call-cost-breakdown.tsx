@@ -145,7 +145,7 @@ export function CallCostBreakdown({ call }: { call: CallCostFields }) {
             nameKey="key"
             cx={96}
             cy={96}
-            innerRadius={52}
+            innerRadius={60}
             outerRadius={80}
             startAngle={+180}
             endAngle={-180}

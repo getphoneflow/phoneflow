@@ -51,7 +51,7 @@ export function SearchSelect({
           }
         />
       </ComboboxTrigger>
-      <ComboboxContent>
+      <ComboboxContent className="min-w-(--anchor-width)">
         <div className="p-1.5">
           <ComboboxInput
             showTrigger={false}

@@ -65,7 +65,7 @@ export function DateRangeFilter({
             <span>{t("components.filters.date_range_filter.all_dates")}</span>
           )}
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent className="w-auto" align="start">
           <Calendar
             mode="range"
             defaultMonth={selectedDateRange?.from}

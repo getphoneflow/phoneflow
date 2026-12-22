@@ -543,7 +543,7 @@ export function CreateBatchCallForm() {
                             <ChevronDownIcon data-icon="inline-end" />
                           </PopoverTrigger>
                           <PopoverContent
-                            className="w-auto overflow-hidden p-0"
+                            className="w-auto overflow-hidden"
                             align="start"
                           >
                             <Calendar

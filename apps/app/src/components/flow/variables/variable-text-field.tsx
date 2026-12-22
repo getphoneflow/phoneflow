@@ -227,7 +227,7 @@ export function VariableTextField({
           align="start"
           sideOffset={4}
           positionMethod="fixed"
-          className="w-64 p-0"
+          className="w-64"
         >
           <ScrollArea className="flex max-h-60 flex-col">
             <div className="p-1">

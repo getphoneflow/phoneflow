@@ -277,7 +277,7 @@ export function ConversationTools({ node }: ConversationToolsProps) {
           </PopoverTrigger>
           <PopoverContent
             align="start"
-            className="w-(--anchor-width)! gap-1 p-2"
+            className="w-(--anchor-width)! gap-1 p-1"
           >
             {availableBuiltIns.map((entry) => (
               <ToolPickerItem
@@ -351,26 +351,25 @@ export function ConversationTools({ node }: ConversationToolsProps) {
             <Plus />
             {t("components.flow.sidepanel.tools.conversation_tools.add_tool")}
           </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            className="w-(--anchor-width)! gap-3 p-2"
-          >
-            <InputGroup>
-              <InputGroupInput
-                placeholder={t(
-                  "components.flow.sidepanel.tools.conversation_tools.additional.search"
-                )}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-              <InputGroupAddon>
-                <Search />
-              </InputGroupAddon>
-            </InputGroup>
+          <PopoverContent align="start" className="w-(--anchor-width)!">
+            <div className="p-1.5">
+              <InputGroup>
+                <InputGroupInput
+                  placeholder={t(
+                    "components.flow.sidepanel.tools.conversation_tools.additional.search"
+                  )}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+                <InputGroupAddon>
+                  <Search />
+                </InputGroupAddon>
+              </InputGroup>
+            </div>
             <ScrollArea className="flex max-h-48 flex-col">
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1 p-1 pt-0">
                 {availableTools.length === 0 ? (
-                  <p className="px-1 py-2 text-sm text-muted-foreground">
+                  <p className="py-5 text-center text-sm text-muted-foreground">
                     {tools.length === 0 || needle.length > 0
                       ? t(
                           "components.flow.sidepanel.tools.conversation_tools.additional.no_matches"
@@ -406,25 +405,27 @@ export function ConversationTools({ node }: ConversationToolsProps) {
                 )}
               </div>
             </ScrollArea>
-            {additionalTools.map((entry) => (
-              <Button
-                key={entry.type}
-                variant="outline"
-                size="sm"
-                className="w-full"
-                onClick={() => {
-                  setPickerOpen(false)
-                  setQuery("")
-                  const draft = entry.createDraft()
-                  if (draft.type === "webhook") {
-                    setWebhookDialog({ tool: draft, mode: "create" })
-                  }
-                }}
-              >
-                <Plus />
-                {t(entry.newLabel)}
-              </Button>
-            ))}
+            <div className="border-t p-1.5">
+              {additionalTools.map((entry) => (
+                <Button
+                  key={entry.type}
+                  variant="outline"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => {
+                    setPickerOpen(false)
+                    setQuery("")
+                    const draft = entry.createDraft()
+                    if (draft.type === "webhook") {
+                      setWebhookDialog({ tool: draft, mode: "create" })
+                    }
+                  }}
+                >
+                  <Plus />
+                  {t(entry.newLabel)}
+                </Button>
+              ))}
+            </div>
           </PopoverContent>
         </Popover>
       </Field>

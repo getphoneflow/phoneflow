@@ -201,17 +201,14 @@ export function TestCallButton() {
                       </FieldLabel>
                       <SearchSelect
                         id={field.name}
-                        options={agents.map((agent) => ({
-                          value: agent.id,
-                          label: agent.name,
+                        options={callablePhoneNumbers.map((phoneNumber) => ({
+                          value: phoneNumber.id,
+                          label: phoneNumber.number,
                         }))}
                         value={field.value || null}
-                        onValueChange={(agentId) => {
-                          field.onChange(agentId)
-                          form.setValue("agentVersionId", null)
-                        }}
+                        onValueChange={field.onChange}
                         placeholder={t(
-                          "components.phone_numbers.test_call_button.agent.placeholder"
+                          "components.phone_numbers.test_call_button.phone_number.placeholder"
                         )}
                         readOnly={readOnly}
                       />
@@ -257,36 +254,22 @@ export function TestCallButton() {
                           "components.phone_numbers.test_call_button.agent.label"
                         )}
                       </FieldLabel>
-                      <Select
-                        value={field.value || undefined}
-                        onValueChange={(value) => {
-                          field.onChange(value)
+                      <SearchSelect
+                        id={field.name}
+                        options={agents.map((agent) => ({
+                          value: agent.id,
+                          label: agent.name,
+                        }))}
+                        value={field.value || null}
+                        onValueChange={(agentId) => {
+                          field.onChange(agentId)
                           form.setValue("agentVersionId", null)
                         }}
+                        placeholder={t(
+                          "components.phone_numbers.test_call_button.agent.placeholder"
+                        )}
                         readOnly={readOnly}
-                      >
-                        <SelectTrigger id={field.name}>
-                          <SelectValue
-                            placeholder={t(
-                              "components.phone_numbers.test_call_button.agent.placeholder"
-                            )}
-                          >
-                            {field.value
-                              ? agents.find((agent) => agent.id === field.value)
-                                  ?.name
-                              : t(
-                                  "components.phone_numbers.test_call_button.agent.placeholder"
-                                )}
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent>
-                          {agents.map((agent) => (
-                            <SelectItem key={agent.id} value={agent.id}>
-                              {agent.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      />
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
                       )}

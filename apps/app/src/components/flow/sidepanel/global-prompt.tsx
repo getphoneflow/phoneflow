@@ -1,4 +1,5 @@
 import { Field, FieldGroup, FieldLabel } from "@workspace/ui/components/field"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import { VariableTextField } from "@/components/flow/variables/variable-text-field"
 import { useTranslation } from "@/lib/i18n"
 import { useAgentStore } from "@/stores/agent"
@@ -14,23 +15,29 @@ export function GlobalPromptPanel() {
     <FlowSidePanelBase
       title={t("components.flow.sidepanel.global_prompt.title")}
     >
-      <FieldGroup>
-        <Field>
-          <FieldLabel>
-            {t("components.flow.sidepanel.global_prompt.prompt.label")}
-          </FieldLabel>
-          <VariableTextField
-            multiline
-            rows={12}
-            value={config.globalPrompt}
-            readOnly={readOnly}
-            onChange={(globalPrompt) => setConfig({ ...config, globalPrompt })}
-            placeholder={t(
-              "components.flow.sidepanel.global_prompt.prompt.placeholder"
-            )}
-          />
-        </Field>
-      </FieldGroup>
+      <ScrollArea className="min-h-0 flex-1">
+        <div className="p-4">
+          <FieldGroup>
+            <Field>
+              <FieldLabel>
+                {t("components.flow.sidepanel.global_prompt.prompt.label")}
+              </FieldLabel>
+              <VariableTextField
+                multiline
+                rows={12}
+                value={config.globalPrompt}
+                readOnly={readOnly}
+                onChange={(globalPrompt) =>
+                  setConfig({ ...config, globalPrompt })
+                }
+                placeholder={t(
+                  "components.flow.sidepanel.global_prompt.prompt.placeholder"
+                )}
+              />
+            </Field>
+          </FieldGroup>
+        </div>
+      </ScrollArea>
     </FlowSidePanelBase>
   )
 }

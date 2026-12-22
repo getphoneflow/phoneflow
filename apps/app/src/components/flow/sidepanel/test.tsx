@@ -1,6 +1,7 @@
 import { useState } from "react"
 
 import type { CallVariableValues } from "@workspace/shared/api/calls/types"
+import { ScrollArea } from "@workspace/ui/components/scroll-area"
 import {
   callVariableRecord,
   VariableValuesFields,
@@ -21,27 +22,26 @@ export function TestPanel() {
   const [values, setValues] = useState<CallVariableValues>({})
 
   return (
-    <FlowSidePanelBase
-      title={t("components.flow.sidepanel.test.title")}
-      contentClassName="p-0"
-    >
-      <VoiceAgentClient
-        agentId={agent.id}
-        agentVersionId={activeVersionId ?? undefined}
-        variableValues={callVariableRecord(dynamicVariables, values)}
-        preCallContent={
-          <VariableValuesFields
-            className="mb-4"
-            variables={dynamicVariables}
-            values={values}
-            onValueChange={(key, value) =>
-              setValues((current) => ({ ...current, [key]: value }))
-            }
-          />
-        }
-      >
-        <VoiceAgentTranscript />
-      </VoiceAgentClient>
+    <FlowSidePanelBase title={t("components.flow.sidepanel.test.title")}>
+      <ScrollArea className="min-h-0 flex-1">
+        <VoiceAgentClient
+          agentId={agent.id}
+          agentVersionId={activeVersionId ?? undefined}
+          variableValues={callVariableRecord(dynamicVariables, values)}
+          preCallContent={
+            <VariableValuesFields
+              className="mb-4"
+              variables={dynamicVariables}
+              values={values}
+              onValueChange={(key, value) =>
+                setValues((current) => ({ ...current, [key]: value }))
+              }
+            />
+          }
+        >
+          <VoiceAgentTranscript />
+        </VoiceAgentClient>
+      </ScrollArea>
     </FlowSidePanelBase>
   )
 }

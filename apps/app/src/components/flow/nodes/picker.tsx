@@ -55,7 +55,7 @@ const NODE_OPTIONS: NodeOption[] = [
   {
     type: "say",
     icon: MessageSquare,
-    iconClassName: "text-yellow-500",
+    iconClassName: "text-orange-500",
     labelKey: "components.agents.add_node_button.say",
   },
   {
@@ -73,7 +73,7 @@ const NODE_OPTIONS: NodeOption[] = [
   {
     type: "press_digit",
     icon: Keyboard,
-    iconClassName: "text-orange-500",
+    iconClassName: "text-sky-500",
     labelKey: "components.agents.add_node_button.press_digit",
   },
   {
@@ -234,7 +234,7 @@ export function NodePicker({ onSelect }: NodePickerProps) {
                   className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm font-medium text-popover-foreground transition-colors outline-none data-highlighted:text-accent-foreground"
                 >
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border bg-popover">
-                    <Icon className={cn("h-4 w-4", option.iconClassName)} />
+                    <Icon className={cn("size-3.5", option.iconClassName)} />
                   </span>
                   <span className="truncate">{option.label}</span>
                 </button>

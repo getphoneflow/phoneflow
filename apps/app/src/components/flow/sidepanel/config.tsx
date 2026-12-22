@@ -24,11 +24,8 @@ export function ConfigPanel() {
   const { t } = useTranslation()
 
   return (
-    <FlowSidePanelBase
-      title={t("components.flow.sidepanel.config.title")}
-      contentClassName="flex flex-col p-0"
-    >
-      <Tabs defaultValue="transcriber" className="min-h-0 flex-1 gap-0">
+    <FlowSidePanelBase title={t("components.flow.sidepanel.config.title")}>
+      <Tabs defaultValue="transcriber" className="min-h-0 flex-1">
         <div className="flex flex-col gap-5 px-4 pt-4">
           <CostLatency />
           <TabsList className="w-full">

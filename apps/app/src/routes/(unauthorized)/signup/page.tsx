@@ -298,33 +298,35 @@ function Page() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-xs text-muted-foreground max-w-75">
-          <Trans
-            i18nKey="routes.signup.legal"
-            components={{
-              terms: (
-                <a
-                  href={TERMS_OF_SERVICE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline text-primary"
-                >
-                  Terms of Service
-                </a>
-              ),
-              privacy: (
-                <a
-                  href={PRIVACY_POLICY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline text-primary"
-                >
-                  Privacy Policy
-                </a>
-              ),
-            }}
-          />
-        </p>
+        {env.IS_CLOUD && (
+          <p className="text-center text-xs text-muted-foreground max-w-75">
+            <Trans
+              i18nKey="routes.signup.legal"
+              components={{
+                terms: (
+                  <a
+                    href={TERMS_OF_SERVICE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-primary"
+                  >
+                    Terms of Service
+                  </a>
+                ),
+                privacy: (
+                  <a
+                    href={PRIVACY_POLICY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-primary"
+                  >
+                    Privacy Policy
+                  </a>
+                ),
+              }}
+            />
+          </p>
+        )}
       </div>
     </>
   )

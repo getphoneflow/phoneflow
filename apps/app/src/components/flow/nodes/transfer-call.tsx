@@ -24,7 +24,7 @@ export function TransferCallNode({
       />
       <div className="mx-3 my-3 flex items-center space-x-2">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border">
-          <PhoneForwarded className="h-4 w-4 text-pink-500" />
+          <PhoneForwarded className="size-3.5 text-pink-500" />
         </span>
         <span className="truncate text-sm font-medium text-foreground">
           {data.name?.trim() || t("components.flow.nodes.transfer_call.title")}

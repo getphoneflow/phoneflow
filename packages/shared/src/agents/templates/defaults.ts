@@ -57,7 +57,7 @@ export function createDefaultAgentConfig(): AgentConfig {
       {
         id: "conversation",
         type: "conversation",
-        position: { x: 0, y: 150 },
+        position: { x: 0, y: 180 },
         data: {
           name: "Conversation",
           prompt: "Greet the user and ask how you can help",
@@ -66,7 +66,7 @@ export function createDefaultAgentConfig(): AgentConfig {
       {
         id: "end",
         type: "end",
-        position: { x: 0, y: 370 },
+        position: { x: 0, y: 418 },
         data: {
           name: "End",
         },

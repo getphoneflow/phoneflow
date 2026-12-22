@@ -24,13 +24,12 @@ import { useAgentStore } from "@/stores/agent"
 export function AddNodeButton() {
   const readOnly = useAgentStore((state) => state.readOnly)
   const addNode = useAgentStore((state) => state.addNode)
-  const nodes = useAgentStore((state) => state.config.nodes)
-  const tools = useAgentStore((state) => state.config.tools)
   const flow = useReactFlow()
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   function handleAdd(type: CreatableNodeType) {
+    const { nodes, tools } = useAgentStore.getState().config
     const position = getNextNodePosition(nodes)
     setOpen(false)
     addNode(createFlowNode(type, position, tools))

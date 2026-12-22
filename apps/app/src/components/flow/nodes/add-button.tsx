@@ -110,6 +110,8 @@ export function FlowNodeAddButton({ nodeId }: FlowNodeAddButtonProps) {
           align="center"
           side="bottom"
           sideOffset={8}
+          onClick={(event) => event.stopPropagation()}
+          onMouseDown={(event) => event.stopPropagation()}
           className="w-52"
         >
           <NodePicker onSelect={handleAdd} />

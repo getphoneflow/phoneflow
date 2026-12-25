@@ -27,7 +27,7 @@ import { requireOrganization } from "@/lib/auth/organization"
 import { requirePermission } from "@/lib/auth/permissions"
 import { t } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const agentRoutes = new Hono()
 
@@ -66,7 +66,7 @@ agentRoutes.post(
   "/",
   requireOrganization,
   requirePermission({ agent: ["create"] }),
-  validator("json", createAgentRequestSchema),
+  validatorI18n("json", createAgentRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -101,7 +101,7 @@ agentRoutes.post(
   "/:id/duplicate",
   requireOrganization,
   requirePermission({ agent: ["create"] }),
-  validator("param", agentIdParamsSchema),
+  validatorI18n("param", agentIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -145,7 +145,7 @@ agentRoutes.post(
 agentRoutes.get(
   "/:id",
   requireOrganization,
-  validator("param", agentIdParamsSchema),
+  validatorI18n("param", agentIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -188,7 +188,7 @@ agentRoutes.get(
 agentRoutes.get(
   "/:id/config",
   requireOrganization,
-  validator("param", agentIdParamsSchema),
+  validatorI18n("param", agentIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -221,8 +221,8 @@ agentRoutes.patch(
   "/:id/name",
   requireOrganization,
   requirePermission({ agent: ["update"] }),
-  validator("param", agentIdParamsSchema),
-  validator("json", updateAgentNameRequestSchema),
+  validatorI18n("param", agentIdParamsSchema),
+  validatorI18n("json", updateAgentNameRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -266,8 +266,8 @@ agentRoutes.patch(
   "/:id/config",
   requireOrganization,
   requirePermission({ agent: ["update"] }),
-  validator("param", agentIdParamsSchema),
-  validator("json", updateAgentConfigRequestSchema),
+  validatorI18n("param", agentIdParamsSchema),
+  validatorI18n("json", updateAgentConfigRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -308,7 +308,7 @@ agentRoutes.delete(
   "/:id",
   requireOrganization,
   requirePermission({ agent: ["delete"] }),
-  validator("param", agentIdParamsSchema),
+  validatorI18n("param", agentIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -342,7 +342,7 @@ agentRoutes.delete(
 agentRoutes.get(
   "/:id/versions",
   requireOrganization,
-  validator("param", agentIdParamsSchema),
+  validatorI18n("param", agentIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -385,7 +385,7 @@ agentRoutes.get(
 agentRoutes.get(
   "/:id/versions/:number/config",
   requireOrganization,
-  validator("param", agentVersionParamsSchema),
+  validatorI18n("param", agentVersionParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -424,8 +424,8 @@ agentRoutes.post(
   "/:id/publish",
   requireOrganization,
   requirePermission({ agent: ["update"] }),
-  validator("param", agentIdParamsSchema),
-  validator("json", publishAgentRequestSchema),
+  validatorI18n("param", agentIdParamsSchema),
+  validatorI18n("json", publishAgentRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")

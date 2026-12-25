@@ -16,7 +16,7 @@ function zodIssuesToMessage(error: Pick<ZodError, "issues">, locale: Locale) {
   )
 }
 
-export function validator<TSchema extends ZodType>(
+export function validatorI18n<TSchema extends ZodType>(
   target: "json" | "param" | "query",
   schema: TSchema
 ) {

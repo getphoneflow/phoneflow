@@ -62,7 +62,7 @@ import {
 } from "@/lib/livekit"
 import { logger } from "@/lib/logger"
 import { callExtractionQueue, emailsQueue } from "@/lib/queues"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 import { emitCallWebhookEvent } from "@/lib/webhooks"
 
 export const callRoutes = new Hono()
@@ -141,7 +141,7 @@ function sipConnection(phoneNumber: {
 callRoutes.post(
   "/start/web",
   requireAuthToken,
-  validator("json", startWebCallRequestSchema),
+  validatorI18n("json", startWebCallRequestSchema),
   async (c) => {
     try {
       const payload = c.req.valid("json")
@@ -212,7 +212,7 @@ callRoutes.post(
 callRoutes.post(
   "/start/inbound",
   requireAuthToken,
-  validator("json", startInboundCallRequestSchema),
+  validatorI18n("json", startInboundCallRequestSchema),
   async (c) => {
     try {
       const payload = c.req.valid("json")
@@ -315,7 +315,7 @@ callRoutes.post(
 callRoutes.post(
   "/start/outbound",
   requireAuthToken,
-  validator("json", startOutboundCallRequestSchema),
+  validatorI18n("json", startOutboundCallRequestSchema),
   async (c) => {
     try {
       const payload = c.req.valid("json")
@@ -411,7 +411,7 @@ callRoutes.post(
 callRoutes.post(
   "/unanswered",
   requireAuthToken,
-  validator("json", unansweredCallRequestSchema),
+  validatorI18n("json", unansweredCallRequestSchema),
   async (c) => {
     try {
       const payload = c.req.valid("json")
@@ -493,7 +493,7 @@ callRoutes.post(
 callRoutes.post(
   "/complete",
   requireAuthToken,
-  validator("json", completeCallRequestSchema),
+  validatorI18n("json", completeCallRequestSchema),
   async (c) => {
     try {
       const payload = c.req.valid("json")
@@ -619,7 +619,7 @@ callRoutes.post(
 callRoutes.get(
   "/:callId/extraction-runs/:runId",
   requireAuthToken,
-  validator("param", callExtractionRunParamsSchema),
+  validatorI18n("param", callExtractionRunParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const { callId, runId } = c.req.valid("param")
@@ -666,8 +666,8 @@ callRoutes.get(
 callRoutes.patch(
   "/:callId/extraction-runs/:runId",
   requireAuthToken,
-  validator("param", callExtractionRunParamsSchema),
-  validator("json", completeCallExtractionRunRequestSchema),
+  validatorI18n("param", callExtractionRunParamsSchema),
+  validatorI18n("json", completeCallExtractionRunRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const { callId, runId } = c.req.valid("param")
@@ -1083,7 +1083,7 @@ callRoutes.get("/:callId", requireOrganization, async (c) => {
 callRoutes.get(
   "/",
   requireOrganization,
-  validator("query", callListQuerySchema),
+  validatorI18n("query", callListQuerySchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -1227,7 +1227,7 @@ callRoutes.post(
   "/outbound",
   requireOrganization,
   requirePermission({ calls: ["create"] }),
-  validator("json", triggerOutboundCallRequestSchema),
+  validatorI18n("json", triggerOutboundCallRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")

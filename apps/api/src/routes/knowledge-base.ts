@@ -33,7 +33,7 @@ import {
   privateS3Configured,
   putPrivateObject,
 } from "@/lib/s3"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const knowledgeBaseRoutes = new Hono()
 
@@ -158,7 +158,7 @@ knowledgeBaseRoutes.post(
 knowledgeBaseRoutes.get(
   "/:id/download",
   requireOrganization,
-  validator("param", knowledgeBaseDocumentIdParamsSchema),
+  validatorI18n("param", knowledgeBaseDocumentIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -204,7 +204,7 @@ knowledgeBaseRoutes.delete(
   "/:id",
   requireOrganization,
   requirePermission({ knowledgeBase: ["delete"] }),
-  validator("param", knowledgeBaseDocumentIdParamsSchema),
+  validatorI18n("param", knowledgeBaseDocumentIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -250,7 +250,7 @@ knowledgeBaseRoutes.delete(
 knowledgeBaseRoutes.get(
   "/:id/file",
   requireAuthToken,
-  validator("param", knowledgeBaseDocumentIdParamsSchema),
+  validatorI18n("param", knowledgeBaseDocumentIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const { id } = c.req.valid("param")
@@ -297,8 +297,8 @@ knowledgeBaseRoutes.get(
 knowledgeBaseRoutes.patch(
   "/:id/index",
   requireAuthToken,
-  validator("param", knowledgeBaseDocumentIdParamsSchema),
-  validator("json", indexKnowledgeBaseDocumentRequestSchema),
+  validatorI18n("param", knowledgeBaseDocumentIdParamsSchema),
+  validatorI18n("json", indexKnowledgeBaseDocumentRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const { id } = c.req.valid("param")

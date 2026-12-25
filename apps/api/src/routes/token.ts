@@ -4,14 +4,14 @@ import { createTokenRequestSchema } from "@workspace/shared/api/token/schemas"
 import type { CreateTokenResponse } from "@workspace/shared/api/token/types"
 import { requireOrganization } from "@/lib/auth/organization"
 import { createAccessToken } from "@/lib/livekit"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const tokenRoutes = new Hono()
 
 tokenRoutes.post(
   "/",
   requireOrganization,
-  validator("json", createTokenRequestSchema),
+  validatorI18n("json", createTokenRequestSchema),
   async (c) => {
     const body = c.req.valid("json")
 

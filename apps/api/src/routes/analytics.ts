@@ -37,7 +37,7 @@ import { requireOrganization } from "@/lib/auth/organization"
 import { requirePermission } from "@/lib/auth/permissions"
 import { t } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const analyticsRoutes = new Hono()
 
@@ -153,7 +153,7 @@ analyticsRoutes.post(
   "/query",
   requireOrganization,
   requirePermission({ analytics: ["read"] }),
-  validator("json", runAnalyticsQueryRequestSchema),
+  validatorI18n("json", runAnalyticsQueryRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -304,7 +304,7 @@ analyticsRoutes.post(
   "/dashboards",
   requireOrganization,
   requirePermission({ analytics: ["create"] }),
-  validator("json", createAnalyticsDashboardRequestSchema),
+  validatorI18n("json", createAnalyticsDashboardRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -334,7 +334,7 @@ analyticsRoutes.put(
   "/dashboards/order",
   requireOrganization,
   requirePermission({ analytics: ["update"] }),
-  validator("json", reorderAnalyticsDashboardsRequestSchema),
+  validatorI18n("json", reorderAnalyticsDashboardsRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -367,8 +367,8 @@ analyticsRoutes.patch(
   "/dashboards/:id",
   requireOrganization,
   requirePermission({ analytics: ["update"] }),
-  validator("param", analyticsDashboardParamsSchema),
-  validator("json", updateAnalyticsDashboardRequestSchema),
+  validatorI18n("param", analyticsDashboardParamsSchema),
+  validatorI18n("json", updateAnalyticsDashboardRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -403,7 +403,7 @@ analyticsRoutes.delete(
   "/dashboards/:id",
   requireOrganization,
   requirePermission({ analytics: ["delete"] }),
-  validator("param", analyticsDashboardParamsSchema),
+  validatorI18n("param", analyticsDashboardParamsSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")

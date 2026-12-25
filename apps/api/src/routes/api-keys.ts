@@ -17,7 +17,7 @@ import { requirePermission } from "@/lib/auth/permissions"
 import { requireSession } from "@/lib/auth/session"
 import { t } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const apiKeyRoutes = new Hono()
 
@@ -52,7 +52,7 @@ apiKeyRoutes.post(
   requireOrganization,
   requirePermission({ apiKey: ["create"] }),
   requireSession,
-  validator("json", createApiKeyRequestSchema),
+  validatorI18n("json", createApiKeyRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const payload = c.req.valid("json")
@@ -83,8 +83,8 @@ apiKeyRoutes.patch(
   requireOrganization,
   requirePermission({ apiKey: ["update"] }),
   requireSession,
-  validator("param", apiKeyIdParamsSchema),
-  validator("json", updateApiKeyRequestSchema),
+  validatorI18n("param", apiKeyIdParamsSchema),
+  validatorI18n("json", updateApiKeyRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const { id } = c.req.valid("param")
@@ -114,7 +114,7 @@ apiKeyRoutes.delete(
   "/:id",
   requireOrganization,
   requirePermission({ apiKey: ["delete"] }),
-  validator("param", apiKeyIdParamsSchema),
+  validatorI18n("param", apiKeyIdParamsSchema),
   async (c) => {
     const locale = c.get("locale")
     const { id } = c.req.valid("param")

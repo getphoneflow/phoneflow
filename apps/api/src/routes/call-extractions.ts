@@ -19,7 +19,7 @@ import { requireOrganization } from "@/lib/auth/organization"
 import { requirePermission } from "@/lib/auth/permissions"
 import { t } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const callExtractionRoutes = new Hono()
 
@@ -54,7 +54,7 @@ callExtractionRoutes.post(
   "/",
   requireOrganization,
   requirePermission({ callExtraction: ["create"] }),
-  validator("json", callExtractionRequestSchema),
+  validatorI18n("json", callExtractionRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -115,8 +115,8 @@ callExtractionRoutes.patch(
   "/:id",
   requireOrganization,
   requirePermission({ callExtraction: ["update"] }),
-  validator("param", callExtractionIdParamsSchema),
-  validator("json", callExtractionRequestSchema),
+  validatorI18n("param", callExtractionIdParamsSchema),
+  validatorI18n("json", callExtractionRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -184,7 +184,7 @@ callExtractionRoutes.delete(
   "/:id",
   requireOrganization,
   requirePermission({ callExtraction: ["delete"] }),
-  validator("param", callExtractionIdParamsSchema),
+  validatorI18n("param", callExtractionIdParamsSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")

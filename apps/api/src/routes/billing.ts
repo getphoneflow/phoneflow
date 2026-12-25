@@ -27,7 +27,7 @@ import { env } from "@/lib/env"
 import { t } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
 import { isStripeConfigured, stripe } from "@/lib/stripe"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const billingRoutes = new Hono()
 
@@ -95,7 +95,7 @@ billingRoutes.post(
   "/checkout",
   requireOrganization,
   requirePermission({ billing: ["purchase"] }),
-  validator("json", createCheckoutRequestSchema),
+  validatorI18n("json", createCheckoutRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -184,7 +184,7 @@ billingRoutes.post(
   "/confirm",
   requireOrganization,
   requirePermission({ billing: ["purchase"] }),
-  validator("json", confirmCheckoutRequestSchema),
+  validatorI18n("json", confirmCheckoutRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -263,7 +263,7 @@ billingRoutes.put(
   "/auto-reload",
   requireOrganization,
   requirePermission({ billing: ["purchase"] }),
-  validator("json", updateAutoReloadRequestSchema),
+  validatorI18n("json", updateAutoReloadRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")

@@ -18,7 +18,7 @@ import { encrypt, encryptedLength } from "@/lib/encryption"
 import { t } from "@/lib/i18n"
 import { deprovisionInbound, provisionInbound } from "@/lib/livekit"
 import { logger } from "@/lib/logger"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const phoneNumberRoutes = new Hono()
 
@@ -64,7 +64,7 @@ phoneNumberRoutes.post(
   "/",
   requireOrganization,
   requirePermission({ phoneNumber: ["create"] }),
-  validator("json", createPhoneNumberRequestSchema),
+  validatorI18n("json", createPhoneNumberRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -137,8 +137,8 @@ phoneNumberRoutes.patch(
   "/:id",
   requireOrganization,
   requirePermission({ phoneNumber: ["update"] }),
-  validator("param", phoneNumberIdParamsSchema),
-  validator("json", updatePhoneNumberRequestSchema),
+  validatorI18n("param", phoneNumberIdParamsSchema),
+  validatorI18n("json", updatePhoneNumberRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")
@@ -226,7 +226,7 @@ phoneNumberRoutes.delete(
   "/:id",
   requireOrganization,
   requirePermission({ phoneNumber: ["delete"] }),
-  validator("param", phoneNumberIdParamsSchema),
+  validatorI18n("param", phoneNumberIdParamsSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")

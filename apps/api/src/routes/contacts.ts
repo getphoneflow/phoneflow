@@ -16,7 +16,7 @@ import { requireAuthToken } from "@/lib/auth/token"
 import { t } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
 import { emailsQueue } from "@/lib/queues"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const contactRoutes = new Hono()
 
@@ -137,7 +137,7 @@ contactRoutes.get("/:contactId", requireOrganization, async (c) => {
 contactRoutes.get(
   "/",
   requireOrganization,
-  validator("query", contactListQuerySchema),
+  validatorI18n("query", contactListQuerySchema),
   async (c) => {
     const organizationId = c.get("organizationId")
     const locale = c.get("locale")

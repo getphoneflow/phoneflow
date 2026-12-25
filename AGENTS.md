@@ -25,7 +25,7 @@ Phoneflow is a platform to build voice agents by connecting nodes on a canvas, d
 - Only requests are defined as Zod schemas (enforced at runtime). Request types are inferred from request schemas via `z.infer`. Responses are TypeScript types (statically enforced).
 - Naming: Action + Entity + Request/Response (+ Schema) (e.g. `createPhoneNumberRequestSchema`, `CreatePhoneNumberRequest`, `PhoneNumberResponse`).
 - Zod messages are i18n keys (e.g. `"schemas.agents.agent_name.required"`), never raw English.
-- API: `validator("json"|"query"|"param", requestSchema)` / `return c.json(body satisfies ResponseType, status)`.
+- API: `validatorI18n("json"|"query"|"param", requestSchema)` / `return c.json(body satisfies ResponseType, status)`.
 - `apps/app`, `apps/worker`, and `apps/voice-agent` use `src/lib/api.ts` for typed calls to the API:
 
 ```ts

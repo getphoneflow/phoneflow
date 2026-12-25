@@ -22,7 +22,7 @@ import { requireAuthToken } from "@/lib/auth/token"
 import { decrypt, encrypt } from "@/lib/encryption"
 import { t } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 import {
   decryptWebhookHeaders,
   encryptWebhookHeaders,
@@ -34,7 +34,7 @@ export const webhookRoutes = new Hono()
 webhookRoutes.get(
   "/:id/target",
   requireAuthToken,
-  validator("param", webhookParamsSchema),
+  validatorI18n("param", webhookParamsSchema),
   async (c) => {
     try {
       const webhook = await db.query.webhookEndpointsTable.findFirst({
@@ -90,7 +90,7 @@ webhookRoutes.post(
   "/",
   requireOrganization,
   requirePermission({ webhook: ["create"] }),
-  validator("json", webhookRequestSchema),
+  validatorI18n("json", webhookRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -143,8 +143,8 @@ webhookRoutes.patch(
   "/:id",
   requireOrganization,
   requirePermission({ webhook: ["update"] }),
-  validator("param", webhookParamsSchema),
-  validator("json", updateWebhookRequestSchema),
+  validatorI18n("param", webhookParamsSchema),
+  validatorI18n("json", updateWebhookRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -201,7 +201,7 @@ webhookRoutes.delete(
   "/:id",
   requireOrganization,
   requirePermission({ webhook: ["delete"] }),
-  validator("param", webhookParamsSchema),
+  validatorI18n("param", webhookParamsSchema),
   async (c) => {
     const locale = c.get("locale")
 
@@ -232,7 +232,7 @@ webhookRoutes.get(
   "/:id/secret",
   requireOrganization,
   requirePermission({ webhook: ["update"] }),
-  validator("param", webhookParamsSchema),
+  validatorI18n("param", webhookParamsSchema),
   async (c) => {
     const locale = c.get("locale")
 
@@ -263,7 +263,7 @@ webhookRoutes.post(
   "/:id/secret",
   requireOrganization,
   requirePermission({ webhook: ["update"] }),
-  validator("param", webhookParamsSchema),
+  validatorI18n("param", webhookParamsSchema),
   async (c) => {
     const locale = c.get("locale")
 

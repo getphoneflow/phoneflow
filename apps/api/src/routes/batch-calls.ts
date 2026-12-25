@@ -26,7 +26,7 @@ import { t } from "@/lib/i18n"
 import { placeOutboundCall } from "@/lib/livekit"
 import { logger } from "@/lib/logger"
 import { batchCallsQueue } from "@/lib/queues"
-import { validator } from "@/lib/validator"
+import { validatorI18n } from "@/lib/validator"
 
 export const batchCallRoutes = new Hono()
 
@@ -72,7 +72,7 @@ batchCallRoutes.post(
   "/",
   requireOrganization,
   requirePermission({ calls: ["create"] }),
-  validator("json", createBatchCallRequestSchema),
+  validatorI18n("json", createBatchCallRequestSchema),
   async (c) => {
     const locale = c.get("locale")
     const organizationId = c.get("organizationId")
@@ -199,7 +199,7 @@ batchCallRoutes.post(
 batchCallRoutes.post(
   "/:id/trigger",
   requireAuthToken,
-  validator("param", batchCallIdParamsSchema),
+  validatorI18n("param", batchCallIdParamsSchema),
   async (c) => {
     const { id } = c.req.valid("param")
 

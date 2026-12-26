@@ -160,7 +160,10 @@ export function CallRecordingPlayer({
       </div>
       <div className="relative h-28">
         {!isReady && <Skeleton className="absolute inset-0 z-10" />}
-        <div ref={containerRef} className="h-full" />
+        <div
+          ref={containerRef}
+          className="h-full [&>div::part(scroll)]:[scrollbar-color:var(--muted-foreground)_transparent] [&>div::part(scroll)]:[scrollbar-width:thin]"
+        />
       </div>
     </div>
   )

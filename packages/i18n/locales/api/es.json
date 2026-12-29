@@ -152,5 +152,18 @@
     "delete_failed": "No se pudo eliminar el webhook",
     "secret_failed": "No se pudo cargar el secreto de firma",
     "target_load_failed": "No se pudo cargar el webhook"
+  },
+  "copilot": {
+    "list_failed": "No se pudieron cargar las conversaciones",
+    "create_failed": "No se pudo crear la conversación",
+    "load_failed": "No se pudo cargar la conversación",
+    "update_failed": "No se pudo actualizar la conversación",
+    "delete_failed": "No se pudo eliminar la conversación",
+    "chat_failed": "No se pudo generar la respuesta del copiloto",
+    "feedback_failed": "No se pudo guardar la valoración",
+    "not_found": "Conversación no encontrada",
+    "message_not_found": "Mensaje no encontrado",
+    "insufficient_credits": "Créditos insuficientes",
+    "not_configured": "El copiloto no está configurado en este servidor"
   }
 }

@@ -73,7 +73,7 @@ export function AgentAutoSave() {
   }
 
   return (
-    <div className="flex items-center gap-1.5 text-xs text-muted-foreground mr-4">
+    <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground mr-4">
       {saveMutation.isPending ? (
         <>
           <Spinner className="size-3" />

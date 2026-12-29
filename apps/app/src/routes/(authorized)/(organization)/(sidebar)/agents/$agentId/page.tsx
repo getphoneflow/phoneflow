@@ -161,8 +161,10 @@ function AgentEditor() {
         <PublishAgentForm />
         <AgentEditorActions agent={agent} />
       </PageHeader>
-      <Canvas />
-      <FlowSidePanel />
+      <div className="relative flex min-h-0 flex-1">
+        <Canvas />
+        <FlowSidePanel />
+      </div>
     </>
   )
 }

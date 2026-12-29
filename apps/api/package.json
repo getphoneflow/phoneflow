@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/openai": "catalog:",
     "@aws-sdk/client-s3": "^3.1175.0",
     "@better-auth/api-key": "catalog:",
     "@better-auth/i18n": "catalog:",
@@ -35,6 +36,7 @@
     "@workspace/db": "workspace:*",
     "@workspace/i18n": "workspace:*",
     "@workspace/shared": "workspace:*",
+    "ai": "catalog:",
     "better-auth": "catalog:",
     "bullmq": "catalog:",
     "bullmq-otel": "catalog:",

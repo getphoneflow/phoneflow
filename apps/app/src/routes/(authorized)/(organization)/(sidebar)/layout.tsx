@@ -3,6 +3,7 @@ import { Suspense } from "react"
 
 import { SidebarInset, SidebarProvider } from "@workspace/ui/components/sidebar"
 import { Skeleton } from "@workspace/ui/components/skeleton"
+import { CopilotLayout } from "@/components/copilot/copilot-layout"
 import { AppSidebar } from "@/components/sidebar/app-sidebar"
 
 export const Route = createFileRoute("/(authorized)/(organization)/(sidebar)")({
@@ -27,13 +28,15 @@ function PageContentSkeleton() {
 
 function Layout() {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-screen">
       <AppSidebar />
-      <SidebarInset className="min-w-0">
-        <Suspense fallback={<PageContentSkeleton />}>
-          <Outlet />
-        </Suspense>
-      </SidebarInset>
+      <CopilotLayout>
+        <SidebarInset className="h-full min-w-0">
+          <Suspense fallback={<PageContentSkeleton />}>
+            <Outlet />
+          </Suspense>
+        </SidebarInset>
+      </CopilotLayout>
     </SidebarProvider>
   )
 }

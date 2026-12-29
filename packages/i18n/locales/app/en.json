@@ -2553,6 +2553,94 @@
         "week": "Week",
         "month": "Month"
       }
+    },
+    "copilot": {
+      "title": "Copilot",
+      "toggle": "Toggle Copilot",
+      "close": "Close Copilot",
+      "new_conversation": "New conversation",
+      "history": "Past conversations",
+      "history_empty": "No conversations yet",
+      "untitled": "New conversation",
+      "rename_conversation": "Rename conversation",
+      "delete_conversation": "Delete conversation",
+      "rename_dialog": {
+        "title": "Rename conversation",
+        "label": "Title",
+        "placeholder": "Conversation title"
+      },
+      "delete_dialog": {
+        "title": "Delete conversation",
+        "description": "\"{{name}}\" will be permanently deleted"
+      },
+      "placeholder": "Ask Copilot to create agents, review recent calls or navigate Phoneflow",
+      "send": "Send message",
+      "stop": "Stop generating",
+      "feedback": {
+        "up": "Helpful",
+        "down": "Not helpful"
+      },
+      "approval": {
+        "title": "Allow {{name}}?",
+        "approve": "Approve",
+        "deny": "Deny"
+      },
+      "suggestions": {
+        "list_agents": "List my voice agents",
+        "recent_calls": "Summarize my most recent calls",
+        "create_agent": "Create a receptionist agent",
+        "phone_numbers": "Check my assigned phone numbers"
+      },
+      "reasoning": {
+        "thinking": "Thinking",
+        "thought": "Thought"
+      },
+      "tools": {
+        "running": "Running {{name}}",
+        "completed": "Ran {{name}}",
+        "failed": "Failed {{name}}",
+        "denied": "Denied {{name}}",
+        "names": {
+          "list_agents": "List agents",
+          "get_agent": "Inspect agent",
+          "get_agent_version": "Inspect agent version",
+          "create_agent": "Create agent",
+          "duplicate_agent": "Duplicate agent",
+          "publish_agent": "Publish agent",
+          "update_agent_name": "Rename agent",
+          "update_agent_prompts": "Update agent prompts",
+          "list_calls": "List calls",
+          "get_call": "Inspect call",
+          "list_contacts": "List contacts",
+          "get_contact": "Inspect contact",
+          "list_phone_numbers": "List phone numbers",
+          "update_phone_number": "Update phone number",
+          "list_call_extractions": "List call extractions",
+          "create_call_extraction": "Create call extraction",
+          "update_call_extraction": "Update call extraction",
+          "rerun_call_extraction": "Re-run call extraction",
+          "list_batch_calls": "List batch calls",
+          "create_batch_call": "Create batch call",
+          "list_knowledge_base_documents": "List knowledge base",
+          "list_webhooks": "List webhooks",
+          "list_analytics_dashboards": "List analytics dashboards",
+          "run_analytics_query": "Run analytics query",
+          "list_models": "List models",
+          "list_voices": "List voices",
+          "search_docs": "Search documentation",
+          "navigate_to": "Navigate",
+          "focus_flow_node": "Focus flow node"
+        }
+      },
+      "errors": {
+        "load_conversations": "Failed to load conversations",
+        "load_conversation": "Failed to load conversation",
+        "create_conversation": "Failed to start conversation",
+        "rename_conversation": "Failed to rename conversation",
+        "delete_conversation": "Failed to delete conversation",
+        "feedback_failed": "Failed to save feedback",
+        "send_failed": "Something went wrong while generating a response"
+      }
     }
   }
 }

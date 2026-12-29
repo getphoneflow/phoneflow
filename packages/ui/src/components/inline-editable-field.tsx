@@ -37,7 +37,7 @@ export function InlineEditableField({
       <input
         autoFocus
         value={draft}
-        className="min-w-sm bg-transparent p-0 text-inherit focus:outline-none"
+        className="w-full min-w-0 max-w-full field-sizing-content bg-transparent p-0 text-inherit focus:outline-none"
         onChange={(event) => setDraft(event.target.value)}
         onBlur={save}
         onKeyDown={(event) => {
@@ -54,12 +54,14 @@ export function InlineEditableField({
   return (
     <button
       type="button"
-      className="inline-flex max-w-xs items-center gap-2 bg-transparent p-0 text-inherit disabled:pointer-events-none disabled:opacity-70"
+      className="group inline-flex max-w-full min-w-0 items-center gap-2 bg-transparent p-0 text-inherit disabled:pointer-events-none disabled:opacity-70"
       onClick={() => setEditing(true)}
       disabled={disabled}
     >
       <span className="truncate">{value || placeholder}</span>
-      {!disabled && <PencilLineIcon className="h-3.5 w-3.5 shrink-0" />}
+      {!disabled && (
+        <PencilLineIcon className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+      )}
     </button>
   )
 }

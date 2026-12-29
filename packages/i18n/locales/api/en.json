@@ -152,5 +152,18 @@
     "delete_failed": "Failed to delete webhook",
     "secret_failed": "Failed to load the signing secret",
     "target_load_failed": "Failed to load webhook"
+  },
+  "copilot": {
+    "list_failed": "Failed to load conversations",
+    "create_failed": "Failed to create conversation",
+    "load_failed": "Failed to load conversation",
+    "update_failed": "Failed to update conversation",
+    "delete_failed": "Failed to delete conversation",
+    "chat_failed": "Failed to generate copilot response",
+    "feedback_failed": "Failed to save feedback",
+    "not_found": "Conversation not found",
+    "message_not_found": "Message not found",
+    "insufficient_credits": "Insufficient credits",
+    "not_configured": "Copilot is not configured on this server"
   }
 }

@@ -289,6 +289,21 @@
           "required": "Header value is required"
         }
       }
+    },
+    "copilot": {
+      "conversation_id": {
+        "invalid": "Invalid conversation ID"
+      },
+      "message_id": {
+        "invalid": "Invalid message ID"
+      },
+      "title": {
+        "required": "Title is required",
+        "max": "Title must be at most 255 characters"
+      },
+      "messages": {
+        "min": "Send at least one message"
+      }
     }
   }
 }

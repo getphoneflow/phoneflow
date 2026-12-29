@@ -14,6 +14,7 @@ import { billingRoutes } from "@/routes/billing"
 import { callExtractionRoutes } from "@/routes/call-extractions"
 import { callRoutes } from "@/routes/calls"
 import { contactRoutes } from "@/routes/contacts"
+import { copilotRoutes } from "@/routes/copilot"
 import { knowledgeBaseRoutes } from "@/routes/knowledge-base"
 import { createMcpRoutes } from "@/routes/mcp"
 import { phoneNumberRoutes } from "@/routes/phone-numbers"
@@ -73,6 +74,7 @@ api.route("/api/batch-calls", batchCallRoutes)
 api.route("/api/call-extractions", callExtractionRoutes)
 api.route("/api/calls", callRoutes)
 api.route("/api/contacts", contactRoutes)
+api.route("/api/copilot", copilotRoutes)
 api.route("/api/knowledge-base", knowledgeBaseRoutes)
 api.route("/api/phone-numbers", phoneNumberRoutes)
 api.route("/api/token", tokenRoutes)

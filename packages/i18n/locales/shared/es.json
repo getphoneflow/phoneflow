@@ -289,6 +289,21 @@
           "required": "El valor de la cabecera es obligatorio"
         }
       }
+    },
+    "copilot": {
+      "conversation_id": {
+        "invalid": "ID de conversación no válido"
+      },
+      "message_id": {
+        "invalid": "ID de mensaje no válido"
+      },
+      "title": {
+        "required": "El título es obligatorio",
+        "max": "El título debe tener como máximo 255 caracteres"
+      },
+      "messages": {
+        "min": "Envía al menos un mensaje"
+      }
     }
   }
 }

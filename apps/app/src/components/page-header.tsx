@@ -11,6 +11,7 @@ import {
 } from "@workspace/ui/components/breadcrumb"
 import { Separator } from "@workspace/ui/components/separator"
 import { SidebarTrigger } from "@workspace/ui/components/sidebar"
+import { CopilotTrigger } from "@/components/copilot/copilot-trigger"
 
 type PageHeaderBreadcrumb = {
   label: ReactNode
@@ -34,8 +35,8 @@ export function PageHeader({
         orientation="vertical"
         className="mr-2 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center"
       />
-      <Breadcrumb>
-        <BreadcrumbList>
+      <Breadcrumb className="min-w-0">
+        <BreadcrumbList className="flex-nowrap">
           {parents.map((item, index) => (
             <Fragment key={index}>
               <BreadcrumbItem className="hidden md:block">
@@ -50,14 +51,17 @@ export function PageHeader({
               <BreadcrumbSeparator className="hidden md:block" />
             </Fragment>
           ))}
-          <BreadcrumbItem>
-            <BreadcrumbPage>{current?.label}</BreadcrumbPage>
+          <BreadcrumbItem className="min-w-0">
+            <BreadcrumbPage className="flex min-w-0">
+              {current?.label}
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      {children ? (
-        <div className="ml-auto flex items-center gap-3">{children}</div>
-      ) : null}
+      <div className="ml-auto flex shrink-0 items-center gap-3">
+        {children}
+        <CopilotTrigger />
+      </div>
     </header>
   )
 }

@@ -22,6 +22,10 @@ import {
 } from "@workspace/db/schema/call-extractions"
 import { callsTable } from "@workspace/db/schema/calls"
 import { contactsTable } from "@workspace/db/schema/contacts"
+import {
+  copilotConversationsTable,
+  copilotMessagesTable,
+} from "@workspace/db/schema/copilot"
 import { creditPurchasesTable } from "@workspace/db/schema/credits"
 import { knowledgeBaseDocumentsTable } from "@workspace/db/schema/knowledge-base"
 import { phoneNumbersTable } from "@workspace/db/schema/phone-numbers"
@@ -39,6 +43,8 @@ export const relations = defineRelations(
     callExtractionResultsTable,
     callsTable,
     contactsTable,
+    copilotConversationsTable,
+    copilotMessagesTable,
     knowledgeBaseDocumentsTable,
     creditPurchasesTable,
     phoneNumbersTable,
@@ -192,6 +198,26 @@ export const relations = defineRelations(
         to: r.callsTable.contactId,
       }),
     },
+    copilotConversationsTable: {
+      organization: r.one.organization({
+        from: r.copilotConversationsTable.organizationId,
+        to: r.organization.id,
+      }),
+      user: r.one.user({
+        from: r.copilotConversationsTable.userId,
+        to: r.user.id,
+      }),
+      messages: r.many.copilotMessagesTable({
+        from: r.copilotConversationsTable.id,
+        to: r.copilotMessagesTable.conversationId,
+      }),
+    },
+    copilotMessagesTable: {
+      conversation: r.one.copilotConversationsTable({
+        from: r.copilotMessagesTable.conversationId,
+        to: r.copilotConversationsTable.id,
+      }),
+    },
     phoneNumbersTable: {
       organization: r.one.organization({
         from: r.phoneNumbersTable.organizationId,
@@ -226,6 +252,10 @@ export const relations = defineRelations(
       members: r.many.member({
         from: r.user.id,
         to: r.member.userId,
+      }),
+      copilotConversations: r.many.copilotConversationsTable({
+        from: r.user.id,
+        to: r.copilotConversationsTable.userId,
       }),
     },
     session: {
@@ -286,6 +316,10 @@ export const relations = defineRelations(
       creditPurchases: r.many.creditPurchasesTable({
         from: r.organization.id,
         to: r.creditPurchasesTable.organizationId,
+      }),
+      copilotConversations: r.many.copilotConversationsTable({
+        from: r.organization.id,
+        to: r.copilotConversationsTable.organizationId,
       }),
     },
     creditPurchasesTable: {

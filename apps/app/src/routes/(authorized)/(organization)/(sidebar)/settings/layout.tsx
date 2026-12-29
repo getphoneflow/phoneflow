@@ -71,11 +71,11 @@ function Layout() {
           ...(activeItem ? [{ label: t(activeItem.title) }] : []),
         ]}
       />
-      <div className="flex p-5 pb-25">
-        <div className="w-60 pr-10">
+      <div className="flex min-w-0 p-5 pb-25">
+        <div className="w-60 shrink-0 pr-10">
           <SettingsNav />
         </div>
-        <div className="w-full lg:pr-40">
+        <div className="min-w-0 flex-1 lg:pr-40">
           <Suspense fallback={<SettingsContentSkeleton />}>
             <Outlet />
           </Suspense>

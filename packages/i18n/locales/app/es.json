@@ -2553,6 +2553,94 @@
         "week": "Semana",
         "month": "Mes"
       }
+    },
+    "copilot": {
+      "title": "Copiloto",
+      "toggle": "Alternar Copiloto",
+      "close": "Cerrar Copiloto",
+      "new_conversation": "Nueva conversación",
+      "history": "Conversaciones anteriores",
+      "history_empty": "Aún no hay conversaciones",
+      "untitled": "Nueva conversación",
+      "rename_conversation": "Renombrar conversación",
+      "delete_conversation": "Eliminar conversación",
+      "rename_dialog": {
+        "title": "Renombrar conversación",
+        "label": "Título",
+        "placeholder": "Título de la conversación"
+      },
+      "delete_dialog": {
+        "title": "Eliminar conversación",
+        "description": "Se eliminarán \"{{name}}\" de forma permanente"
+      },
+      "placeholder": "Pide al Copiloto crear agentes, analizar llamadas recientes o navegar por Phoneflow",
+      "send": "Enviar mensaje",
+      "stop": "Detener generación",
+      "feedback": {
+        "up": "Útil",
+        "down": "Poco útil"
+      },
+      "approval": {
+        "title": "¿Permitir {{name}}?",
+        "approve": "Aprobar",
+        "deny": "Rechazar"
+      },
+      "suggestions": {
+        "list_agents": "Listar mis agentes de voz",
+        "recent_calls": "Resumir mis llamadas más recientes",
+        "create_agent": "Crear un agente recepcionista",
+        "phone_numbers": "Revisar mis números de teléfono asignados"
+      },
+      "reasoning": {
+        "thinking": "Pensando",
+        "thought": "Razonamiento"
+      },
+      "tools": {
+        "running": "Ejecutando {{name}}",
+        "completed": "Ejecutado {{name}}",
+        "failed": "Error en {{name}}",
+        "denied": "Rechazado {{name}}",
+        "names": {
+          "list_agents": "Listar agentes",
+          "get_agent": "Inspeccionar agente",
+          "get_agent_version": "Inspeccionar versión del agente",
+          "create_agent": "Crear agente",
+          "duplicate_agent": "Duplicar agente",
+          "publish_agent": "Publicar agente",
+          "update_agent_name": "Renombrar agente",
+          "update_agent_prompts": "Actualizar prompts del agente",
+          "list_calls": "Listar llamadas",
+          "get_call": "Inspeccionar llamada",
+          "list_contacts": "Listar contactos",
+          "get_contact": "Inspeccionar contacto",
+          "list_phone_numbers": "Listar números de teléfono",
+          "update_phone_number": "Actualizar número de teléfono",
+          "list_call_extractions": "Listar extracciones de llamada",
+          "create_call_extraction": "Crear extracción de llamada",
+          "update_call_extraction": "Actualizar extracción de llamada",
+          "rerun_call_extraction": "Reejecutar extracción de llamada",
+          "list_batch_calls": "Listar llamadas por lotes",
+          "create_batch_call": "Crear llamada por lotes",
+          "list_knowledge_base_documents": "Listar base de conocimiento",
+          "list_webhooks": "Listar webhooks",
+          "list_analytics_dashboards": "Listar paneles de analíticas",
+          "run_analytics_query": "Ejecutar consulta de analíticas",
+          "list_models": "Listar modelos",
+          "list_voices": "Listar voces",
+          "search_docs": "Buscar en documentación",
+          "navigate_to": "Navegar",
+          "focus_flow_node": "Enfocar nodo del flujo"
+        }
+      },
+      "errors": {
+        "load_conversations": "No se pudieron cargar las conversaciones",
+        "load_conversation": "No se pudo cargar la conversación",
+        "create_conversation": "No se pudo iniciar la conversación",
+        "rename_conversation": "No se pudo renombrar la conversación",
+        "delete_conversation": "No se pudo eliminar la conversación",
+        "feedback_failed": "No se pudo guardar la valoración",
+        "send_failed": "Ocurrió un error al generar la respuesta"
+      }
     }
   }
 }

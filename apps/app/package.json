@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ai-sdk/react": "catalog:",
     "@better-auth/sso": "catalog:",
     "@better-auth/stripe": "catalog:",
     "@dnd-kit/react": "0.5.3",
@@ -27,6 +28,7 @@
     "@workspace/shared": "workspace:*",
     "@workspace/ui": "workspace:*",
     "@xyflow/react": "^13.0.2",
+    "ai": "catalog:",
     "better-auth": "catalog:",
     "cn": "catalog:",
     "i18next": "catalog:",
@@ -42,6 +44,8 @@
     "react-i18next": "catalog:",
     "react-qr-code": "^2.2.0",
     "recharts": "catalog:",
+    "streamdown": "catalog:",
+    "use-stick-to-bottom": "catalog:",
     "wavesurfer.js": "^8.1.0",
     "zod": "catalog:",
     "zustand": "^5.1.0"

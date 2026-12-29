@@ -30,4 +30,5 @@ export const env = {
   PUBLIC_S3_URL: process.env.PUBLIC_S3_URL ?? "",
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY ?? "",
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET ?? "",
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY ?? "",
 }

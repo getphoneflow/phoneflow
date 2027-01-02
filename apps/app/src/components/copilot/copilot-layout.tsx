@@ -7,11 +7,13 @@ import {
 } from "@workspace/ui/components/resizable"
 import { CopilotChat } from "@/components/copilot/copilot-chat"
 import { CopilotHistory } from "@/components/copilot/copilot-history"
+import { useCheckPermission } from "@/lib/auth/permissions"
 import { useTranslation } from "@/lib/i18n"
 import { useCopilotStore } from "@/stores/copilot"
 
 export function CopilotLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
+  const canUse = useCheckPermission({ copilot: ["use"] })
   const open = useCopilotStore((state) => state.open)
   const view = useCopilotStore((state) => state.view)
   const getWidth = useCopilotStore((state) => state.getWidth)
@@ -21,7 +23,7 @@ export function CopilotLayout({ children }: { children: ReactNode }) {
     <ResizablePanelGroup orientation="horizontal" className="min-w-0 flex-1">
       <ResizablePanel>{children}</ResizablePanel>
 
-      {open && (
+      {canUse && open && (
         <>
           <ResizableHandle withHandle />
           <ResizablePanel

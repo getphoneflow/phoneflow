@@ -120,7 +120,7 @@ export function BackgroundAudioSelect({
         isItemEqualToValue={(a, b) => a.id === b.id}
         filter={filter}
       >
-        <ComboboxTrigger>
+        <ComboboxTrigger className="h-8 py-1">
           <ComboboxValue>
             {(option: BackgroundAudioOption) => (
               <span className="truncate">{optionName(option)}</span>

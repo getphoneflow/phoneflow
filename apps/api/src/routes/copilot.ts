@@ -41,6 +41,7 @@ import {
   COPILOT_USD_PER_MILLION_OUTPUT_TOKENS,
 } from "@workspace/shared/constants/copilot"
 import { requireOrganization } from "@/lib/auth/organization"
+import { requirePermission } from "@/lib/auth/permissions"
 import { COPILOT_SYSTEM_PROMPT } from "@/lib/copilot/prompts"
 import { copilotTools } from "@/lib/copilot/tools"
 import {
@@ -54,31 +55,46 @@ import { validatorI18n } from "@/lib/validator"
 
 const MAX_TOOL_STEPS = 10
 
-function buildCopilotPrompt(
-  context: CopilotUiContext | undefined,
-  serverContext: {
-    timezone?: string
-    role?: string
-    creditBalance?: number
-  }
-): string {
-  const sections = [COPILOT_SYSTEM_PROMPT]
-
-  const lines = [
-    context?.pathname && `- Current page: ${context.pathname}`,
-    context?.agentId && `- Open agent ID: ${context.agentId}`,
-    serverContext.timezone && `- User timezone: ${serverContext.timezone}`,
+function buildCopilotPrompt({
+  pathname,
+  agentId,
+  timezone,
+  role,
+  creditBalance,
+}: CopilotUiContext & {
+  timezone?: string
+  role?: string
+  creditBalance?: number
+}) {
+  const parts = [
+    COPILOT_SYSTEM_PROMPT,
+    "\n## Current context",
     `- Current UTC time: ${new Date().toISOString()}`,
-    serverContext.role && `- User organization role: ${serverContext.role}`,
-    serverContext.creditBalance !== undefined &&
-      `- Organization credit balance: $${serverContext.creditBalance.toFixed(2)} USD`,
-  ].filter(Boolean)
+  ]
 
-  if (lines.length > 0) {
-    sections.push(`## Current context\n${lines.join("\n")}`)
+  if (timezone) {
+    parts.push(`- User timezone: ${timezone}`)
   }
 
-  return sections.join("\n\n")
+  if (role) {
+    parts.push(`- User organization role: ${role}`)
+  }
+
+  if (creditBalance !== undefined) {
+    parts.push(
+      `- Organization credit balance: $${creditBalance.toFixed(2)} USD`
+    )
+  }
+
+  if (pathname) {
+    parts.push(`- Current page: ${pathname}`)
+  }
+
+  if (agentId) {
+    parts.push(`- Open agent ID: ${agentId}`)
+  }
+
+  return parts.join("\n")
 }
 
 function computeCopilotUsageCost(usage: LanguageModelUsage | undefined) {
@@ -101,38 +117,44 @@ function computeCopilotUsageCost(usage: LanguageModelUsage | undefined) {
 
 export const copilotRoutes = new Hono()
 
-copilotRoutes.get("/conversations", requireOrganization, async (c) => {
-  const organizationId = c.get("organizationId")
-  const userId = c.get("userId")
-  const locale = c.get("locale")
+copilotRoutes.get(
+  "/conversations",
+  requireOrganization,
+  requirePermission({ copilot: ["use"] }),
+  async (c) => {
+    const organizationId = c.get("organizationId")
+    const userId = c.get("userId")
+    const locale = c.get("locale")
 
-  try {
-    const conversations = await db.query.copilotConversationsTable.findMany({
-      where: {
-        organizationId,
-        userId,
-      },
-      columns: {
-        id: true,
-        title: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      orderBy: {
-        updatedAt: "desc",
-      },
-    })
+    try {
+      const conversations = await db.query.copilotConversationsTable.findMany({
+        where: {
+          organizationId,
+          userId,
+        },
+        columns: {
+          id: true,
+          title: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        orderBy: {
+          updatedAt: "desc",
+        },
+      })
 
-    return c.json(conversations satisfies CopilotConversationsListResponse)
-  } catch (error) {
-    logger.error({ err: error }, "Failed to load copilot conversations")
-    return c.json({ error: t(locale, "copilot.list_failed") }, 500)
+      return c.json(conversations satisfies CopilotConversationsListResponse)
+    } catch (error) {
+      logger.error({ err: error }, "Failed to load copilot conversations")
+      return c.json({ error: t(locale, "copilot.list_failed") }, 500)
+    }
   }
-})
+)
 
 copilotRoutes.post(
   "/conversations",
   requireOrganization,
+  requirePermission({ copilot: ["use"] }),
   validatorI18n("json", createCopilotConversationRequestSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
@@ -168,6 +190,7 @@ copilotRoutes.post(
 copilotRoutes.get(
   "/conversations/:id",
   requireOrganization,
+  requirePermission({ copilot: ["use"] }),
   validatorI18n("param", copilotConversationIdParamsSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
@@ -229,6 +252,7 @@ copilotRoutes.get(
 copilotRoutes.patch(
   "/conversations/:id",
   requireOrganization,
+  requirePermission({ copilot: ["use"] }),
   validatorI18n("param", copilotConversationIdParamsSchema),
   validatorI18n("json", updateCopilotConversationRequestSchema),
   async (c) => {
@@ -275,6 +299,7 @@ copilotRoutes.patch(
 copilotRoutes.delete(
   "/conversations/:id",
   requireOrganization,
+  requirePermission({ copilot: ["use"] }),
   validatorI18n("param", copilotConversationIdParamsSchema),
   async (c) => {
     const organizationId = c.get("organizationId")
@@ -309,6 +334,7 @@ copilotRoutes.delete(
 copilotRoutes.patch(
   "/conversations/:id/messages/:messageId/feedback",
   requireOrganization,
+  requirePermission({ copilot: ["use"] }),
   validatorI18n("param", copilotMessageParamsSchema),
   validatorI18n("json", updateCopilotMessageFeedbackRequestSchema),
   async (c) => {
@@ -356,6 +382,7 @@ copilotRoutes.patch(
 copilotRoutes.post(
   "/conversations/:id/chat",
   requireOrganization,
+  requirePermission({ copilot: ["use"] }),
   validatorI18n("param", copilotConversationIdParamsSchema),
   validatorI18n("json", copilotChatRequestSchema),
   async (c) => {
@@ -431,7 +458,8 @@ copilotRoutes.post(
 
       const result = streamText({
         model: openai(COPILOT_MODEL),
-        system: buildCopilotPrompt(payload.context, {
+        system: buildCopilotPrompt({
+          ...payload.context,
           timezone: currentUser?.timezone,
           role: membership?.role,
           creditBalance,

@@ -2151,7 +2151,8 @@
             "api_key": "Claves de API",
             "contact": "Contactos",
             "analytics": "Analíticas",
-            "webhook": "Webhooks"
+            "webhook": "Webhooks",
+            "copilot": "Copilot"
           },
           "actions": {
             "create": "crear",
@@ -2159,7 +2160,8 @@
             "update": "editar",
             "delete": "eliminar",
             "cancel": "cancelar",
-            "purchase": "comprar"
+            "purchase": "comprar",
+            "use": "usar"
           },
           "toasts": {
             "updated": "{{name}} actualizado",

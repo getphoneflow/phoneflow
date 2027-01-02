@@ -17,6 +17,7 @@ const statement = {
   apiKey: ["create", "read", "update", "delete"],
   analytics: ["create", "read", "update", "delete"],
   webhook: ["create", "read", "update", "delete"],
+  copilot: ["use"],
 }
 
 export const ac = createAccessControl(statement)
@@ -32,6 +33,7 @@ export const owner = ac.newRole({
   apiKey: ["create", "read", "update", "delete"],
   analytics: ["create", "read", "update", "delete"],
   webhook: ["create", "read", "update", "delete"],
+  copilot: ["use"],
 })
 
 export const defaultOrganizationRoles = {
@@ -48,6 +50,7 @@ export const defaultOrganizationRoles = {
       apiKey: ["create", "read", "update", "delete"],
       analytics: ["create", "read", "update", "delete"],
       webhook: ["create", "read", "update", "delete"],
+      copilot: ["use"],
     },
   },
   member: {

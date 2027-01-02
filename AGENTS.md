@@ -96,6 +96,17 @@ t("reset_password.greeting", { name })
 - Request and response Zod schemas are defined in the route file (no `packages/shared`, no `satisfies ResponseType`) with `.meta({ description, example })` on fields and `.meta({ id })` on reusable objects.
 - No i18n: OpenAPI docs, Zod messages, and error responses directly in English.
 
+### MCP
+
+- `/mcp` generates one tool per JSON public API operation from the OpenAPI spec and calls it in-process with the caller's API key.
+
+### Copilot
+
+- In-app assistant. It uses the browser session to call API routes, so the user's permissions are enforced in every tool call.
+- To expose an action to copilot:
+  1. Define the tool in `apps/api/src/lib/copilot/tools.ts`.
+  2. Implement it under the same name in `apps/app/src/components/copilot/tools.ts`. Mutations need `requiresApproval: true` and must invalidate the affected query keys. Some tools run on the server with `execute` (model catalog, docs).
+
 ### Frontend
 
 - Use TanStack Query: `useSuspenseQuery` / `useQuery` for queries, `useMutation` for mutations.

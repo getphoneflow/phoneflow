@@ -22,6 +22,7 @@ const resourceLabels = {
   contact: "components.settings.roles.role_dialog.resources.contact",
   analytics: "components.settings.roles.role_dialog.resources.analytics",
   webhook: "components.settings.roles.role_dialog.resources.webhook",
+  copilot: "components.settings.roles.role_dialog.resources.copilot",
 } satisfies Record<string, string>
 
 const actionLabels = {
@@ -31,6 +32,7 @@ const actionLabels = {
   delete: "components.settings.roles.role_dialog.actions.delete",
   cancel: "components.settings.roles.role_dialog.actions.cancel",
   purchase: "components.settings.roles.role_dialog.actions.purchase",
+  use: "components.settings.roles.role_dialog.actions.use",
 } satisfies Record<string, string>
 
 export function usePermissionLabels() {

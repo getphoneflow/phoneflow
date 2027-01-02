@@ -61,6 +61,16 @@ const protectedEndpoints: Endpoint[] = [
   { method: "delete", path: `/api/webhooks/${someId}` },
   { method: "get", path: `/api/webhooks/${someId}/secret` },
   { method: "post", path: `/api/webhooks/${someId}/secret` },
+  { method: "get", path: "/api/copilot/conversations" },
+  { method: "post", path: "/api/copilot/conversations" },
+  { method: "get", path: `/api/copilot/conversations/${someId}` },
+  { method: "patch", path: `/api/copilot/conversations/${someId}` },
+  { method: "delete", path: `/api/copilot/conversations/${someId}` },
+  {
+    method: "patch",
+    path: `/api/copilot/conversations/${someId}/messages/${someId}/feedback`,
+  },
+  { method: "post", path: `/api/copilot/conversations/${someId}/chat` },
 ]
 
 // Reads every member of the organization can do
